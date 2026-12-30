@@ -1,0 +1,325 @@
+# Guide de design : Toukivisa
+
+| | |
+|---|---|
+| **Version** | 0.2, 30 décembre 2026 |
+| **Décideur** | Le lead dev |
+| **Maquettes** | [Thème clair, thème sombre, filtres et états](https://claude.ai/artifact/DMiPXypUR7jJcefpSxvgFg) (accès privé) |
+| **Périmètre** | [PRD.md](PRD.md) dit ce que fait le produit. Ce guide dit à quoi il ressemble et comment il se comporte. |
+
+**Comment le lire :** tout ce qui n'est pas marqué **[Proposé]** est déjà dessiné dans les maquettes. Un élément **[Proposé]** doit être validé en maquette avant d'être codé.
+
+## 1. L'idée
+
+**Un bel objet de voyage :** la page de passeport pour la confiance, la signalétique d'aéroport pour la clarté.
+
+1. **La réponse d'abord.** Le niveau de facilité se lit avant tout le reste.
+2. **La confiance se voit.** La source et la date de vérification ont une vraie place à l'écran.
+3. **Un pouce suffit.** Sur mobile, les actions principales sont en bas.
+4. **Des mots simples.** « Visa en ligne », pas « eVisa requis ».
+5. **Léger.** Tout doit rester fluide sur un téléphone d'entrée de gamme.
+
+## 2. Couleurs
+
+### Base
+
+| Variable | Clair | Sombre | Usage |
+|---|---|---|---|
+| `--fond` | `#FFFFFF` | `#14121A` | Fond de page |
+| `--surface` | `#FFFFFF` | `#211D2B` | Aperçu, menu, champ |
+| `--texte` | `#14121A` | `#F4F1F8` | Texte principal |
+| `--texte-2` | `#5D5468` | `#B8AEC6` | Texte secondaire |
+| `--filet` | `#DDD6E6` | `#3B3449` | Séparateur décoratif |
+| `--controle` | `#857A93` | `#7D728E` | Bord d'un champ ou d'une case |
+| `--mer` | `#EDE8F3` | `#14121A` | Fond de carte |
+| `--terre` | `#FFFFFF` | `#2C2738` | Pays sans donnée |
+| `--cote` | `#CFC5DB` | `#3B3449` | Contour des pays sans donnée |
+| `--marque` | `#5B2A86` | `#5B2A86` | Bandeau d'accueil |
+| `--focus` | `#1677A8` | `#6CB9E4` | Contour de focus |
+
+### Niveaux de facilité
+
+| Niveau | Forme | Clair | Contraste sur blanc | Sombre | Contraste sur `#14121A` |
+|---|---|---|---|---|---|
+| **Facile** | Cercle | `#5B2A86` | 9,9 | `#B99BE3` | 7,8 |
+| **Simple** | Losange | `#1677A8` | 5,0 | `#6CB9E4` | 8,6 |
+| **À préparer** | Triangle | `#B84F0A` | 5,1 | `#F29C58` | 8,6 |
+| **Difficile** | Carré | `#B01F35` | 6,8 | `#F28594` | 7,6 |
+| **Impossible** | Croix | `#5D5468` | 7,2 | `#A89FB5` | 7,3 |
+
+### Règles
+- **Jamais la couleur seule.** Simple et À préparer ont presque la même luminosité (contraste de 1,02 entre eux). Sans la forme, certaines personnes ne les distinguent pas.
+- **Texte sur la mer :** encre uniquement. Le bleu et l'orange y descendent à 4,1 et 4,2, sous le minimum de 4,5.
+- **Aplat de niveau :** texte et icônes en blanc dans le thème clair. Avec les teintes claires du thème sombre, ils passent en encre `#14121A`.
+- **Bandeaux :** ils gardent les teintes du thème clair et leur texte blanc dans les deux thèmes.
+- **Le violet a deux rôles :** la marque sur l'accueil, « Facile » ailleurs. Un bandeau de fiche prend toujours la couleur du niveau.
+- **Les couleurs de niveau ne servent à rien d'autre.** Un message d'erreur ou un état de confiance utilise l'encre et une icône.
+
+### Variables à copier
+```css
+:root {
+  color-scheme: light dark;
+  --fond: #FFFFFF;    --surface: #FFFFFF;
+  --texte: #14121A;   --texte-2: #5D5468;
+  --filet: #DDD6E6;   --controle: #857A93;
+  --mer: #EDE8F3;     --terre: #FFFFFF;   --cote: #CFC5DB;
+  --marque: #5B2A86;  --focus: #1677A8;
+  --facile: #5B2A86;  --simple: #1677A8;  --preparer: #B84F0A;
+  --difficile: #B01F35; --impossible: #5D5468;
+  --sur-niveau: #FFFFFF;
+
+  /* Bandeaux : identiques dans les deux thèmes */
+  --bandeau-facile: #5B2A86;    --bandeau-simple: #1677A8;
+  --bandeau-preparer: #B84F0A;  --bandeau-difficile: #B01F35;
+  --bandeau-impossible: #5D5468;
+
+  --rayon: 12px;
+  --police: "Overpass", "Helvetica Neue", Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fond: #14121A;    --surface: #211D2B;
+    --texte: #F4F1F8;   --texte-2: #B8AEC6;
+    --filet: #3B3449;   --controle: #7D728E;
+    --mer: #14121A;     --terre: #2C2738;   --cote: #3B3449;
+    --focus: #6CB9E4;
+    --facile: #B99BE3;  --simple: #6CB9E4;  --preparer: #F29C58;
+    --difficile: #F28594; --impossible: #A89FB5;
+    --sur-niveau: #14121A;
+  }
+}
+```
+
+## 3. Typographie
+
+**Overpass** partout, en graisses 400, 600, 700 et 800. Elle vient de la signalétique routière, d'où son lien avec le voyage. En production, héberger les fichiers sur le site plutôt que d'appeler Google Fonts : plus rapide et plus respectueux de la vie privée.
+
+| Style | Mobile | Ordinateur | Interligne | Graisse |
+|---|---|---|---|---|
+| Nom du pays | 46 px | 44 à 92 px, fluide | 1 à 1,05 | 800 |
+| Titre d'accueil | 31 px | 46 px | 1,1 | 800 |
+| Chiffre clé | 22 px | 40 px | 1,15 | 800 |
+| Titre de section | 24 px | 24 px | 1,2 | 800 |
+| Ligne de liste | 18 px | 18 px | 1,3 | 700 |
+| Texte courant | 17 px | 17 px | 1,55 | 400 |
+| Texte secondaire | 16 px | 16 px | 1,45 | 400 ou 600 |
+| Étiquette | 14 px | 14 px | 1,25 | 600 ou 700 |
+
+- Coder les tailles en `rem`, pour respecter le réglage de l'utilisateur.
+- 14 px est réservé aux étiquettes courtes : statut, onglet, sous-titre de filtre. Jamais une phrase.
+- Lignes de texte : 70 caractères au maximum.
+- Pas de texte tout en majuscules, pas d'italique pour insister.
+- Le texte paraît haut dans Overpass : ajouter environ 2 px en haut des boutons pour le centrer à l'œil.
+
+**Typographie française :** espace insécable avant `: ; ? !`, à l'intérieur des guillemets « », et entre un nombre et son unité (`135 £`, `1 128 £`, `6 mois`).
+
+## 4. Espace, grille et formes
+
+- **Unité :** 4 px. Valeurs courantes : 4, 8, 12, 16, 20, 24, 32, 40, 48, 64.
+- **Marges de page :** 20 px sur mobile, 32 px sur ordinateur.
+- **Entre deux sections :** 36 px sur mobile, 40 px sur ordinateur.
+- **Largeur maximale d'une fiche :** 1 120 px.
+- **Rayon :** 12 px pour les boutons, champs et cartes. 7 px pour le cadre intérieur du tampon seulement.
+- **Bordures :** 1 px pour séparer, 1,5 px pour un contrôle, 2 px sous un titre de section.
+- **Ombres :** aucune. Une carte posée sur la carte du monde se détache par une bordure encre de 1,5 px.
+
+Une section se marque par son titre et son filet, pas par une boîte. Réserver les cartes à ce qui flotte vraiment.
+
+### Largeurs d'écran **[Proposé]**
+
+| Largeur | Accueil | Fiche |
+|---|---|---|
+| Moins de 768 px | Une colonne, carte ou liste, onglets en bas | Une colonne, action fixe en bas |
+| 768 à 1 099 px | Recherche et filtres, puis carte, puis liste | Une colonne centrée |
+| 1 100 px et plus | Recherche et liste à gauche, carte fixe à droite | Démarches à gauche, action et sources à droite |
+
+## 5. Les deux signatures
+
+### Le tampon
+Il porte le verdict sur la fiche pays.
+- Double cadre blanc, incliné de **-6°**, posé sur le bandeau de niveau.
+- Contenu : forme, nom du niveau, puis la démarche en 4 mots maximum.
+- Texte réel, jamais une image.
+- **Un seul par écran**, sur les fiches uniquement. Il ne sert ni de bouton ni de décoration.
+
+### Les lignes de sécurité
+Des courbes croisées, comme sur une page de passeport.
+- Traits blancs de 1 px, opacité de 16 à 18 %, sur les bandeaux colorés uniquement.
+- En SVG, masquées aux lecteurs d'écran.
+- Le texte posé dessus reste court et blanc, en 18 px au minimum. Jamais sous une liste ou un long paragraphe, ni sur fond blanc.
+
+## 6. Icônes
+
+- Trait de 2,2 px sur une grille de 24 px, extrémités rondes, couleur du texte voisin.
+- Les cinq formes de niveau sont pleines, pour ne pas les confondre avec les icônes d'action.
+- Une icône seule a toujours un nom accessible. Dans la navigation, elle a toujours un libellé visible.
+- Pas d'émoji. Pas de drapeau comme repère de niveau.
+
+## 7. Composants
+
+Hauteur minimale de toute zone tactile : **44 px**.
+
+### Boutons
+| Type | Hauteur | Apparence | Usage |
+|---|---|---|---|
+| Principal | 48 ou 56 px | Fond `--texte`, texte `--fond` | Une seule fois par zone |
+| Secondaire | 48 px | Bord `--texte` de 1,5 px | Signaler une erreur |
+| Raccourci | 44 px | Bord blanc sur bandeau | Exemples de recherche |
+
+États **[Proposé]** : survol, fond légèrement modifié ; appui, réduction à 98 % ; désactivé, à éviter, sinon expliquer pourquoi ; en cours, le libellé change (« Envoi… ») et la largeur reste stable.
+
+### Recherche
+- 54 px de haut sur mobile, 60 px sur ordinateur, loupe à gauche.
+- Texte d'exemple : « Pays ou ville ». Nom accessible : « Rechercher un pays ou une ville ».
+- Résultats dès la première lettre, sans tenir compte des accents.
+- Sur mobile, les résultats remplacent la carte. Le champ reste en place.
+- Hors d'un bandeau coloré, le champ a un bord `--controle` de 1,5 px.
+
+### Filtre de niveau
+- Forme, nom et sous-titre. Le sous-titre disparaît sur mobile.
+- Au repos : fond blanc et bord de la couleur du niveau. Actif : aplat plein, `aria-pressed="true"`.
+- Un second appui le retire. Sur la carte, les autres niveaux passent à 15 % d'opacité.
+
+### Ligne de pays
+- Forme du niveau, nom, règle en une ligne, état de confiance à droite. 60 px au minimum.
+- Toute la ligne est cliquable.
+
+### Aperçu sur la carte
+- Nom, niveau, une phrase, bouton « Voir les conditions ».
+- En bas à gauche sur ordinateur, en bas de la carte sur mobile.
+- Un bouton visible le ferme. Toucher de nouveau le pays aussi.
+
+### Chiffres clés
+- Trois, dans cet ordre : séjour, coût, réponse. Une fiche non vérifiée ne montre que le séjour. Une entrée refusée n'en montre aucun.
+- Une valeur absente s'affiche « Non précisé », en `--texte-2`. Jamais un tiret ou un zéro.
+
+### Liste à cocher
+- Case de 26 px. Toute la ligne coche la case.
+- Titre court, puis une phrase d'explication.
+- Avancement au format « 3 sur 9 prêts ».
+
+### État de confiance
+
+| État | Icône | Texte |
+|---|---|---|
+| **Vérifié** | Coche | « Vérifié le 30 décembre 2026 » |
+| **À confirmer** | Point d'exclamation | La raison, en une phrase, en haut de la fiche |
+| **Non vérifié** | Point d'interrogation | « Nous n'avons pas encore vérifié cette information. » en haut de la fiche |
+
+Toujours en encre ou en gris, jamais dans une couleur de niveau. L'état figure aussi dans le bandeau de la fiche, à côté du tampon, pour être lu sans défiler.
+
+### Écran de filtres (mobile)
+- Facilité, région, durée minimale, fiches vérifiées uniquement.
+- Le bouton du bas annonce le résultat : « Voir 4 pays ». « Tout effacer » reste à côté.
+- L'onglet indique le nombre de filtres actifs : « Filtres (2) ».
+- Un pays sans durée connue est masqué dès qu'une durée est choisie, et l'écran le dit.
+
+### Message d'information
+- Fond `--mer` en clair, `--surface` en sombre. Icône à gauche, texte en encre.
+- Dit ce qui se passe, puis ce que l'on peut faire. Un seul bouton au maximum.
+
+### Signalement
+- Deux champs : le problème, puis l'e-mail facultatif. Libellé et aide toujours visibles au-dessus du champ.
+- Champ : bord `--controle` de 1,5 px, 54 px de haut au minimum.
+
+### Sources
+- Nom de l'organisme, sujet de la page, puis sa date, ou « Page sans date ».
+- Le lien décrit sa destination. Jamais « cliquez ici ».
+
+## 8. Carte
+
+- Pays colorés par niveau, contour blanc. Le Sénégal est en encre, avec son nom.
+- Pays sélectionné : contour encre de 3 px et nom affiché.
+- **Les symboles gardent la même taille à l'écran** quel que soit le zoom : 12 px au minimum. Sans la place nécessaire, on les masque et la liste prend le relais.
+- Petits pays : la forme du niveau dans sa couleur, entourée de blanc (d'encre en thème sombre), avec une zone tactile de 44 px.
+- Les noms ne recouvrent ni un autre nom, ni un symbole.
+- La carte n'est jamais le seul accès à une information. Si elle ne charge pas, la liste s'affiche.
+- **Frontières :** le fond représente à part des territoires dont le statut est contesté, comme le Sahara occidental et le Kosovo. Le choix d'affichage revient au lead, puis s'applique partout.
+
+## 9. États
+
+| État | Ce que l'on montre |
+|---|---|
+| **Chargement de la carte** | « Chargement de la carte… La recherche fonctionne déjà. » Seulement si l'attente dépasse 300 ms |
+| **Aucun résultat** | « Aucun pays ne correspond à cette recherche. » et « Tout effacer » |
+| **Carte indisponible** | « La carte n'a pas pu s'afficher. Voici la liste des pays. » et « Réessayer » |
+| **Hors ligne** | Les fiches déjà ouvertes, avec la date de leur version |
+| **Envoi échoué** | « Votre message n'est pas parti. » Le texte saisi est conservé, le bouton devient « Réessayer » |
+| **Envoi réussi** | « Merci. Nous vérifions cette information. » et « Revenir à la fiche » |
+
+## 10. Mouvement **[Proposé]**
+
+- Durée de 150 à 250 ms, avec un ralentissement en fin de course.
+- **Le tampon** se pose une fois à l'ouverture d'une fiche : échelle de 1,12 à 1, en 220 ms.
+- Filtre : changement d'opacité des pays en 200 ms.
+- Rien ne tourne en boucle, rien ne se déclenche au défilement.
+- Avec `prefers-reduced-motion: reduce`, tout apparaît directement dans son état final.
+
+## 11. Accessibilité
+
+Objectif : **WCAG 2.2, niveau AA**.
+
+- Contraste de 4,5 pour le texte, 3 pour les grands titres, icônes et bords de contrôle.
+- **Focus visible :** contour de 3 px, décalé de 2 px. Couleur `--focus` sur la page, **blanc sur les bandeaux**, où le bleu ne contraste pas assez.
+- Ordre de lecture : verdict, chiffres, démarches, documents, sources.
+- Vrais éléments HTML : `button`, `a`, `input` avec `label`. Un seul `h1` par page.
+- Le nombre de résultats est annoncé aux lecteurs d'écran.
+- Aucun contenu perdu avec un zoom à 200 %.
+- L'action fixe en bas ne masque jamais l'élément qui a le focus.
+
+## 12. Écrire l'interface
+
+Vouvoiement, phrases courtes, verbes d'action. On informe, on ne promet pas l'entrée dans un pays.
+
+| Écrire | Éviter |
+|---|---|
+| Visa en ligne | eVisa, eTA |
+| Visa avant le départ | Visa consulaire requis |
+| En général sous 3 semaines | Garanti en 3 semaines |
+| Non précisé par la source | N/A, inconnu |
+| Votre passeport doit être valable 6 mois | Validité passeport : 6 mois min. |
+| Aucun pays ne correspond à cette recherche. | Oups ! Rien ici |
+
+- Dates : « 30 décembre 2026 ». Montants : dans la devise officielle, avec une conversion indiquée comme approximative si on l'ajoute.
+- Un bouton dit ce qui va se passer : « Ouvrir le site officiel ».
+
+## 13. À éviter
+
+- Photos de plage, avions, valises, passeports 3D, drapeaux partout
+- Dégradés, ombres floues, effets de verre
+- Cartes dans des cartes, ou tout le contenu dans des boîtes
+- Plusieurs boutons principaux côte à côte
+- Fenêtre qui s'ouvre toute seule, faux compte à rebours, message d'urgence
+- Couleur de niveau utilisée comme décoration
+
+## 14. Contrôle avant fusion
+
+- [ ] Le niveau se comprend sans la couleur
+- [ ] Couleurs, tailles et espaces viennent des variables
+- [ ] Vérifié à 360, 390, 768 et 1 440 px, sans défilement horizontal
+- [ ] Vérifié en thèmes clair et sombre
+- [ ] Parcours complet au clavier, focus toujours visible
+- [ ] Zones tactiles de 44 px au minimum
+- [ ] États vide, chargement et erreur présents
+- [ ] Source et date visibles sur toute règle affichée
+- [ ] Vocabulaire conforme à la section 12
+
+**Pour Claude Code :** lire ce guide avant tout ticket d'interface. Si un besoin n'est pas couvert, proposer une règle au lead au lieu d'inventer une valeur.
+
+## 15. Écarts connus et décisions
+
+### Reste à dessiner
+1. Les écrans de largeur intermédiaire, de 768 à 1 099 px.
+2. Région, durée et fiches vérifiées dans les filtres de l'ordinateur. Seul le niveau y figure.
+3. Le survol, l'appui et l'envoi en cours des boutons.
+4. L'aperçu d'une fiche partagée sur WhatsApp.
+
+### Particularité des maquettes
+Les symboles de la carte y suivent la taille de l'écran. Dans le code, appliquer la règle de la section 8 : taille fixe, 12 px au minimum.
+
+### À trancher par le lead
+1. **Nom du 4e niveau :** « Difficile » (actuel) ou « Dossier à déposer », moins décourageant.
+2. **Territoires contestés :** quel affichage sur la carte ?
+3. **Logo :** à dessiner. En attendant, « Toukivisa » en Overpass 800, d'un seul mot avec une majuscule. Il doit rester lisible en blanc sur violet.
+4. **Mention sous le logo [Proposé] :** « Site d'information indépendant », pour ne pas être pris pour un service officiel.

@@ -1,0 +1,410 @@
+# Architecture technique et stack : Toukivisa
+
+| | |
+|---|---|
+| **Version** | 0.2, 30 décembre 2026 |
+| **Décideur** | Le lead dev |
+| **Statut** | Stack validée par le lead : Astro et Preact. Le reste est à valider en revue |
+| **Documents liés** | [PRD.md](PRD.md) pour le produit, [DESIGN.md](DESIGN.md) pour l'interface |
+
+## 1. L'essentiel
+
+Un **site statique** dont le contenu vit dans Git, est validé au build, puis servi par un réseau de diffusion. Un seul petit service serveur reçoit les signalements et compte les clics vers les sites officiels.
+
+**Pourquoi c'est la bonne réponse :** le produit se lit beaucoup et s'écrit peu. Quelques fiches changent chaque semaine, sous relecture humaine. Une base de données de contenu et un serveur d'application ajouteraient du coût, des pannes et une surface d'attaque, sans rien apporter à l'utilisateur.
+
+**Ce que « niveau entreprise » veut dire ici :** des règles vérifiées par des machines, des déploiements réversibles, une sécurité par défaut, des décisions écrites. Pas davantage de serveurs.
+
+## 2. Objectifs de qualité
+
+| Priorité | Qualité | Objectif mesurable | Contrôle |
+|---|---|---|---|
+| 1 | **Exactitude** | Aucune règle « Vérifié » sans source officielle ni date | Le build échoue |
+| 2 | **Fraîcheur** | Une vérification de plus de 90 jours n'apparaît jamais comme « Vérifié » | Build quotidien et contrôle dans le navigateur |
+| 3 | **Rapidité** | LCP sous 2,5 s en 4G, moins de 100 Ko de JavaScript compressé | Seuil bloquant en CI |
+| 4 | **Accessibilité** | WCAG 2.2 AA, fiches lisibles sans JavaScript | axe et Playwright en CI |
+| 5 | **Disponibilité** | 99,9 % par mois, retour arrière en moins de 5 minutes | Sonde externe, exercice de retour arrière |
+| 6 | **Maintenabilité** | Un nouveau pays s'ajoute sans toucher au code | Un fichier JSON par pays |
+| 7 | **Coût** | 0 € par mois, hors nom de domaine | Revue mensuelle |
+
+En cas de conflit, la priorité la plus haute gagne.
+
+## 3. Vue d'ensemble
+
+```mermaid
+flowchart LR
+  subgraph Git["Dépôt Git"]
+    F["Fiches vérifiées<br/>un JSON par pays"]
+    W["Import Wikipédia<br/>régimes de visa"]
+    C["Code"]
+  end
+  subgraph CI["GitHub Actions"]
+    V["Validation et tests"] --> B["Build Astro"]
+  end
+  subgraph CF["Cloudflare"]
+    S["Pages statiques"]
+    A["Worker /api"]
+    D[("D1")]
+  end
+  F --> V
+  W --> V
+  C --> V
+  B --> S
+  B --> A
+  U["Visiteur"] -->|lit| S
+  U -->|signale, clique| A
+  A --> D
+  R["Contrôle hebdomadaire<br/>des sources"] -->|ouvre un ticket| Git
+```
+
+Si le Worker ou D1 tombe, tout le site reste lisible. Seul l'envoi d'un signalement échoue, et l'écran prévu dans les maquettes conserve le message.
+
+## 4. La stack
+
+Versions relevées sur le registre npm le 30 décembre 2026. Le fichier de verrouillage fait foi ensuite.
+
+| Rôle | Choix | Version | Raison |
+|---|---|---|---|
+| Exécution | Node.js LTS | 24 | Déjà installé sur ta machine, compatible avec toute la stack |
+| Paquets | pnpm | 12 | Strict sur les dépendances, rapide |
+| Site | Astro, sortie statique | 7.5 | HTML d'abord, JavaScript uniquement où il sert |
+| Langage | TypeScript, mode strict | **6.0** | La version 7 n'est pas encore acceptée par `@astrojs/check` ni `typescript-eslint` |
+| Interactions | Preact | 11 | Même écriture que React, beaucoup plus léger |
+| Styles | Tailwind CSS et variables CSS | 4.3 | Les variables de DESIGN.md deviennent la seule source |
+| Validation | Zod, installé directement | 4.6, même version majeure que celle d'Astro | Un schéma unique pour le build, l'éditeur et l'API |
+| Carte | d3-geo et world-atlas | 3.1 et 2.0 | SVG calculé au build, aucune clé d'API |
+| Police | Overpass, hébergée sur le site | 6 (Fontsource) | Aucun appel à Google |
+| Hors ligne | `@vite-pwa/astro` | 2.0 | Fiches déjà ouvertes consultables |
+| Tests | Vitest, Playwright, axe | 5.1, 1.66, 4.14 | Règles, parcours, accessibilité |
+| Qualité | ESLint, Prettier, Knip | 10, 3, 6 | Erreurs, format, code mort |
+| Hébergement | Cloudflare Workers et fichiers statiques | Wrangler 4 | Fichiers statiques gratuits et illimités |
+| Données dynamiques | Cloudflare D1 | | Signalements et compteurs seulement |
+| Anti-robots | Cloudflare Turnstile | | Offre gratuite, moins intrusif qu'un CAPTCHA classique |
+| Audience | Cloudflare Web Analytics | | Gratuit, sans cookie ni stockage local selon Cloudflare |
+| CI/CD | GitHub Actions | | Au plus près du code |
+
+**Écarts avec le PRD initial :** Preact remplace React pour tenir le budget de 100 Ko. Workers remplace Pages, car le site et l'API se déploient ensemble.
+
+## 5. Organisation du code
+
+Un seul paquet. Un monorepo n'a pas d'intérêt pour un site et une API de deux routes.
+
+```
+.
+├── donnees/
+│   ├── pays/              Fiches vérifiées, un JSON par pays (ma.json, tr.json…)
+│   ├── import/            Instantané Wikipédia, généré, jamais édité à la main
+│   └── territoires.json   Affichage des territoires contestés
+├── src/
+│   ├── domaine/           Règles métier pures : niveau, confiance, recherche
+│   ├── contenu/           Chargement, fusion et validation des données
+│   ├── composants/        Composants Astro, sans JavaScript client
+│   ├── iles/              Composants Preact : recherche, filtres, carte
+│   ├── pages/             Routes
+│   ├── styles/            Variables et styles globaux
+│   └── worker/            API : signalements, clics, purge
+├── scripts/               Import, contrôle des sources, fond de carte
+├── migrations/            Schéma D1
+├── tests/                 Parcours Playwright (tests unitaires à côté du code)
+├── docs/adr/              Décisions d'architecture
+└── CLAUDE.md              Règles de travail pour Claude Code
+```
+
+### Sens des dépendances
+```
+pages → composants, iles → contenu → domaine
+worker ─────────────────────────────→ domaine
+```
+- `domaine` n'importe rien d'autre : ni Astro, ni Preact, ni Cloudflare. Il se teste en quelques millisecondes.
+- Une règle ESLint bloque tout import dans le mauvais sens.
+- Le vocabulaire métier reste en français (`fiche`, `niveau`, `confiance`), comme dans le PRD.
+
+## 6. Les données
+
+### Origine et licence
+
+| Couche | Source | Licence | Affichage |
+|---|---|---|---|
+| **Fiches vérifiées** | Sites officiels, lus un par un | Textes rédigés par nous, sources citées | « Vérifié » ou « À confirmer » |
+| **Import** | [Wikipédia, exigences de visa pour les Sénégalais](https://en.wikipedia.org/wiki/Visa_requirements_for_Senegalese_citizens) | CC BY-SA 4.0 | « Non vérifié », avec lien, version et licence |
+
+**La base `passport-index-data` est écartée.** Son dépôt précise que la licence MIT couvre le code, **pas les données**, extraites du site Passport Index. Un autre jeu connu, `ilyankou/passport-index-dataset`, a la même origine. Le risque juridique est inutile, car Wikipédia donne le régime de chaque pays avec une licence claire.
+
+**Règles pour respecter CC BY-SA :**
+- L'import reste dans son dossier, avec sa licence et le numéro de version de la page.
+- Une fiche vérifiée part des sources officielles. Elle ne recopie pas les remarques de Wikipédia.
+- Toute page issue de l'import affiche l'attribution et signale les modifications.
+- Point à faire confirmer par un juriste avant de tirer un revenu du site.
+
+La page Wikipédia a été modifiée pour la dernière fois le 29 juillet 2026. Elle sert à remplir la carte, jamais à vérifier une règle.
+
+### Contrat d'une fiche
+```ts
+// src/contenu/schema.ts
+import { z } from "zod"; // pas depuis Astro, voir section 13
+
+export const Regime = z.enum([
+  "sans_visa", "visa_arrivee", "autorisation_en_ligne",
+  "e_visa", "visa_ambassade", "entree_refusee",
+]);
+
+const Source = z.strictObject({
+  titre: z.string().min(1),
+  editeur: z.string().min(1),
+  url: z.url({ protocol: /^https$/ }),
+  officielle: z.boolean(),
+  datePage: z.iso.date().nullable(),
+  consulteeLe: z.iso.date(),
+});
+
+export const Fiche = z.strictObject({
+  code: z.string().regex(/^[A-Z]{2}$/),
+  regime: Regime,
+  dureeJours: z.int().positive().nullable(),
+  dureeTexte: z.string().nullable(),
+  cout: z.strictObject({
+    montant: z.number().nonnegative(),
+    devise: z.string().regex(/^[A-Z]{3}$/),
+  }).nullable(),
+  delai: z.string().nullable(),
+  passeportValidite: z.string().nullable(),
+  demarches: z.array(z.strictObject({ texte: z.string(), url: z.url().optional() })),
+  documents: z.array(z.string()),
+  sante: z.array(z.string()),
+  aConfirmer: z.string().nullable(), // la raison, affichée telle quelle
+  sources: z.array(Source).min(1),
+  verifieLe: z.iso.date(),
+}).refine((f) => f.sources.some((s) => s.officielle), {
+  error: "Une fiche vérifiée exige au moins une source officielle",
+  path: ["sources"],
+});
+```
+
+- `null` signifie « la source ne le dit pas ». L'interface affiche « Non précisé ».
+- `aConfirmer` contient la raison et non plus un simple oui ou non : on ne peut pas douter sans expliquer.
+- Le nom, la région, l'adresse et les synonymes d'un pays sont dans un référentiel commun, pour ne pas les répéter.
+- Une date dans le futur, un code inconnu ou un champ en trop font échouer le build.
+
+### Règles calculées, jamais stockées
+```ts
+// src/domaine/confiance.ts
+const JOUR = 86_400_000;
+export const VALIDITE_JOURS = 90;
+
+export type Confiance = "verifie" | "a_confirmer" | "non_verifie";
+
+export function confiance(
+  fiche: { verifieLe: string; aConfirmer: string | null } | null,
+  aujourdhui: string, // AAAA-MM-JJ
+): Confiance {
+  if (!fiche) return "non_verifie";
+  const age = (Date.parse(aujourdhui) - Date.parse(fiche.verifieLe)) / JOUR;
+  return fiche.aConfirmer !== null || age > VALIDITE_JOURS ? "a_confirmer" : "verifie";
+}
+```
+
+**Le piège du site statique :** une page construite aujourd'hui afficherait encore « Vérifié » dans six mois. Deux protections :
+1. Un build automatique chaque jour recalcule la confiance.
+2. Un court script compare la date dans le navigateur et déclasse la fiche si le build a cessé de tourner.
+
+### Cycle de vie d'une règle
+1. Claude Code lit la source officielle et propose une modification du JSON.
+2. La CI valide le format, les dates et les liens.
+3. Le lead ouvre la source, compare, puis fusionne. **C'est le seul contrôle de fond : aucune machine ne le remplace.**
+4. Le site se met à jour en quelques minutes. L'historique Git garde qui a changé quoi, et quand.
+
+### Contrôle hebdomadaire des sources
+Un script vérifie chaque lien et cherche les fiches de plus de 75 jours, puis met à jour un seul ticket GitHub.
+
+Trois résultats distincts : **accessible**, **introuvable**, **accès refusé au robot**. Plusieurs sites officiels bloquent les programmes : c'est arrivé pour le Maroc, Chypre et l'Albanie pendant le prototype. Un refus demande une vérification manuelle et ne dégrade pas la fiche.
+
+## 7. Rendu et performance
+
+| Page | Rendu | JavaScript visé (compressé) |
+|---|---|---|
+| Accueil | Liste et carte en HTML et SVG, puis recherche et filtres | 40 Ko |
+| Fiche pays | HTML complet | 10 Ko |
+| Pages thématiques | HTML complet | 10 Ko |
+| Signalement | HTML, puis envoi | 15 Ko, hors Turnstile |
+
+- **Carte :** le SVG est calculé au build. Celui de la maquette mobile pèse 26 Ko compressé. `d3-geo` n'est jamais envoyé au navigateur.
+- **Recherche :** environ 200 pays tiennent en mémoire. Une comparaison sans accents suffit, sans bibliothèque ni serveur.
+- **Filtres :** leur état vit dans l'URL. Le bouton retour et le partage fonctionnent donc sans code en plus.
+- **Turnstile** ne se charge que sur la page de signalement.
+- **Cache :** un an pour les fichiers dont le nom contient une empreinte, revalidation à chaque visite pour le HTML.
+- **Images de partage :** une par pays, générée au build.
+
+## 8. L'API
+
+Le Worker ne répond qu'à `/api/*`. Les pages passent directement par les fichiers statiques, sans consommer le quota gratuit de 100 000 requêtes par jour.
+
+| Route | Rôle | Réponse |
+|---|---|---|
+| `POST /api/signalements` | Enregistre un problème | `201`, ou `400`, `403`, `429` |
+| `POST /api/sorties` | Compte un clic vers un site officiel | `204`, toujours |
+| Tâche quotidienne | Supprime les signalements expirés | |
+
+```sql
+CREATE TABLE signalements (
+  id         TEXT PRIMARY KEY,
+  code_pays  TEXT NOT NULL,
+  message    TEXT NOT NULL CHECK (length(message) <= 2000),
+  email      TEXT,
+  recu_le    TEXT NOT NULL,
+  expire_le  TEXT NOT NULL
+);
+CREATE INDEX signalements_expiration ON signalements (expire_le);
+
+CREATE TABLE sorties (
+  jour       TEXT NOT NULL,
+  code_pays  TEXT NOT NULL,
+  total      INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (jour, code_pays)
+);
+```
+
+- Le Worker valide avec les mêmes schémas Zod que le site.
+- Erreurs au format `application/problem+json`, sans détail interne.
+- Un signalement ne modifie jamais une fiche.
+- Au début, le lead lit les signalements avec une commande du projet. Une interface d'administration viendrait avec un vrai volume.
+
+## 9. Sécurité et vie privée
+
+| Risque | Protection |
+|---|---|
+| Fausse règle publiée | Relecture du lead, source obligatoire, historique Git |
+| Script injecté dans une page | CSP stricte générée par Astro, aucun HTML brut depuis les données |
+| Envois automatiques | Turnstile vérifié côté serveur, limite de débit, taille maximale |
+| Injection SQL | Requêtes préparées uniquement |
+| Dépendance compromise | Versions verrouillées, délai avant adoption d'une nouvelle version, scripts d'installation bloqués par défaut |
+| Fuite d'un secret | Aucun secret dans Git, jeton Cloudflare limité à ce projet, analyse à chaque push |
+| Actions GitHub détournées | Actions fixées par empreinte, droits en lecture par défaut |
+| Lien officiel remplacé par un site malveillant | HTTPS exigé, domaine affiché, contrôle hebdomadaire |
+
+**En-têtes :** `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` minimale.
+
+**Données personnelles :**
+- Seule donnée collectée : l'e-mail facultatif d'un signalement, supprimé avec le message après 90 jours.
+- Aucune adresse IP n'est enregistrée dans nos tables. Les cases cochées restent dans le navigateur.
+- La politique de confidentialité cite Cloudflare comme sous-traitant.
+- Le formulaire rappelle de ne pas envoyer de numéro de passeport.
+
+## 10. Tests
+
+| Niveau | Outil | Ce qu'il protège |
+|---|---|---|
+| Types et style | TypeScript, ESLint, Prettier | Erreurs évidentes, sens des dépendances |
+| Données | Zod | Chaque fiche, à chaque build |
+| Unitaires | Vitest | Niveau, confiance, recherche, filtres, dates limites |
+| API | Vitest et environnement Workers | Validation, quotas, purge |
+| Parcours | Playwright | Chercher, filtrer, ouvrir une fiche, signaler, hors ligne |
+| Accessibilité | axe, puis test manuel au lecteur d'écran | WCAG, dans les deux thèmes |
+| Performance | Lighthouse et poids des fichiers | Budgets de la section 7 |
+
+- **Couverture :** 95 % sur `domaine`. Aucun objectif global, qui pousserait à écrire des tests inutiles.
+- **Cas limites obligatoires :** 90 et 91 jours, durée inconnue, pays sans fiche, recherche avec accents et apostrophes.
+- Un bug corrigé s'accompagne d'un test qui échouait avant.
+
+## 11. Livraison
+
+### Environnements
+| Environnement | Déclencheur | Données |
+|---|---|---|
+| Local | `pnpm dev` | D1 locale |
+| Préversion | Chaque pull request | D1 de test, non indexée par Google |
+| Production | Validation manuelle du lead après fusion | D1 de production |
+
+Exception : le build quotidien se déploie seul, car il ne change que l'état de confiance. Il repart de la dernière version déjà en production.
+
+### Contrôles bloquants
+```
+installation verrouillée → types, style, tests unitaires → build et données
+→ parcours, accessibilité → budgets → préversion → revue → production
+```
+Objectif : moins de 8 minutes.
+
+- **Branche principale toujours déployable**, branches courtes, un ticket par pull request, messages au format Conventional Commits.
+- **Retour arrière :** redéployer la version précédente. À tester avant le lancement, pas le jour d'une panne.
+- **Migrations D1 :** toujours compatibles avec la version précédente du code, pour que le retour arrière reste possible.
+- **Mises à jour :** une pull request groupée par semaine, les correctifs de sécurité sans attendre.
+
+> Les branches protégées exigent GitHub Pro sur un dépôt privé. Avec un compte gratuit : dépôt public, ou protection remplacée par la discipline et l'approbation manuelle du déploiement.
+
+## 12. Exploitation
+
+| Signal | Alerte | Réaction |
+|---|---|---|
+| Site indisponible | 2 échecs consécutifs de la sonde | Retour arrière |
+| Build quotidien en échec | Immédiate | Corriger dans la journée |
+| Erreurs de l'API | Plus de 1 % sur une heure | Lire les journaux |
+| Fiche de plus de 75 jours | Ticket hebdomadaire | Revérifier la source |
+| Quota gratuit à 70 % | Contrôle mensuel | Optimiser ou changer d'offre |
+
+- Journaux structurés, sans message ni e-mail.
+- **Perte de données :** le contenu est dans Git, donc reconstructible. La perte des signalements est acceptable.
+- Un guide d'une page par incident dans `docs/`, écrit au premier incident ou avant le lancement pour le retour arrière.
+
+## 13. Décisions
+
+| # | Décision | Alternative écartée | Quand la revoir |
+|---|---|---|---|
+| 1 | Site statique | Rendu serveur | Contenu propre à chaque utilisateur |
+| 2 | Astro | Next.js : plus de JavaScript pour un site de contenu | Le produit devient une application |
+| 3 | Preact | React : plus lourd | Besoin d'une bibliothèque incompatible |
+| 4 | Contenu dans Git | CMS ou base : moins de contrôle, plus de coût | Un rédacteur non technique rejoint le projet |
+| 5 | Import depuis Wikipédia | Passport Index : droits non garantis | Accord écrit ou source ouverte officielle |
+| 6 | Cloudflare Workers | Vercel, Netlify | Limites ou conditions modifiées |
+| 7 | TypeScript 6.0 | Version 7 | `@astrojs/check` et `typescript-eslint` l'acceptent |
+| 8 | Un seul paquet | Monorepo | Un deuxième produit partage le domaine |
+| 9 | Carte SVG au build | Mapbox, MapLibre : clé ou poids | Zoom à l'échelle d'une ville |
+
+Chaque décision validée devient un fichier court dans `docs/adr/` : contexte, choix, conséquences.
+
+### Garder la porte ouverte vers Next.js
+Astro sait aussi faire du rendu serveur, page par page. Des comptes ou des paiements n'imposent donc pas de migrer. Une migration se justifierait si le site devenait surtout une application interactive. Pour qu'elle reste abordable :
+1. **Aucune règle métier dans un fichier `.astro`.** Il affiche, il ne décide pas.
+2. **Hooks classiques dans Preact** (`useState`, `useEffect`). Pas de signals.
+3. **Zod importé depuis `zod`**, pas depuis Astro.
+4. **Adresses stables**, comme `/pays/maroc`.
+
+### Volontairement exclu
+Microservices, Kubernetes, GraphQL, CMS, comptes utilisateur, cache applicatif, multi-région géré à la main et indicateurs de fonctionnalité. Chacun résout un problème que le produit n'a pas.
+
+### Évolutions prévues sans refonte
+- **Autre passeport :** ajouter `passeport` à la clé d'une fiche, et un niveau dans l'adresse.
+- **Titre de séjour :** un tableau d'exceptions par fiche, évalué dans `domaine`.
+- **Wolof et anglais :** les textes d'interface sont regroupés dès le départ. La traduction des fiches sera une décision à part.
+
+## 14. Travailler avec Claude Code
+
+`CLAUDE.md` tient en une page : commandes, sens des dépendances, règles de données, liens vers les trois documents.
+
+- Un plan avant chaque ticket, validé par le lead.
+- `pnpm verifier` lance localement les mêmes contrôles rapides que la CI. Rien n'est « terminé » tant qu'il échoue.
+- Interdit sans accord : nouvelle dépendance, migration, déploiement en production, affaiblissement d'un test ou d'un budget.
+- Une règle de visa sans URL réellement lue est refusée, même si elle semble exacte.
+
+## 15. Lot 1 : le socle
+
+| # | Ticket | Terminé quand |
+|---|---|---|
+| 1 | Projet, TypeScript strict, qualité, `CLAUDE.md` | `pnpm verifier` passe sur un projet vide |
+| 2 | CI et contrôles bloquants | Une erreur volontaire bloque la fusion |
+| 3 | Domaine : niveau, confiance, recherche | Cas limites couverts |
+| 4 | Schémas et deux fiches réelles : Royaume-Uni, Cap-Vert | Une fiche invalide fait échouer le build |
+| 5 | Import Wikipédia, attribution, référentiel des pays | Chaque pays a un régime ou une anomalie listée |
+| 6 | Variables de design, composants de base, deux thèmes | Conformes à DESIGN.md |
+| 7 | Page pays statique | Lisible sans JavaScript, axe sans erreur |
+| 8 | Déploiement privé et retour arrière | Retour arrière chronométré sous 5 minutes |
+
+Les tickets 1 à 3 se suivent. Ensuite, 4 et 5 d'un côté, 6 de l'autre, puis 7 et 8. La carte, la recherche, les filtres et le mode hors ligne appartiennent au lot 2, l'API au lot 3.
+
+## 16. À trancher par le lead
+
+1. **Dépôt public ou privé :** public donne la protection des branches et montre ton travail. Privé garde le projet discret.
+2. **Compte Cloudflare :** à créer par toi, avec un jeton limité à ce projet.
+3. **Territoires contestés :** leur affichage, attendu au ticket 5.
+
+## Sources
+
+[Limites de Cloudflare Workers](https://developers.cloudflare.com/workers/platform/limits/) · [Fichiers statiques sur Workers](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) · [Offre D1](https://developers.cloudflare.com/d1/platform/pricing/) · [Offre Turnstile](https://developers.cloudflare.com/turnstile/plans/) · [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/) · [Installation d'Astro](https://docs.astro.build/en/install-and-setup/) · [Collections de contenu Astro](https://docs.astro.build/en/guides/content-collections/) · [Branches protégées GitHub](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) · [Licence de passport-index-data](https://github.com/imorte/passport-index-data)
