@@ -1,0 +1,67 @@
+{
+  "code": "CV",
+  "regime": "visa_free",
+  "durationDays": null,
+  "durationText": null,
+  "cost": null,
+  "processingTime": null,
+  "passportValidity": "Au moins 3 mois après la fin du séjour",
+  "steps": [
+    {
+      "title": "S'enregistrer en ligne",
+      "detail": "Sur le portail EASE, de préférence 5 jours avant le départ.",
+      "url": "https://ease.gov.cv/"
+    },
+    {
+      "title": "Payer la taxe de sécurité aéroportuaire (TSA)",
+      "detail": "Elle se paie pendant l'enregistrement ou, à titre exceptionnel, à l'arrivée. Une brochure officielle de 2019 indique 3 400 escudos : vérifiez le montant actuel sur EASE."
+    }
+  ],
+  "documents": [
+    {
+      "title": "Passeport",
+      "detail": "Valable au moins 3 mois après la fin du séjour."
+    },
+    {
+      "title": "Preuve de ressources",
+      "detail": "20 000 escudos par personne, plus 10 000 escudos par jour sur place. Vous pouvez en être dispensé si l'hébergement, les repas et le billet retour sont déjà assurés, ou avec une déclaration de prise en charge."
+    }
+  ],
+  "health": [],
+  "toConfirm": "Le Sénégal n'est pas dans la liste des pays soumis au visa, mais la source ne dit pas combien de temps vous pouvez rester. Les conditions d'entrée sont publiées sans date.",
+  "sources": [
+    {
+      "title": "Liste des pays soumis au visa (PDF)",
+      "publisher": "EASE, portail officiel du Cap-Vert",
+      "url": "https://ease.gov.cv/assets/lista_de_paises.pdf",
+      "official": true,
+      "pageDate": null,
+      "accessedOn": "2026-12-31"
+    },
+    {
+      "title": "Portail d'enregistrement des voyageurs",
+      "publisher": "EASE, portail officiel du Cap-Vert",
+      "url": "https://ease.gov.cv/",
+      "official": true,
+      "pageDate": null,
+      "accessedOn": "2026-12-31"
+    },
+    {
+      "title": "Conditions générales d'entrée et de court séjour (PDF)",
+      "publisher": "Ministère de l'Administration interne du Cap-Vert",
+      "url": "https://files.zetesft.com/images/Condicoes2EN.pdf",
+      "official": true,
+      "pageDate": null,
+      "accessedOn": "2026-12-31"
+    },
+    {
+      "title": "Brochure EASE de 2019 (PDF)",
+      "publisher": "EASE, portail officiel du Cap-Vert",
+      "url": "https://files.zetesft.com/images/desdobraveisEN.pdf",
+      "official": true,
+      "pageDate": null,
+      "accessedOn": "2026-12-31"
+    }
+  ],
+  "verifiedOn": "2026-12-31"
+}
