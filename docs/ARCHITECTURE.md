@@ -94,6 +94,7 @@ Un seul paquet. Un monorepo n'a pas d'intérêt pour un site et une API de deux 
 ├── data/
 │   ├── countries/         Fiches vérifiées, un JSON par pays (ma.json, tr.json…)
 │   ├── import/            Instantané Wikipédia, généré, jamais édité à la main
+│   ├── reference.json     Nom, adresse, région et synonymes de chaque pays
 │   └── territories.json   Affichage des territoires contestés
 ├── src/
 │   ├── domain/            Règles métier pures : niveau, confiance, recherche
@@ -148,7 +149,24 @@ Le code est en anglais : noms, fichiers, dossiers, scripts, champs et valeurs JS
 - Toute page issue de l'import affiche l'attribution et signale les modifications.
 - Point à faire confirmer par un juriste avant de tirer un revenu du site.
 
-La page Wikipédia a été modifiée pour la dernière fois le 29 juillet 2026. Elle sert à remplir la carte, jamais à vérifier une règle.
+La page Wikipédia sert à remplir la carte, jamais à vérifier une règle.
+
+### Import de Wikipédia
+`pnpm import:wikipedia` télécharge la page et réécrit `data/import/wikipedia.json`. La commande se lance à la main, et le lead relit les changements dans Git.
+
+- Seuls le régime et la durée de séjour sont repris.
+- Quand un pays propose un e-visa et un visa à l'arrivée, l'import garde l'e-visa : une donnée non vérifiée ne doit pas promettre plus facile que la réalité.
+- Un texte inconnu n'est jamais deviné : il devient une anomalie, avec sa raison. Les tests exigent que chaque pays du référentiel ait un régime ou une anomalie.
+
+### Référentiel et territoires
+`data/reference.json` contient 196 pays : les 192 autres membres de l'ONU, le Vatican, la Palestine, le Kosovo et Taïwan. Le Sénégal n'y figure pas.
+
+| Cas | Traitement |
+|---|---|
+| Palestine, Kosovo, Taïwan | Des entrées comme les autres, sans commentaire sur leur statut |
+| Sahara occidental | Zone neutre sur la carte, « Statut contesté », sans page ni règle |
+| Abkhazie, Ossétie du Sud, Transnistrie, Somaliland, Chypre du Nord | Aucune entrée |
+| Territoires dépendants, comme Hong Kong ou La Réunion | Hors du MVP, listés dans les anomalies de l'import |
 
 ### Contrat d'une fiche
 Le schéma Zod `CountrySheet` est dans [`src/content/schema.ts`](../src/content/schema.ts). Astro l'applique à chaque fichier de `data/countries/`, déclaré dans [`src/content.config.ts`](../src/content.config.ts) : une fiche invalide fait échouer le build.
@@ -160,7 +178,7 @@ Le schéma Zod `CountrySheet` est dans [`src/content/schema.ts`](../src/content/
 - `null` signifie « la source ne le dit pas ». L'interface affiche « Non précisé ».
 - `toConfirm` contient la raison et non plus un simple oui ou non : on ne peut pas douter sans expliquer.
 - Le nom, la région, l'adresse et les synonymes d'un pays sont dans un référentiel commun, pour ne pas les répéter.
-- Une date dans le futur, un champ manquant ou un champ en trop font échouer le build. Un code de pays inconnu aussi, dès que le référentiel existe (ticket 5).
+- Une date dans le futur, un champ manquant, un champ en trop ou un code absent du référentiel font échouer le build.
 
 ### Règles calculées, jamais stockées
 **Niveau :** déduit du régime, dans [`src/domain/level.ts`](../src/domain/level.ts).
@@ -375,7 +393,7 @@ Les tickets 1 à 3 se suivent. Ensuite, 4 et 5 d'un côté, 6 de l'autre, puis 7
 
 1. **Dépôt public ou privé :** tranché le 31 décembre 2026, dépôt public. La protection des branches est donc gratuite.
 2. **Compte Cloudflare :** à créer par toi, avec un jeton limité à ce projet.
-3. **Territoires contestés :** leur affichage, attendu au ticket 5.
+3. **Territoires contestés :** tranché le 31 décembre 2026, voir la section 6.
 
 ## Sources
 

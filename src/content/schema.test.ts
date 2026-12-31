@@ -57,6 +57,7 @@ describe("CountrySheet", () => {
     ],
     ["an unknown regime", { regime: "unknown" }, "regime"],
     ["a malformed code", { code: "gbr" }, "code"],
+    ["an unknown code", { code: "ZZ" }, "code"],
     ["a stored level", { level: "easy" }, ""],
     ["a missing field", { cost: undefined }, "cost"],
     ["an empty doubt", { toConfirm: "" }, "toConfirm"],

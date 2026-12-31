@@ -235,7 +235,7 @@ Toujours en encre ou en gris, jamais dans une couleur de niveau. L'état figure 
 - Petits pays : la forme du niveau dans sa couleur, entourée de blanc (d'encre en thème sombre), avec une zone tactile de 44 px.
 - Les noms ne recouvrent ni un autre nom, ni un symbole.
 - La carte n'est jamais le seul accès à une information. Si elle ne charge pas, la liste s'affiche.
-- **Frontières :** le fond représente à part des territoires dont le statut est contesté, comme le Sahara occidental et le Kosovo. Le choix d'affichage revient au lead, puis s'applique partout.
+- **Frontières :** le fond représente à part des territoires dont le statut est contesté, comme le Sahara occidental et le Kosovo. Le Sahara occidental reste neutre, avec la mention « Statut contesté ». Le Kosovo s'affiche comme les autres pays. Voir [ARCHITECTURE.md](ARCHITECTURE.md), section 6.
 
 ## 9. États
 
@@ -320,6 +320,6 @@ Les symboles de la carte y suivent la taille de l'écran. Dans le code, applique
 
 ### À trancher par le lead
 1. **Nom du 4e niveau :** « Difficile » (actuel) ou « Dossier à déposer », moins décourageant.
-2. **Territoires contestés :** quel affichage sur la carte ?
+2. **Territoires contestés :** tranché le 31 décembre 2026, voir la section 8.
 3. **Logo :** à dessiner. En attendant, « Toukivisa » en Overpass 800, d'un seul mot avec une majuscule. Il doit rester lisible en blanc sur violet.
 4. **Mention sous le logo [Proposé] :** « Site d'information indépendant », pour ne pas être pris pour un service officiel.

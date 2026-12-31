@@ -1,0 +1,1193 @@
+{
+  "AD": {
+    "name": "Andorre",
+    "slug": "andorre",
+    "region": "europe",
+    "synonyms": ["Andorre-la-Vieille"]
+  },
+  "AE": {
+    "name": "Émirats arabes unis",
+    "slug": "emirats-arabes-unis",
+    "region": "middle_east",
+    "synonyms": ["Dubaï", "Abou Dabi", "Charjah", "EAU"]
+  },
+  "AF": {
+    "name": "Afghanistan",
+    "slug": "afghanistan",
+    "region": "asia",
+    "synonyms": ["Kaboul"]
+  },
+  "AG": {
+    "name": "Antigua-et-Barbuda",
+    "slug": "antigua-et-barbuda",
+    "region": "americas",
+    "synonyms": []
+  },
+  "AL": {
+    "name": "Albanie",
+    "slug": "albanie",
+    "region": "europe",
+    "synonyms": ["Tirana"]
+  },
+  "AM": {
+    "name": "Arménie",
+    "slug": "armenie",
+    "region": "asia",
+    "synonyms": ["Erevan"]
+  },
+  "AO": {
+    "name": "Angola",
+    "slug": "angola",
+    "region": "africa",
+    "synonyms": ["Luanda"]
+  },
+  "AR": {
+    "name": "Argentine",
+    "slug": "argentine",
+    "region": "americas",
+    "synonyms": ["Buenos Aires"]
+  },
+  "AT": {
+    "name": "Autriche",
+    "slug": "autriche",
+    "region": "europe",
+    "synonyms": ["Vienne"]
+  },
+  "AU": {
+    "name": "Australie",
+    "slug": "australie",
+    "region": "oceania",
+    "synonyms": ["Sydney", "Melbourne", "Canberra"]
+  },
+  "AZ": {
+    "name": "Azerbaïdjan",
+    "slug": "azerbaidjan",
+    "region": "asia",
+    "synonyms": ["Bakou"]
+  },
+  "BA": {
+    "name": "Bosnie-Herzégovine",
+    "slug": "bosnie-herzegovine",
+    "region": "europe",
+    "synonyms": ["Sarajevo"]
+  },
+  "BB": {
+    "name": "Barbade",
+    "slug": "barbade",
+    "region": "americas",
+    "synonyms": ["Bridgetown"]
+  },
+  "BD": {
+    "name": "Bangladesh",
+    "slug": "bangladesh",
+    "region": "asia",
+    "synonyms": ["Dacca"]
+  },
+  "BE": {
+    "name": "Belgique",
+    "slug": "belgique",
+    "region": "europe",
+    "synonyms": ["Bruxelles", "Anvers"]
+  },
+  "BF": {
+    "name": "Burkina Faso",
+    "slug": "burkina-faso",
+    "region": "africa",
+    "synonyms": ["Ouagadougou", "Bobo-Dioulasso"]
+  },
+  "BG": {
+    "name": "Bulgarie",
+    "slug": "bulgarie",
+    "region": "europe",
+    "synonyms": ["Sofia"]
+  },
+  "BH": {
+    "name": "Bahreïn",
+    "slug": "bahrein",
+    "region": "middle_east",
+    "synonyms": ["Manama"]
+  },
+  "BI": {
+    "name": "Burundi",
+    "slug": "burundi",
+    "region": "africa",
+    "synonyms": ["Bujumbura", "Gitega"]
+  },
+  "BJ": {
+    "name": "Bénin",
+    "slug": "benin",
+    "region": "africa",
+    "synonyms": ["Cotonou", "Porto-Novo"]
+  },
+  "BN": {
+    "name": "Brunei",
+    "slug": "brunei",
+    "region": "asia",
+    "synonyms": []
+  },
+  "BO": {
+    "name": "Bolivie",
+    "slug": "bolivie",
+    "region": "americas",
+    "synonyms": ["La Paz", "Sucre"]
+  },
+  "BR": {
+    "name": "Brésil",
+    "slug": "bresil",
+    "region": "americas",
+    "synonyms": ["Brasilia", "São Paulo", "Rio de Janeiro"]
+  },
+  "BS": {
+    "name": "Bahamas",
+    "slug": "bahamas",
+    "region": "americas",
+    "synonyms": ["Nassau"]
+  },
+  "BT": {
+    "name": "Bhoutan",
+    "slug": "bhoutan",
+    "region": "asia",
+    "synonyms": ["Thimphou"]
+  },
+  "BW": {
+    "name": "Botswana",
+    "slug": "botswana",
+    "region": "africa",
+    "synonyms": ["Gaborone"]
+  },
+  "BY": {
+    "name": "Biélorussie",
+    "slug": "bielorussie",
+    "region": "europe",
+    "synonyms": ["Minsk", "Bélarus"]
+  },
+  "BZ": {
+    "name": "Belize",
+    "slug": "belize",
+    "region": "americas",
+    "synonyms": ["Belmopan"]
+  },
+  "CA": {
+    "name": "Canada",
+    "slug": "canada",
+    "region": "americas",
+    "synonyms": ["Montréal", "Toronto", "Ottawa", "Québec"]
+  },
+  "CD": {
+    "name": "République démocratique du Congo",
+    "slug": "republique-democratique-du-congo",
+    "region": "africa",
+    "synonyms": ["Kinshasa", "Congo-Kinshasa", "RDC", "Lubumbashi"]
+  },
+  "CF": {
+    "name": "République centrafricaine",
+    "slug": "republique-centrafricaine",
+    "region": "africa",
+    "synonyms": ["Bangui", "Centrafrique", "RCA"]
+  },
+  "CG": {
+    "name": "République du Congo",
+    "slug": "republique-du-congo",
+    "region": "africa",
+    "synonyms": ["Brazzaville", "Congo-Brazzaville", "Pointe-Noire"]
+  },
+  "CH": {
+    "name": "Suisse",
+    "slug": "suisse",
+    "region": "europe",
+    "synonyms": ["Genève", "Zurich", "Berne"]
+  },
+  "CI": {
+    "name": "Côte d'Ivoire",
+    "slug": "cote-d-ivoire",
+    "region": "africa",
+    "synonyms": ["Abidjan", "Yamoussoukro"]
+  },
+  "CL": {
+    "name": "Chili",
+    "slug": "chili",
+    "region": "americas",
+    "synonyms": ["Santiago"]
+  },
+  "CM": {
+    "name": "Cameroun",
+    "slug": "cameroun",
+    "region": "africa",
+    "synonyms": ["Yaoundé", "Douala"]
+  },
+  "CN": {
+    "name": "Chine",
+    "slug": "chine",
+    "region": "asia",
+    "synonyms": ["Pékin", "Shanghai", "Canton", "Guangzhou", "Yiwu"]
+  },
+  "CO": {
+    "name": "Colombie",
+    "slug": "colombie",
+    "region": "americas",
+    "synonyms": ["Bogota"]
+  },
+  "CR": {
+    "name": "Costa Rica",
+    "slug": "costa-rica",
+    "region": "americas",
+    "synonyms": ["San José"]
+  },
+  "CU": {
+    "name": "Cuba",
+    "slug": "cuba",
+    "region": "americas",
+    "synonyms": ["La Havane"]
+  },
+  "CV": {
+    "name": "Cap-Vert",
+    "slug": "cap-vert",
+    "region": "africa",
+    "synonyms": ["Praia", "Sal", "Mindelo", "Cabo Verde"]
+  },
+  "CY": {
+    "name": "Chypre",
+    "slug": "chypre",
+    "region": "europe",
+    "synonyms": ["Nicosie", "Larnaca"]
+  },
+  "CZ": {
+    "name": "Tchéquie",
+    "slug": "tchequie",
+    "region": "europe",
+    "synonyms": ["République tchèque", "Prague"]
+  },
+  "DE": {
+    "name": "Allemagne",
+    "slug": "allemagne",
+    "region": "europe",
+    "synonyms": ["Berlin", "Francfort", "Munich"]
+  },
+  "DJ": {
+    "name": "Djibouti",
+    "slug": "djibouti",
+    "region": "africa",
+    "synonyms": []
+  },
+  "DK": {
+    "name": "Danemark",
+    "slug": "danemark",
+    "region": "europe",
+    "synonyms": ["Copenhague"]
+  },
+  "DM": {
+    "name": "Dominique",
+    "slug": "dominique",
+    "region": "americas",
+    "synonyms": ["Roseau"]
+  },
+  "DO": {
+    "name": "République dominicaine",
+    "slug": "republique-dominicaine",
+    "region": "americas",
+    "synonyms": ["Saint-Domingue", "Punta Cana"]
+  },
+  "DZ": {
+    "name": "Algérie",
+    "slug": "algerie",
+    "region": "africa",
+    "synonyms": ["Alger"]
+  },
+  "EC": {
+    "name": "Équateur",
+    "slug": "equateur",
+    "region": "americas",
+    "synonyms": ["Quito"]
+  },
+  "EE": {
+    "name": "Estonie",
+    "slug": "estonie",
+    "region": "europe",
+    "synonyms": ["Tallinn"]
+  },
+  "EG": {
+    "name": "Égypte",
+    "slug": "egypte",
+    "region": "africa",
+    "synonyms": ["Le Caire", "Alexandrie"]
+  },
+  "ER": {
+    "name": "Érythrée",
+    "slug": "erythree",
+    "region": "africa",
+    "synonyms": ["Asmara"]
+  },
+  "ES": {
+    "name": "Espagne",
+    "slug": "espagne",
+    "region": "europe",
+    "synonyms": ["Madrid", "Barcelone", "Las Palmas", "Canaries"]
+  },
+  "ET": {
+    "name": "Éthiopie",
+    "slug": "ethiopie",
+    "region": "africa",
+    "synonyms": ["Addis-Abeba"]
+  },
+  "FI": {
+    "name": "Finlande",
+    "slug": "finlande",
+    "region": "europe",
+    "synonyms": ["Helsinki"]
+  },
+  "FJ": {
+    "name": "Fidji",
+    "slug": "fidji",
+    "region": "oceania",
+    "synonyms": ["Suva"]
+  },
+  "FM": {
+    "name": "Micronésie",
+    "slug": "micronesie",
+    "region": "oceania",
+    "synonyms": ["Palikir"]
+  },
+  "FR": {
+    "name": "France",
+    "slug": "france",
+    "region": "europe",
+    "synonyms": ["Paris", "Marseille", "Lyon"]
+  },
+  "GA": {
+    "name": "Gabon",
+    "slug": "gabon",
+    "region": "africa",
+    "synonyms": ["Libreville"]
+  },
+  "GB": {
+    "name": "Royaume-Uni",
+    "slug": "royaume-uni",
+    "region": "europe",
+    "synonyms": [
+      "Londres",
+      "Angleterre",
+      "Écosse",
+      "Pays de Galles",
+      "Irlande du Nord",
+      "Manchester",
+      "Grande-Bretagne"
+    ]
+  },
+  "GD": {
+    "name": "Grenade",
+    "slug": "grenade",
+    "region": "americas",
+    "synonyms": []
+  },
+  "GE": {
+    "name": "Géorgie",
+    "slug": "georgie",
+    "region": "asia",
+    "synonyms": ["Tbilissi"]
+  },
+  "GH": {
+    "name": "Ghana",
+    "slug": "ghana",
+    "region": "africa",
+    "synonyms": ["Accra", "Kumasi"]
+  },
+  "GM": {
+    "name": "Gambie",
+    "slug": "gambie",
+    "region": "africa",
+    "synonyms": ["Banjul", "Serrekunda"]
+  },
+  "GN": {
+    "name": "Guinée",
+    "slug": "guinee",
+    "region": "africa",
+    "synonyms": ["Conakry", "Guinée-Conakry"]
+  },
+  "GQ": {
+    "name": "Guinée équatoriale",
+    "slug": "guinee-equatoriale",
+    "region": "africa",
+    "synonyms": ["Malabo"]
+  },
+  "GR": {
+    "name": "Grèce",
+    "slug": "grece",
+    "region": "europe",
+    "synonyms": ["Athènes"]
+  },
+  "GT": {
+    "name": "Guatemala",
+    "slug": "guatemala",
+    "region": "americas",
+    "synonyms": []
+  },
+  "GW": {
+    "name": "Guinée-Bissau",
+    "slug": "guinee-bissau",
+    "region": "africa",
+    "synonyms": ["Bissau"]
+  },
+  "GY": {
+    "name": "Guyana",
+    "slug": "guyana",
+    "region": "americas",
+    "synonyms": ["Georgetown"]
+  },
+  "HN": {
+    "name": "Honduras",
+    "slug": "honduras",
+    "region": "americas",
+    "synonyms": ["Tegucigalpa"]
+  },
+  "HR": {
+    "name": "Croatie",
+    "slug": "croatie",
+    "region": "europe",
+    "synonyms": ["Zagreb"]
+  },
+  "HT": {
+    "name": "Haïti",
+    "slug": "haiti",
+    "region": "americas",
+    "synonyms": ["Port-au-Prince"]
+  },
+  "HU": {
+    "name": "Hongrie",
+    "slug": "hongrie",
+    "region": "europe",
+    "synonyms": ["Budapest"]
+  },
+  "ID": {
+    "name": "Indonésie",
+    "slug": "indonesie",
+    "region": "asia",
+    "synonyms": ["Jakarta", "Bali"]
+  },
+  "IE": {
+    "name": "Irlande",
+    "slug": "irlande",
+    "region": "europe",
+    "synonyms": ["Dublin"]
+  },
+  "IL": {
+    "name": "Israël",
+    "slug": "israel",
+    "region": "middle_east",
+    "synonyms": ["Tel-Aviv"]
+  },
+  "IN": {
+    "name": "Inde",
+    "slug": "inde",
+    "region": "asia",
+    "synonyms": ["New Delhi", "Bombay", "Mumbai"]
+  },
+  "IQ": {
+    "name": "Irak",
+    "slug": "irak",
+    "region": "middle_east",
+    "synonyms": ["Bagdad"]
+  },
+  "IR": {
+    "name": "Iran",
+    "slug": "iran",
+    "region": "middle_east",
+    "synonyms": ["Téhéran"]
+  },
+  "IS": {
+    "name": "Islande",
+    "slug": "islande",
+    "region": "europe",
+    "synonyms": ["Reykjavik"]
+  },
+  "IT": {
+    "name": "Italie",
+    "slug": "italie",
+    "region": "europe",
+    "synonyms": ["Rome", "Milan", "Venise"]
+  },
+  "JM": {
+    "name": "Jamaïque",
+    "slug": "jamaique",
+    "region": "americas",
+    "synonyms": ["Kingston"]
+  },
+  "JO": {
+    "name": "Jordanie",
+    "slug": "jordanie",
+    "region": "middle_east",
+    "synonyms": ["Amman"]
+  },
+  "JP": {
+    "name": "Japon",
+    "slug": "japon",
+    "region": "asia",
+    "synonyms": ["Tokyo", "Osaka"]
+  },
+  "KE": {
+    "name": "Kenya",
+    "slug": "kenya",
+    "region": "africa",
+    "synonyms": ["Nairobi", "Mombasa"]
+  },
+  "KG": {
+    "name": "Kirghizstan",
+    "slug": "kirghizstan",
+    "region": "asia",
+    "synonyms": ["Bichkek"]
+  },
+  "KH": {
+    "name": "Cambodge",
+    "slug": "cambodge",
+    "region": "asia",
+    "synonyms": ["Phnom Penh"]
+  },
+  "KI": {
+    "name": "Kiribati",
+    "slug": "kiribati",
+    "region": "oceania",
+    "synonyms": ["Tarawa"]
+  },
+  "KM": {
+    "name": "Comores",
+    "slug": "comores",
+    "region": "africa",
+    "synonyms": ["Moroni"]
+  },
+  "KN": {
+    "name": "Saint-Christophe-et-Niévès",
+    "slug": "saint-christophe-et-nieves",
+    "region": "americas",
+    "synonyms": ["Saint-Kitts-et-Nevis", "Basseterre"]
+  },
+  "KP": {
+    "name": "Corée du Nord",
+    "slug": "coree-du-nord",
+    "region": "asia",
+    "synonyms": ["Pyongyang"]
+  },
+  "KR": {
+    "name": "Corée du Sud",
+    "slug": "coree-du-sud",
+    "region": "asia",
+    "synonyms": ["Séoul"]
+  },
+  "KW": {
+    "name": "Koweït",
+    "slug": "koweit",
+    "region": "middle_east",
+    "synonyms": []
+  },
+  "KZ": {
+    "name": "Kazakhstan",
+    "slug": "kazakhstan",
+    "region": "asia",
+    "synonyms": ["Astana", "Almaty"]
+  },
+  "LA": {
+    "name": "Laos",
+    "slug": "laos",
+    "region": "asia",
+    "synonyms": ["Vientiane"]
+  },
+  "LB": {
+    "name": "Liban",
+    "slug": "liban",
+    "region": "middle_east",
+    "synonyms": ["Beyrouth"]
+  },
+  "LC": {
+    "name": "Sainte-Lucie",
+    "slug": "sainte-lucie",
+    "region": "americas",
+    "synonyms": ["Castries"]
+  },
+  "LI": {
+    "name": "Liechtenstein",
+    "slug": "liechtenstein",
+    "region": "europe",
+    "synonyms": ["Vaduz"]
+  },
+  "LK": {
+    "name": "Sri Lanka",
+    "slug": "sri-lanka",
+    "region": "asia",
+    "synonyms": ["Colombo", "Ceylan"]
+  },
+  "LR": {
+    "name": "Liberia",
+    "slug": "liberia",
+    "region": "africa",
+    "synonyms": ["Monrovia"]
+  },
+  "LS": {
+    "name": "Lesotho",
+    "slug": "lesotho",
+    "region": "africa",
+    "synonyms": ["Maseru"]
+  },
+  "LT": {
+    "name": "Lituanie",
+    "slug": "lituanie",
+    "region": "europe",
+    "synonyms": ["Vilnius"]
+  },
+  "LU": {
+    "name": "Luxembourg",
+    "slug": "luxembourg",
+    "region": "europe",
+    "synonyms": []
+  },
+  "LV": {
+    "name": "Lettonie",
+    "slug": "lettonie",
+    "region": "europe",
+    "synonyms": ["Riga"]
+  },
+  "LY": {
+    "name": "Libye",
+    "slug": "libye",
+    "region": "africa",
+    "synonyms": ["Tripoli", "Benghazi"]
+  },
+  "MA": {
+    "name": "Maroc",
+    "slug": "maroc",
+    "region": "africa",
+    "synonyms": ["Casablanca", "Rabat", "Marrakech", "Tanger", "Fès"]
+  },
+  "MC": {
+    "name": "Monaco",
+    "slug": "monaco",
+    "region": "europe",
+    "synonyms": ["Monte-Carlo"]
+  },
+  "MD": {
+    "name": "Moldavie",
+    "slug": "moldavie",
+    "region": "europe",
+    "synonyms": ["Chisinau"]
+  },
+  "ME": {
+    "name": "Monténégro",
+    "slug": "montenegro",
+    "region": "europe",
+    "synonyms": ["Podgorica"]
+  },
+  "MG": {
+    "name": "Madagascar",
+    "slug": "madagascar",
+    "region": "africa",
+    "synonyms": ["Antananarivo", "Tananarive"]
+  },
+  "MH": {
+    "name": "Îles Marshall",
+    "slug": "iles-marshall",
+    "region": "oceania",
+    "synonyms": ["Majuro"]
+  },
+  "MK": {
+    "name": "Macédoine du Nord",
+    "slug": "macedoine-du-nord",
+    "region": "europe",
+    "synonyms": ["Skopje"]
+  },
+  "ML": {
+    "name": "Mali",
+    "slug": "mali",
+    "region": "africa",
+    "synonyms": ["Bamako"]
+  },
+  "MM": {
+    "name": "Birmanie",
+    "slug": "birmanie",
+    "region": "asia",
+    "synonyms": ["Myanmar", "Rangoun"]
+  },
+  "MN": {
+    "name": "Mongolie",
+    "slug": "mongolie",
+    "region": "asia",
+    "synonyms": ["Oulan-Bator"]
+  },
+  "MR": {
+    "name": "Mauritanie",
+    "slug": "mauritanie",
+    "region": "africa",
+    "synonyms": ["Nouakchott", "Nouadhibou"]
+  },
+  "MT": {
+    "name": "Malte",
+    "slug": "malte",
+    "region": "europe",
+    "synonyms": ["La Valette"]
+  },
+  "MU": {
+    "name": "Maurice",
+    "slug": "maurice",
+    "region": "africa",
+    "synonyms": ["Île Maurice", "Port-Louis"]
+  },
+  "MV": {
+    "name": "Maldives",
+    "slug": "maldives",
+    "region": "asia",
+    "synonyms": ["Malé"]
+  },
+  "MW": {
+    "name": "Malawi",
+    "slug": "malawi",
+    "region": "africa",
+    "synonyms": ["Lilongwe"]
+  },
+  "MX": {
+    "name": "Mexique",
+    "slug": "mexique",
+    "region": "americas",
+    "synonyms": ["Mexico", "Cancún"]
+  },
+  "MY": {
+    "name": "Malaisie",
+    "slug": "malaisie",
+    "region": "asia",
+    "synonyms": ["Kuala Lumpur"]
+  },
+  "MZ": {
+    "name": "Mozambique",
+    "slug": "mozambique",
+    "region": "africa",
+    "synonyms": ["Maputo"]
+  },
+  "NA": {
+    "name": "Namibie",
+    "slug": "namibie",
+    "region": "africa",
+    "synonyms": ["Windhoek"]
+  },
+  "NE": {
+    "name": "Niger",
+    "slug": "niger",
+    "region": "africa",
+    "synonyms": ["Niamey"]
+  },
+  "NG": {
+    "name": "Nigeria",
+    "slug": "nigeria",
+    "region": "africa",
+    "synonyms": ["Lagos", "Abuja"]
+  },
+  "NI": {
+    "name": "Nicaragua",
+    "slug": "nicaragua",
+    "region": "americas",
+    "synonyms": ["Managua"]
+  },
+  "NL": {
+    "name": "Pays-Bas",
+    "slug": "pays-bas",
+    "region": "europe",
+    "synonyms": ["Amsterdam", "Rotterdam", "Hollande"]
+  },
+  "NO": {
+    "name": "Norvège",
+    "slug": "norvege",
+    "region": "europe",
+    "synonyms": ["Oslo"]
+  },
+  "NP": {
+    "name": "Népal",
+    "slug": "nepal",
+    "region": "asia",
+    "synonyms": ["Katmandou"]
+  },
+  "NR": {
+    "name": "Nauru",
+    "slug": "nauru",
+    "region": "oceania",
+    "synonyms": []
+  },
+  "NZ": {
+    "name": "Nouvelle-Zélande",
+    "slug": "nouvelle-zelande",
+    "region": "oceania",
+    "synonyms": ["Auckland", "Wellington"]
+  },
+  "OM": {
+    "name": "Oman",
+    "slug": "oman",
+    "region": "middle_east",
+    "synonyms": ["Mascate"]
+  },
+  "PA": {
+    "name": "Panama",
+    "slug": "panama",
+    "region": "americas",
+    "synonyms": []
+  },
+  "PE": {
+    "name": "Pérou",
+    "slug": "perou",
+    "region": "americas",
+    "synonyms": ["Lima"]
+  },
+  "PG": {
+    "name": "Papouasie-Nouvelle-Guinée",
+    "slug": "papouasie-nouvelle-guinee",
+    "region": "oceania",
+    "synonyms": ["Port Moresby"]
+  },
+  "PH": {
+    "name": "Philippines",
+    "slug": "philippines",
+    "region": "asia",
+    "synonyms": ["Manille"]
+  },
+  "PK": {
+    "name": "Pakistan",
+    "slug": "pakistan",
+    "region": "asia",
+    "synonyms": ["Islamabad", "Karachi"]
+  },
+  "PL": {
+    "name": "Pologne",
+    "slug": "pologne",
+    "region": "europe",
+    "synonyms": ["Varsovie", "Cracovie"]
+  },
+  "PS": {
+    "name": "Palestine",
+    "slug": "palestine",
+    "region": "middle_east",
+    "synonyms": ["Ramallah", "Gaza"]
+  },
+  "PT": {
+    "name": "Portugal",
+    "slug": "portugal",
+    "region": "europe",
+    "synonyms": ["Lisbonne", "Porto"]
+  },
+  "PW": {
+    "name": "Palaos",
+    "slug": "palaos",
+    "region": "oceania",
+    "synonyms": ["Palau"]
+  },
+  "PY": {
+    "name": "Paraguay",
+    "slug": "paraguay",
+    "region": "americas",
+    "synonyms": ["Asuncion"]
+  },
+  "QA": {
+    "name": "Qatar",
+    "slug": "qatar",
+    "region": "middle_east",
+    "synonyms": ["Doha"]
+  },
+  "RO": {
+    "name": "Roumanie",
+    "slug": "roumanie",
+    "region": "europe",
+    "synonyms": ["Bucarest"]
+  },
+  "RS": {
+    "name": "Serbie",
+    "slug": "serbie",
+    "region": "europe",
+    "synonyms": ["Belgrade"]
+  },
+  "RU": {
+    "name": "Russie",
+    "slug": "russie",
+    "region": "europe",
+    "synonyms": ["Moscou", "Saint-Pétersbourg"]
+  },
+  "RW": {
+    "name": "Rwanda",
+    "slug": "rwanda",
+    "region": "africa",
+    "synonyms": ["Kigali"]
+  },
+  "SA": {
+    "name": "Arabie saoudite",
+    "slug": "arabie-saoudite",
+    "region": "middle_east",
+    "synonyms": ["Djeddah", "La Mecque", "Médine", "Riyad"]
+  },
+  "SB": {
+    "name": "Îles Salomon",
+    "slug": "iles-salomon",
+    "region": "oceania",
+    "synonyms": ["Honiara"]
+  },
+  "SC": {
+    "name": "Seychelles",
+    "slug": "seychelles",
+    "region": "africa",
+    "synonyms": ["Mahé", "Victoria"]
+  },
+  "SD": {
+    "name": "Soudan",
+    "slug": "soudan",
+    "region": "africa",
+    "synonyms": ["Khartoum"]
+  },
+  "SE": {
+    "name": "Suède",
+    "slug": "suede",
+    "region": "europe",
+    "synonyms": ["Stockholm"]
+  },
+  "SG": {
+    "name": "Singapour",
+    "slug": "singapour",
+    "region": "asia",
+    "synonyms": []
+  },
+  "SI": {
+    "name": "Slovénie",
+    "slug": "slovenie",
+    "region": "europe",
+    "synonyms": ["Ljubljana"]
+  },
+  "SK": {
+    "name": "Slovaquie",
+    "slug": "slovaquie",
+    "region": "europe",
+    "synonyms": ["Bratislava"]
+  },
+  "SL": {
+    "name": "Sierra Leone",
+    "slug": "sierra-leone",
+    "region": "africa",
+    "synonyms": ["Freetown"]
+  },
+  "SM": {
+    "name": "Saint-Marin",
+    "slug": "saint-marin",
+    "region": "europe",
+    "synonyms": []
+  },
+  "SO": {
+    "name": "Somalie",
+    "slug": "somalie",
+    "region": "africa",
+    "synonyms": ["Mogadiscio"]
+  },
+  "SR": {
+    "name": "Suriname",
+    "slug": "suriname",
+    "region": "americas",
+    "synonyms": ["Paramaribo"]
+  },
+  "SS": {
+    "name": "Soudan du Sud",
+    "slug": "soudan-du-sud",
+    "region": "africa",
+    "synonyms": ["Djouba"]
+  },
+  "ST": {
+    "name": "Sao Tomé-et-Principe",
+    "slug": "sao-tome-et-principe",
+    "region": "africa",
+    "synonyms": []
+  },
+  "SV": {
+    "name": "Salvador",
+    "slug": "salvador",
+    "region": "americas",
+    "synonyms": ["San Salvador"]
+  },
+  "SY": {
+    "name": "Syrie",
+    "slug": "syrie",
+    "region": "middle_east",
+    "synonyms": ["Damas"]
+  },
+  "SZ": {
+    "name": "Eswatini",
+    "slug": "eswatini",
+    "region": "africa",
+    "synonyms": ["Swaziland", "Mbabane"]
+  },
+  "TD": {
+    "name": "Tchad",
+    "slug": "tchad",
+    "region": "africa",
+    "synonyms": ["N'Djamena"]
+  },
+  "TG": {
+    "name": "Togo",
+    "slug": "togo",
+    "region": "africa",
+    "synonyms": ["Lomé"]
+  },
+  "TH": {
+    "name": "Thaïlande",
+    "slug": "thailande",
+    "region": "asia",
+    "synonyms": ["Bangkok", "Phuket"]
+  },
+  "TJ": {
+    "name": "Tadjikistan",
+    "slug": "tadjikistan",
+    "region": "asia",
+    "synonyms": ["Douchanbé"]
+  },
+  "TL": {
+    "name": "Timor oriental",
+    "slug": "timor-oriental",
+    "region": "asia",
+    "synonyms": ["Timor-Leste", "Dili"]
+  },
+  "TM": {
+    "name": "Turkménistan",
+    "slug": "turkmenistan",
+    "region": "asia",
+    "synonyms": ["Achgabat"]
+  },
+  "TN": {
+    "name": "Tunisie",
+    "slug": "tunisie",
+    "region": "africa",
+    "synonyms": ["Tunis", "Djerba", "Sfax"]
+  },
+  "TO": {
+    "name": "Tonga",
+    "slug": "tonga",
+    "region": "oceania",
+    "synonyms": []
+  },
+  "TR": {
+    "name": "Turquie",
+    "slug": "turquie",
+    "region": "middle_east",
+    "synonyms": ["Istanbul", "Ankara", "Antalya"]
+  },
+  "TT": {
+    "name": "Trinité-et-Tobago",
+    "slug": "trinite-et-tobago",
+    "region": "americas",
+    "synonyms": ["Port-d'Espagne"]
+  },
+  "TV": {
+    "name": "Tuvalu",
+    "slug": "tuvalu",
+    "region": "oceania",
+    "synonyms": ["Funafuti"]
+  },
+  "TW": {
+    "name": "Taïwan",
+    "slug": "taiwan",
+    "region": "asia",
+    "synonyms": ["Taipei"]
+  },
+  "TZ": {
+    "name": "Tanzanie",
+    "slug": "tanzanie",
+    "region": "africa",
+    "synonyms": ["Zanzibar", "Dar es Salaam", "Dodoma"]
+  },
+  "UA": {
+    "name": "Ukraine",
+    "slug": "ukraine",
+    "region": "europe",
+    "synonyms": ["Kiev", "Kyiv"]
+  },
+  "UG": {
+    "name": "Ouganda",
+    "slug": "ouganda",
+    "region": "africa",
+    "synonyms": ["Kampala"]
+  },
+  "US": {
+    "name": "États-Unis",
+    "slug": "etats-unis",
+    "region": "americas",
+    "synonyms": [
+      "New York",
+      "Washington",
+      "Los Angeles",
+      "Miami",
+      "USA",
+      "Amérique"
+    ]
+  },
+  "UY": {
+    "name": "Uruguay",
+    "slug": "uruguay",
+    "region": "americas",
+    "synonyms": ["Montevideo"]
+  },
+  "UZ": {
+    "name": "Ouzbékistan",
+    "slug": "ouzbekistan",
+    "region": "asia",
+    "synonyms": ["Tachkent", "Samarcande"]
+  },
+  "VA": {
+    "name": "Vatican",
+    "slug": "vatican",
+    "region": "europe",
+    "synonyms": ["Saint-Siège"]
+  },
+  "VC": {
+    "name": "Saint-Vincent-et-les Grenadines",
+    "slug": "saint-vincent-et-les-grenadines",
+    "region": "americas",
+    "synonyms": ["Kingstown"]
+  },
+  "VE": {
+    "name": "Venezuela",
+    "slug": "venezuela",
+    "region": "americas",
+    "synonyms": ["Caracas"]
+  },
+  "VN": {
+    "name": "Vietnam",
+    "slug": "vietnam",
+    "region": "asia",
+    "synonyms": ["Viêt Nam", "Hanoï", "Hô Chi Minh-Ville"]
+  },
+  "VU": {
+    "name": "Vanuatu",
+    "slug": "vanuatu",
+    "region": "oceania",
+    "synonyms": ["Port-Vila"]
+  },
+  "WS": {
+    "name": "Samoa",
+    "slug": "samoa",
+    "region": "oceania",
+    "synonyms": ["Apia"]
+  },
+  "XK": {
+    "name": "Kosovo",
+    "slug": "kosovo",
+    "region": "europe",
+    "synonyms": ["Pristina"]
+  },
+  "YE": {
+    "name": "Yémen",
+    "slug": "yemen",
+    "region": "middle_east",
+    "synonyms": ["Sanaa"]
+  },
+  "ZA": {
+    "name": "Afrique du Sud",
+    "slug": "afrique-du-sud",
+    "region": "africa",
+    "synonyms": ["Johannesburg", "Le Cap", "Pretoria", "Durban"]
+  },
+  "ZM": {
+    "name": "Zambie",
+    "slug": "zambie",
+    "region": "africa",
+    "synonyms": ["Lusaka"]
+  },
+  "ZW": {
+    "name": "Zimbabwe",
+    "slug": "zimbabwe",
+    "region": "africa",
+    "synonyms": ["Harare"]
+  }
+}

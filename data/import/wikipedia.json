@@ -1,0 +1,1215 @@
+{
+  "source": {
+    "title": "Visa requirements for Senegalese citizens",
+    "url": "https://en.wikipedia.org/w/index.php?title=Visa_requirements_for_Senegalese_citizens&oldid=1366721929",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "revision": 1366721929,
+    "revisedOn": "2026-07-29",
+    "importedOn": "2026-12-31"
+  },
+  "rules": {
+    "AD": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "AE": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "AF": {
+      "regime": "e_visa",
+      "durationDays": 30,
+      "durationText": "30 jours"
+    },
+    "AG": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "AL": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "AM": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "AO": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "AR": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "AT": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "AU": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "AZ": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "BA": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "BB": {
+      "regime": "visa_free",
+      "durationDays": 90,
+      "durationText": "90 jours"
+    },
+    "BD": {
+      "regime": "visa_on_arrival",
+      "durationDays": 30,
+      "durationText": "30 jours"
+    },
+    "BE": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "BF": {
+      "regime": "visa_free",
+      "durationDays": null,
+      "durationText": null
+    },
+    "BG": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "BH": {
+      "regime": "e_visa",
+      "durationDays": 14,
+      "durationText": "14 jours"
+    },
+    "BI": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "BJ": {
+      "regime": "visa_free",
+      "durationDays": 90,
+      "durationText": "90 jours"
+    },
+    "BN": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "BO": {
+      "regime": "visa_on_arrival",
+      "durationDays": 90,
+      "durationText": "90 jours"
+    },
+    "BR": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "BS": {
+      "regime": "e_visa",
+      "durationDays": 30,
+      "durationText": "30 jours"
+    },
+    "BT": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "BW": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "BY": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "BZ": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "CA": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "CD": {
+      "regime": "e_visa",
+      "durationDays": 90,
+      "durationText": "90 jours"
+    },
+    "CF": {
+      "regime": "visa_free",
+      "durationDays": 90,
+      "durationText": "3 mois"
+    },
+    "CG": {
+      "regime": "visa_on_arrival",
+      "durationDays": 30,
+      "durationText": "30 jours"
+    },
+    "CH": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "CI": {
+      "regime": "visa_free",
+      "durationDays": null,
+      "durationText": null
+    },
+    "CL": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "CM": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "CN": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "CO": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "CR": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "CU": {
+      "regime": "e_visa",
+      "durationDays": 90,
+      "durationText": "90 jours"
+    },
+    "CV": {
+      "regime": "visa_free",
+      "durationDays": null,
+      "durationText": null
+    },
+    "CY": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "CZ": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "DE": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "DJ": {
+      "regime": "e_visa",
+      "durationDays": 90,
+      "durationText": "90 jours"
+    },
+    "DK": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "DM": {
+      "regime": "visa_free",
+      "durationDays": 21,
+      "durationText": "21 jours"
+    },
+    "DO": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "DZ": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "EC": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "EE": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "EG": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "ER": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "ES": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "ET": {
+      "regime": "e_visa",
+      "durationDays": 90,
+      "durationText": "Jusqu'à 90 jours"
+    },
+    "FI": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "FJ": {
+      "regime": "visa_free",
+      "durationDays": 120,
+      "durationText": "4 mois"
+    },
+    "FM": {
+      "regime": "visa_free",
+      "durationDays": 30,
+      "durationText": "30 jours"
+    },
+    "FR": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "GA": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "GB": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "GD": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "GE": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "GH": {
+      "regime": "visa_free",
+      "durationDays": null,
+      "durationText": null
+    },
+    "GM": {
+      "regime": "visa_free",
+      "durationDays": 90,
+      "durationText": "90 jours"
+    },
+    "GN": {
+      "regime": "visa_free",
+      "durationDays": null,
+      "durationText": null
+    },
+    "GQ": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "GR": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "GT": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "GW": {
+      "regime": "visa_free",
+      "durationDays": null,
+      "durationText": null
+    },
+    "GY": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "HN": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "HR": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "HT": {
+      "regime": "visa_free",
+      "durationDays": 90,
+      "durationText": "3 mois"
+    },
+    "HU": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "ID": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "IE": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "IL": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "IN": {
+      "regime": "e_visa",
+      "durationDays": 60,
+      "durationText": "60 jours"
+    },
+    "IQ": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "IR": {
+      "regime": "visa_on_arrival",
+      "durationDays": 30,
+      "durationText": "30 jours"
+    },
+    "IS": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "IT": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "JM": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "JO": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "JP": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "KE": {
+      "regime": "online_authorization",
+      "durationDays": 90,
+      "durationText": "3 mois"
+    },
+    "KG": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "KH": {
+      "regime": "e_visa",
+      "durationDays": 30,
+      "durationText": "30 jours"
+    },
+    "KI": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "KM": {
+      "regime": "visa_on_arrival",
+      "durationDays": 45,
+      "durationText": "45 jours"
+    },
+    "KN": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "KP": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "KR": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "KW": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "KZ": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "LA": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "LB": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "LC": {
+      "regime": "visa_on_arrival",
+      "durationDays": 42,
+      "durationText": "6 semaines"
+    },
+    "LI": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "LK": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "LR": {
+      "regime": "visa_free",
+      "durationDays": null,
+      "durationText": null
+    },
+    "LS": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "LT": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "LU": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "LV": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "LY": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "MA": {
+      "regime": "visa_free",
+      "durationDays": 90,
+      "durationText": "3 mois"
+    },
+    "MC": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "MD": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "ME": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "MG": {
+      "regime": "e_visa",
+      "durationDays": 90,
+      "durationText": "90 jours"
+    },
+    "MH": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "MK": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "ML": {
+      "regime": "visa_free",
+      "durationDays": null,
+      "durationText": null
+    },
+    "MM": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "MN": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "MR": {
+      "regime": "visa_free",
+      "durationDays": null,
+      "durationText": null
+    },
+    "MT": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "MU": {
+      "regime": "visa_on_arrival",
+      "durationDays": 60,
+      "durationText": "60 jours"
+    },
+    "MV": {
+      "regime": "visa_on_arrival",
+      "durationDays": 30,
+      "durationText": "30 jours"
+    },
+    "MW": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "MX": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "MY": {
+      "regime": "visa_free",
+      "durationDays": 30,
+      "durationText": "30 jours"
+    },
+    "MZ": {
+      "regime": "visa_free",
+      "durationDays": 30,
+      "durationText": "30 jours"
+    },
+    "NA": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "NE": {
+      "regime": "visa_free",
+      "durationDays": null,
+      "durationText": null
+    },
+    "NG": {
+      "regime": "visa_free",
+      "durationDays": null,
+      "durationText": null
+    },
+    "NI": {
+      "regime": "visa_on_arrival",
+      "durationDays": 30,
+      "durationText": "30 jours"
+    },
+    "NL": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "NO": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "NP": {
+      "regime": "e_visa",
+      "durationDays": 90,
+      "durationText": "90 jours"
+    },
+    "NR": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "NZ": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "OM": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "PA": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "PE": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "PG": {
+      "regime": "e_visa",
+      "durationDays": 60,
+      "durationText": "60 jours"
+    },
+    "PH": {
+      "regime": "visa_free",
+      "durationDays": 30,
+      "durationText": "30 jours"
+    },
+    "PK": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "PL": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "PS": {
+      "regime": "visa_free",
+      "durationDays": null,
+      "durationText": null
+    },
+    "PT": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "PW": {
+      "regime": "visa_on_arrival",
+      "durationDays": 30,
+      "durationText": "30 jours"
+    },
+    "PY": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "QA": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "RO": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "RS": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "RU": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "RW": {
+      "regime": "visa_free",
+      "durationDays": 90,
+      "durationText": "90 jours"
+    },
+    "SA": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "SB": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "SC": {
+      "regime": "visa_on_arrival",
+      "durationDays": 90,
+      "durationText": "3 mois"
+    },
+    "SD": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "SE": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "SG": {
+      "regime": "visa_free",
+      "durationDays": 30,
+      "durationText": "30 jours"
+    },
+    "SI": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "SK": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "SL": {
+      "regime": "visa_free",
+      "durationDays": null,
+      "durationText": null
+    },
+    "SM": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "SO": {
+      "regime": "e_visa",
+      "durationDays": 30,
+      "durationText": "30 jours"
+    },
+    "SR": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "SS": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "ST": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "SV": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "SY": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "SZ": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "TD": {
+      "regime": "visa_free",
+      "durationDays": 90,
+      "durationText": "3 mois"
+    },
+    "TG": {
+      "regime": "visa_free",
+      "durationDays": null,
+      "durationText": null
+    },
+    "TH": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "TJ": {
+      "regime": "e_visa",
+      "durationDays": 45,
+      "durationText": "45 jours"
+    },
+    "TL": {
+      "regime": "visa_on_arrival",
+      "durationDays": 30,
+      "durationText": "30 jours"
+    },
+    "TM": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "TN": {
+      "regime": "visa_free",
+      "durationDays": 90,
+      "durationText": "3 mois"
+    },
+    "TO": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "TR": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "TT": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "TV": {
+      "regime": "visa_on_arrival",
+      "durationDays": 30,
+      "durationText": "1 mois"
+    },
+    "TW": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "TZ": {
+      "regime": "visa_free",
+      "durationDays": 90,
+      "durationText": "90 jours"
+    },
+    "UA": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "UG": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "US": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "UY": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "UZ": {
+      "regime": "e_visa",
+      "durationDays": 30,
+      "durationText": "30 jours"
+    },
+    "VA": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "VC": {
+      "regime": "visa_free",
+      "durationDays": 30,
+      "durationText": "1 mois"
+    },
+    "VE": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "VN": {
+      "regime": "e_visa",
+      "durationDays": 90,
+      "durationText": "90 jours"
+    },
+    "VU": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "WS": {
+      "regime": "visa_free",
+      "durationDays": 60,
+      "durationText": "60 jours"
+    },
+    "XK": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "YE": {
+      "regime": "embassy_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "ZA": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    },
+    "ZM": {
+      "regime": "e_visa",
+      "durationDays": 90,
+      "durationText": "90 jours"
+    },
+    "ZW": {
+      "regime": "e_visa",
+      "durationDays": null,
+      "durationText": null
+    }
+  },
+  "anomalies": [
+    {
+      "name": "Abkhazia",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Northern Cyprus",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Somaliland",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "South Ossetia",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Transnistria",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Hong Kong",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Macau",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Faroe Islands",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Greenland",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "French Guiana",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "French Polynesia",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "French West Indies",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Mayotte",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "New Caledonia",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Réunion",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Saint Pierre and Miquelon",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Wallis and Futuna",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Aruba",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Caribbean Netherlands",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Curaçao",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Sint Maarten",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Cook Islands",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Niue",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Tokelau",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Akrotiri and Dhekelia",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Anguilla",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Bermuda",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "British Indian Ocean Territory",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "British Virgin Islands",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Cayman Islands",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Falkland Islands",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Gibraltar",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Montserrat",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Pitcairn Islands",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Ascension Island",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Saint Helena",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Tristan da Cunha",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "South Georgia and the South Sandwich Islands",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Turks and Caicos Islands",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "American Samoa",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Guam",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Northern Mariana Islands",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "Puerto Rico",
+      "code": null,
+      "reason": "Not in the country reference"
+    },
+    {
+      "name": "U.S. Virgin Islands",
+      "code": null,
+      "reason": "Not in the country reference"
+    }
+  ]
+}

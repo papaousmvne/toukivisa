@@ -1,4 +1,5 @@
 import { z } from "zod";
+import reference from "../../data/reference.json";
 import { REGIMES } from "../domain/regime";
 
 const text = z.string().trim().min(1);
@@ -29,7 +30,9 @@ const Source = z.strictObject({
 /** In a sheet, null means that the source does not give the information. */
 export const CountrySheet = z
   .strictObject({
-    code: z.string().regex(/^[A-Z]{2}$/),
+    code: z.string().refine((code) => Object.hasOwn(reference, code), {
+      error: "Unknown country code, see data/reference.json",
+    }),
     regime: z.enum(REGIMES),
     // Only used by the duration filter: one month counts as 30 days.
     durationDays: z.int().positive().nullable(),
@@ -54,3 +57,42 @@ export const CountrySheet = z
     error: "A verified sheet needs at least one official source",
     path: ["sources"],
   });
+
+export const CountryReference = z.strictObject({
+  name: text,
+  slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+  region: z.enum([
+    "africa",
+    "europe",
+    "middle_east",
+    "asia",
+    "americas",
+    "oceania",
+  ]),
+  synonyms: z.array(text),
+});
+
+/** A disputed territory: shown on the map, without any visa rule. */
+export const Territory = z.strictObject({ name: text, notice: text });
+
+export const ImportedRule = z.strictObject({
+  regime: z.enum(REGIMES),
+  durationDays: z.int().positive().nullable(),
+  durationText: text.nullable(),
+});
+
+export const WikipediaImport = z.strictObject({
+  source: z.strictObject({
+    title: text,
+    url: httpsUrl,
+    license: z.literal("CC BY-SA 4.0"),
+    licenseUrl: httpsUrl,
+    revision: z.int().positive(),
+    revisedOn: pastDate,
+    importedOn: pastDate,
+  }),
+  rules: z.record(z.string(), ImportedRule),
+  anomalies: z.array(
+    z.strictObject({ name: text, code: text.nullable(), reason: text }),
+  ),
+});
