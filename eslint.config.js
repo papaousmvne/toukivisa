@@ -4,54 +4,51 @@ import astro from "eslint-plugin-astro";
 import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint from "typescript-eslint";
 
-// Sens des dépendances, voir docs/ARCHITECTURE.md, section 5 :
-//   pages → composants, iles → contenu → domaine
-//   worker ─────────────────────────────→ domaine
+// Dependency direction, see docs/ARCHITECTURE.md, section 5:
+//   pages → components, islands → content → domain
+//   worker ─────────────────────────────→ domain
 
-const MESSAGE_ZOD = "Importer Zod depuis « zod », jamais depuis Astro.";
+const ZOD_MESSAGE = 'Import Zod from "zod", never from Astro.';
 
-const interditsPartout = {
+const forbiddenEverywhere = {
   paths: [
-    { name: "astro/zod", message: MESSAGE_ZOD },
-    { name: "astro:schema", message: MESSAGE_ZOD },
-    { name: "astro:content", importNames: ["z"], message: MESSAGE_ZOD },
-    {
-      name: "@preact/signals",
-      message: "Utiliser les hooks classiques, pas les signals.",
-    },
+    { name: "astro/zod", message: ZOD_MESSAGE },
+    { name: "astro:schema", message: ZOD_MESSAGE },
+    { name: "astro:content", importNames: ["z"], message: ZOD_MESSAGE },
+    { name: "@preact/signals", message: "Use plain hooks, not signals." },
   ],
 };
 
 /**
- * ESLint remplace les options d'une règle au lieu de les fusionner :
- * chaque dossier reprend donc aussi les interdits communs.
+ * ESLint replaces rule options instead of merging them, so each layer
+ * must repeat the imports that are forbidden everywhere.
  *
- * @param {string} dossier
- * @param {string[]} couches
- * @param {{ regex: string, message: string }[]} [autres]
+ * @param {string} layer
+ * @param {string[]} forbiddenLayers
+ * @param {{ regex: string, message: string }[]} [extraPatterns]
  */
-function interdire(dossier, couches, autres = []) {
+function restrict(layer, forbiddenLayers, extraPatterns = []) {
   /** @type {import("eslint").Linter.RulesRecord} */
   const rules = {
     "no-restricted-imports": [
       "error",
       {
-        ...interditsPartout,
+        ...forbiddenEverywhere,
         patterns: [
           {
-            regex: `(^|/)(${couches.join("|")})(/|$)`,
-            message: `« ${dossier} » ne peut pas dépendre de cette couche.`,
+            regex: `(^|/)(${forbiddenLayers.join("|")})(/|$)`,
+            message: `"${layer}" cannot depend on this layer.`,
           },
-          ...autres,
+          ...extraPatterns,
         ],
       },
     ],
   };
-  return { files: [`src/${dossier}/**`], rules };
+  return { files: [`src/${layer}/**`], rules };
 }
 
-const HORS_DOMAINE = ["pages", "composants", "iles", "contenu", "worker"];
-const MESSAGE_PAQUET = "« domaine » n'importe aucun paquet externe.";
+const OUTSIDE_DOMAIN = ["pages", "components", "islands", "content", "worker"];
+const PACKAGE_MESSAGE = '"domain" cannot import any external package.';
 
 export default defineConfig(
   globalIgnores(["dist/", ".astro/"]),
@@ -59,29 +56,29 @@ export default defineConfig(
   tseslint.configs.strict,
   astro.configs.recommended,
 
-  { rules: { "no-restricted-imports": ["error", interditsPartout] } },
-  interdire("pages", ["worker"]),
-  interdire("composants", ["pages", "worker"]),
-  interdire("iles", ["pages", "worker"]),
-  interdire("contenu", ["pages", "composants", "iles", "worker"]),
-  interdire("worker", ["pages", "composants", "iles", "contenu"]),
-  interdire("domaine", HORS_DOMAINE, [
-    { regex: "^[^.]", message: MESSAGE_PAQUET },
+  { rules: { "no-restricted-imports": ["error", forbiddenEverywhere] } },
+  restrict("pages", ["worker"]),
+  restrict("components", ["pages", "worker"]),
+  restrict("islands", ["pages", "worker"]),
+  restrict("content", ["pages", "components", "islands", "worker"]),
+  restrict("worker", ["pages", "components", "islands", "content"]),
+  restrict("domain", OUTSIDE_DOMAIN, [
+    { regex: "^[^.]", message: PACKAGE_MESSAGE },
   ]),
   {
-    ...interdire("domaine", HORS_DOMAINE, [
-      { regex: "^(?!vitest$)[^.]", message: MESSAGE_PAQUET },
+    ...restrict("domain", OUTSIDE_DOMAIN, [
+      { regex: "^(?!vitest$)[^.]", message: PACKAGE_MESSAGE },
     ]),
-    files: ["src/domaine/**/*.test.ts"],
+    files: ["src/domain/**/*.test.ts"],
   },
   {
-    files: ["src/domaine/**"],
+    files: ["src/domain/**"],
     rules: {
       "no-restricted-syntax": [
         "error",
         {
           selector: "ImportExpression",
-          message: "Pas d'import dynamique dans « domaine ».",
+          message: '"domain" cannot use dynamic imports.',
         },
       ],
     },

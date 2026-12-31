@@ -3,116 +3,118 @@ import { describe, expect, it } from "vitest";
 
 const eslint = new ESLint();
 
-const REGLES_IMPORT = ["no-restricted-imports", "no-restricted-syntax"];
+const IMPORT_RULES = ["no-restricted-imports", "no-restricted-syntax"];
+const IGNORED = "ignored file";
 
-/** Analyse un fichier fictif et renvoie les règles d'import qu'il enfreint. */
-async function infractions(fichier: string, code: string): Promise<string[]> {
-  const [resultat] = await eslint.lintText(code, { filePath: fichier });
-  if (!resultat) throw new Error(`${fichier} n'a pas été analysé`);
+/** Lints a virtual file and returns the import rules it breaks. */
+async function violations(filePath: string, code: string): Promise<string[]> {
+  const [result] = await eslint.lintText(code, { filePath });
+  if (!result) throw new Error(`${filePath} was not linted`);
 
-  const erreurFatale = resultat.messages.find((message) => message.fatal);
-  if (erreurFatale) throw new Error(erreurFatale.message);
+  const fatalError = result.messages.find((message) => message.fatal);
+  if (fatalError) throw new Error(fatalError.message);
 
-  return resultat.messages
-    .map((message) => message.ruleId ?? "fichier ignoré")
-    .filter(
-      (regle) => REGLES_IMPORT.includes(regle) || regle === "fichier ignoré",
-    );
+  return result.messages
+    .map((message) => message.ruleId ?? IGNORED)
+    .filter((rule) => IMPORT_RULES.includes(rule) || rule === IGNORED);
 }
 
-const importer = (chemin: string) => `import { x } from "${chemin}";\nx();\n`;
-const importerDansAstro = (chemin: string) => `---\n${importer(chemin)}---\n`;
+const importing = (path: string) => `import { x } from "${path}";\nx();\n`;
+const importingInAstro = (path: string) => `---\n${importing(path)}---\n`;
 
-describe("sens des dépendances", () => {
+describe("dependency direction", () => {
   it.each([
-    ["src/domaine/a.ts", "./b"],
-    ["src/domaine/recherche/a.ts", "../niveau"],
-    ["src/domaine/a.test.ts", "vitest"],
-    ["src/contenu/a.ts", "../domaine/b"],
-    ["src/contenu/a.ts", "zod"],
-    ["src/iles/A.tsx", "../contenu/b"],
-    ["src/iles/A.tsx", "preact/hooks"],
-    ["src/worker/a.ts", "../domaine/b"],
+    ["src/domain/a.ts", "./b"],
+    ["src/domain/search/a.ts", "../level"],
+    ["src/domain/a.test.ts", "vitest"],
+    ["src/content/a.ts", "../domain/b"],
+    ["src/content/a.ts", "zod"],
+    ["src/islands/A.tsx", "../content/b"],
+    ["src/islands/A.tsx", "preact/hooks"],
+    ["src/worker/a.ts", "../domain/b"],
     ["src/worker/a.ts", "zod"],
-  ])("%s peut importer %s", async (fichier, chemin) => {
-    expect(await infractions(fichier, importer(chemin))).toEqual([]);
+  ])("%s can import %s", async (filePath, path) => {
+    expect(await violations(filePath, importing(path))).toEqual([]);
   });
 
   it.each([
-    ["src/domaine/a.ts", "../contenu/b"],
-    ["src/domaine/a.ts", "../contenu"],
-    ["src/domaine/recherche/a.ts", "../../iles/B"],
-    ["src/domaine/a.ts", "zod"],
-    ["src/domaine/a.ts", "preact"],
-    ["src/domaine/a.ts", "astro:content"],
-    ["src/domaine/a.ts", "node:fs"],
-    ["src/domaine/a.ts", "vitest"],
-    ["src/domaine/a.test.ts", "../contenu/b"],
-    ["src/domaine/a.test.ts", "zod"],
-    ["src/contenu/a.ts", "../pages/b"],
-    ["src/contenu/a.ts", "../composants/B.astro"],
-    ["src/contenu/a.ts", "../iles/B"],
-    ["src/contenu/a.ts", "../worker/b"],
-    ["src/iles/A.tsx", "../pages/b"],
-    ["src/iles/A.tsx", "../worker/b"],
-    ["src/worker/a.ts", "../contenu/schema"],
-    ["src/worker/a.ts", "../composants/B.astro"],
-    ["src/worker/a.ts", "../iles/B"],
+    ["src/domain/a.ts", "../content/b"],
+    ["src/domain/a.ts", "../content"],
+    ["src/domain/search/a.ts", "../../islands/B"],
+    ["src/domain/a.ts", "zod"],
+    ["src/domain/a.ts", "preact"],
+    ["src/domain/a.ts", "astro:content"],
+    ["src/domain/a.ts", "node:fs"],
+    ["src/domain/a.ts", "vitest"],
+    ["src/domain/a.test.ts", "../content/b"],
+    ["src/domain/a.test.ts", "zod"],
+    ["src/content/a.ts", "../pages/b"],
+    ["src/content/a.ts", "../components/B.astro"],
+    ["src/content/a.ts", "../islands/B"],
+    ["src/content/a.ts", "../worker/b"],
+    ["src/islands/A.tsx", "../pages/b"],
+    ["src/islands/A.tsx", "../worker/b"],
+    ["src/worker/a.ts", "../content/schema"],
+    ["src/worker/a.ts", "../components/B.astro"],
+    ["src/worker/a.ts", "../islands/B"],
     ["src/worker/a.ts", "../pages/b"],
-  ])("%s ne peut pas importer %s", async (fichier, chemin) => {
-    expect(await infractions(fichier, importer(chemin))).toEqual([
+  ])("%s cannot import %s", async (filePath, path) => {
+    expect(await violations(filePath, importing(path))).toEqual([
       "no-restricted-imports",
     ]);
   });
 
   it.each([
-    ["src/composants/A.astro", "../contenu/b"],
-    ["src/composants/A.astro", "../iles/B"],
-    ["src/pages/a.astro", "../composants/B.astro"],
-    ["src/pages/pays/a.astro", "../../contenu/b"],
-  ])("%s peut importer %s", async (fichier, chemin) => {
-    expect(await infractions(fichier, importerDansAstro(chemin))).toEqual([]);
+    ["src/components/A.astro", "../content/b"],
+    ["src/components/A.astro", "../islands/B"],
+    ["src/pages/a.astro", "../components/B.astro"],
+    ["src/pages/pays/a.astro", "../../content/b"],
+  ])("%s can import %s", async (filePath, path) => {
+    expect(await violations(filePath, importingInAstro(path))).toEqual([]);
   });
 
   it.each([
-    ["src/composants/A.astro", "../pages/b"],
-    ["src/composants/A.astro", "../worker/b"],
+    ["src/components/A.astro", "../pages/b"],
+    ["src/components/A.astro", "../worker/b"],
     ["src/pages/a.astro", "../worker/b"],
-  ])("%s ne peut pas importer %s", async (fichier, chemin) => {
-    expect(await infractions(fichier, importerDansAstro(chemin))).toEqual([
+  ])("%s cannot import %s", async (filePath, path) => {
+    expect(await violations(filePath, importingInAstro(path))).toEqual([
       "no-restricted-imports",
     ]);
   });
 
-  it("interdit les imports dynamiques dans domaine", async () => {
+  it("forbids dynamic imports in domain", async () => {
     expect(
-      await infractions("src/domaine/a.ts", `await import("../contenu/b");\n`),
+      await violations("src/domain/a.ts", `await import("../content/b");\n`),
     ).toEqual(["no-restricted-syntax"]);
   });
 });
 
-describe("imports interdits partout", () => {
+describe("imports forbidden everywhere", () => {
   it.each(["astro/zod", "astro:schema", "@preact/signals"])(
-    "refuse %s",
-    async (chemin) => {
-      for (const dossier of ["contenu", "iles", "worker"]) {
-        expect(
-          await infractions(`src/${dossier}/a.ts`, importer(chemin)),
-        ).toEqual(["no-restricted-imports"]);
+    "rejects %s",
+    async (path) => {
+      const code = importing(path);
+      for (const layer of ["content", "islands", "worker"]) {
+        expect(await violations(`src/${layer}/a.ts`, code)).toEqual([
+          "no-restricted-imports",
+        ]);
       }
-      expect(
-        await infractions("src/pages/a.astro", importerDansAstro(chemin)),
-      ).toEqual(["no-restricted-imports"]);
+
+      const astroCode = importingInAstro(path);
+      expect(await violations("src/pages/a.astro", astroCode)).toEqual([
+        "no-restricted-imports",
+      ]);
     },
   );
 
-  it("refuse z depuis astro:content, mais accepte le reste", async () => {
-    const refuse = `import { z } from "astro:content";\nz.string();\n`;
-    const accepte = `import { getCollection } from "astro:content";\nawait getCollection("pays");\n`;
+  it("rejects z from astro:content but accepts the rest", async () => {
+    const rejected = `import { z } from "astro:content";\nz.string();\n`;
+    const accepted = `import { getCollection } from "astro:content";\nawait getCollection("countries");\n`;
 
-    expect(await infractions("src/contenu/a.ts", refuse)).toEqual([
+    expect(await violations("src/content/a.ts", rejected)).toEqual([
       "no-restricted-imports",
     ]);
-    expect(await infractions("src/contenu/a.ts", accepte)).toEqual([]);
+    expect(await violations("src/content/a.ts", accepted)).toEqual([]);
   });
 });

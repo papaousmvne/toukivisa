@@ -12,11 +12,11 @@
     "preview": "astro preview",
     "astro": "astro",
     "types": "astro check",
-    "style": "eslint . --max-warnings 0 && prettier --check .",
-    "code-mort": "knip",
+    "lint": "eslint . --max-warnings 0 && prettier --check .",
+    "dead-code": "knip",
     "test": "vitest run",
-    "formater": "prettier --write .",
-    "verifier": "pnpm types && pnpm style && pnpm code-mort && pnpm test"
+    "format": "prettier --write .",
+    "verify": "pnpm types && pnpm lint && pnpm dead-code && pnpm test"
   },
   "dependencies": {
     "astro": "^7.5.5"

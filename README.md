@@ -13,15 +13,15 @@ pnpm dev
 
 ## Commandes
 
-| Commande         | Action                                              |
-| ---------------- | --------------------------------------------------- |
-| `pnpm dev`       | Lance le serveur local                              |
-| `pnpm build`     | Construit le site dans `dist/`                      |
-| `pnpm preview`   | Sert le site construit                              |
-| `pnpm verifier`  | Contrôle les types, le style, le code mort et les tests |
-| `pnpm formater`  | Met les fichiers en forme                           |
+| Commande       | Action                                                  |
+| -------------- | ------------------------------------------------------- |
+| `pnpm dev`     | Lance le serveur local                                  |
+| `pnpm build`   | Construit le site dans `dist/`                          |
+| `pnpm preview` | Sert le site construit                                  |
+| `pnpm verify`  | Contrôle les types, le style, le code mort et les tests |
+| `pnpm format`  | Met les fichiers en forme                               |
 
-Un travail n'est terminé que si `pnpm verifier` passe.
+Un travail n'est terminé que si `pnpm verify` passe.
 
 ## Documents
 
