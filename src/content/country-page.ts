@@ -1,0 +1,113 @@
+import type { z } from "zod";
+import { confidence, isFresh, type Confidence } from "../domain/confidence";
+import { formatDate, REGIME_SUMMARIES } from "./labels";
+import type { CountrySheet, ImportedRule } from "./schema";
+import { formatCost, typeset } from "./typography";
+
+export type Sheet = z.infer<typeof CountrySheet>;
+
+export type Country = {
+  name: string;
+  slug: string;
+  /** The verified sheet when there is one, the imported rule otherwise. */
+  rule: z.infer<typeof ImportedRule>;
+  sheet: Sheet | null;
+};
+
+type CountryPage = {
+  /** Chooses the sections: refused entries have no steps nor documents. */
+  kind: "unverified" | "refused" | "complete";
+  confidence: Confidence;
+  summary: string;
+  notice: {
+    icon: "alert" | "question";
+    title: string;
+    paragraphs: string[];
+  } | null;
+  figures: { label: string; value: string | null }[];
+  action: { href: string; label: string; external: boolean };
+};
+
+const OTHER_COUNTRIES = {
+  href: "/",
+  label: "Voir les autres pays",
+  external: false,
+};
+
+/** Decides what a country page shows. Today is a UTC date (YYYY-MM-DD). */
+export function describeCountry(
+  { rule, sheet }: Pick<Country, "rule" | "sheet">,
+  today: string,
+): CountryPage {
+  const kind = kindOf(sheet);
+  return {
+    kind,
+    confidence: confidence(sheet, today),
+    summary: typeset(sheet?.summary ?? REGIME_SUMMARIES[rule.regime]),
+    notice: noticeOf(sheet, today),
+    figures: figuresOf(rule, sheet),
+    action:
+      (sheet && kind === "complete" && officialAction(sheet)) ||
+      OTHER_COUNTRIES,
+  };
+}
+
+function kindOf(sheet: Sheet | null): CountryPage["kind"] {
+  if (!sheet) return "unverified";
+  return sheet.regime === "entry_refused" ? "refused" : "complete";
+}
+
+function noticeOf(sheet: Sheet | null, today: string): CountryPage["notice"] {
+  if (!sheet) {
+    return {
+      icon: "question",
+      title: "Non vérifié",
+      paragraphs: ["Nous n'avons pas encore vérifié cette information."],
+    };
+  }
+  const fresh = isFresh(sheet.verifiedOn, today);
+  if (fresh && sheet.toConfirm === null) return null;
+
+  const readOn = `Nous avons lu les sources le ${formatDate(sheet.verifiedOn)}.`;
+  const paragraphs = [
+    ...(sheet.toConfirm === null ? [] : [sheet.toConfirm]),
+    fresh
+      ? readOn
+      : `${readOn} La règle a pu changer depuis : vérifiez-la sur le site officiel.`,
+  ];
+  return {
+    icon: "alert",
+    title: typeset("Pourquoi à confirmer ?"),
+    paragraphs: paragraphs.map(typeset),
+  };
+}
+
+function figuresOf(
+  rule: Country["rule"],
+  sheet: Sheet | null,
+): CountryPage["figures"] {
+  if (rule.regime === "entry_refused") return [];
+
+  const figure = (label: string, value: string | null) => ({
+    label,
+    value: value === null ? null : typeset(value),
+  });
+  const stay = figure("Séjour", rule.durationText);
+  if (!sheet) return [stay];
+
+  return [
+    stay,
+    figure("Coût", sheet.cost && formatCost(sheet.cost)),
+    figure("Réponse", sheet.processingTime),
+  ];
+}
+
+/** The first step with a link, or else the first official source. */
+function officialAction(sheet: Sheet): CountryPage["action"] | null {
+  const href =
+    sheet.steps.find(({ url }) => url !== undefined)?.url ??
+    sheet.sources.find(({ official }) => official)?.url;
+  return href
+    ? { href, label: "Ouvrir le site officiel", external: true }
+    : null;
+}

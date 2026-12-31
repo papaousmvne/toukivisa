@@ -1,0 +1,32 @@
+---
+import type { Sheet } from "../content/country-page";
+import { formatDate } from "../content/labels";
+import { typeset } from "../content/typography";
+import ExternalLink from "./ExternalLink.astro";
+
+type Props = {
+  readOn: string;
+  sources: Sheet["sources"];
+};
+
+const { readOn, sources } = Astro.props;
+const domainOf = (url: string) => new URL(url).hostname.replace(/^www\./, "");
+---
+
+<p class="font-bold">Sources lues le {formatDate(readOn)}</p>
+<ul role="list" class="flex flex-col gap-2">
+  {sources.map(({ title, publisher, url, pageDate }) => (
+    <li class="text-secondary text-ink-muted">
+      <ExternalLink
+        href={url}
+        class="min-h-11 text-link font-semibold text-ink"
+      >
+        {typeset(`${publisher} : ${title}`)}
+      </ExternalLink>
+      <p class="wrap-break-word">
+        {domainOf(url)},{" "}
+        {pageDate ? `page du ${formatDate(pageDate)}` : "page sans date"}
+      </p>
+    </li>
+  ))}
+</ul>

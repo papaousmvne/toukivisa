@@ -1,11 +1,11 @@
 {
   "code": "CV",
   "regime": "visa_free",
+  "summary": "Vous partez avec votre passeport, après un enregistrement en ligne.",
   "durationDays": null,
   "durationText": null,
   "cost": null,
   "processingTime": null,
-  "passportValidity": "Au moins 3 mois après la fin du séjour",
   "steps": [
     {
       "title": "S'enregistrer en ligne",

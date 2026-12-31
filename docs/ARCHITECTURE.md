@@ -174,7 +174,11 @@ La page Wikipédia sert à remplir la carte, jamais à vérifier une règle.
 Le schéma Zod `CountrySheet` est dans [`src/content/schema.ts`](../src/content/schema.ts). Astro l'applique à chaque fichier de `data/countries/`, déclaré dans [`src/content.config.ts`](../src/content.config.ts) : une fiche invalide fait échouer le build.
 
 - Une fiche exige au moins une source officielle, et chaque adresse est en HTTPS.
+- Toutes les sources d'une fiche sont lues le jour de `verifiedOn`. Pour changer cette date, il faut donc toutes les relire.
+- `summary` est la phrase du bandeau. Sans fiche, elle est déduite du régime.
+- « Ouvrir le site officiel » mène au lien de la première démarche qui en a un, sinon à la première source officielle.
 - Une démarche ou un document a un `title`, et si besoin un `detail` et un `url`.
+- La durée de validité du passeport s'écrit dans le document « Passeport », pas dans un champ à part.
 - `durationText` reprend la source et s'affiche. `durationDays` ne sert qu'au filtre de durée : un mois y compte pour 30 jours.
 - Le fichier porte le code du pays en minuscules : `gb.json` pour `GB`.
 - `null` signifie « la source ne le dit pas ». L'interface affiche « Non précisé ».
@@ -387,9 +391,9 @@ Microservices, Kubernetes, GraphQL, CMS, comptes utilisateur, cache applicatif, 
 | 5 | Import Wikipédia, attribution, référentiel des pays | Chaque pays a un régime ou une anomalie listée |
 | 6 | Variables de design, composants de base, deux thèmes | Conformes à DESIGN.md |
 | 7 | Page pays statique | Lisible sans JavaScript, axe sans erreur. À 360 px, aucun mot coupé dans les chiffres clés, et aucun tampon rogné avec un texte à 200 % |
-| 8 | Déploiement privé et retour arrière | Retour arrière chronométré sous 5 minutes |
+| 8 | Déploiement privé et retour arrière, build quotidien, script qui déclasse une fiche ancienne | Retour arrière chronométré sous 5 minutes, fiche de 91 jours déclassée sans nouveau build |
 
-Les tickets 1 à 3 se suivent. Ensuite, 4 et 5 d'un côté, 6 de l'autre, puis 7 et 8. La carte, la recherche, les filtres et le mode hors ligne appartiennent au lot 2, l'API au lot 3.
+Les tickets 1 à 3 se suivent. Ensuite, 4 et 5 d'un côté, 6 de l'autre, puis 7 et 8. La carte, la recherche, les filtres, les cases à cocher mémorisées, le partage et le mode hors ligne appartiennent au lot 2, l'API au lot 3.
 
 ## 16. À trancher par le lead
 

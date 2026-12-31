@@ -32,4 +32,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
-      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      # Builds the site, then tests it in a browser.
+      - run: pnpm test:browser

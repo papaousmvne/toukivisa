@@ -4,6 +4,8 @@ dist/
 .astro/
 # test coverage
 coverage/
+# browser test results
+test-results/
 
 # dependencies
 node_modules/

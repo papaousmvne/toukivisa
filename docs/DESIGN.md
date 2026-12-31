@@ -202,7 +202,12 @@ Hauteur minimale de toute zone tactile : **44 px**.
 - Des valeurs courtes partagent une ligne. Une phrase, comme « En général sous 3 semaines », prend la sienne. Aucun mot n'est coupé.
 - Une valeur absente s'affiche « Non précisé », en `--ink-muted`. Jamais un tiret ou un zéro.
 
+### Lien dans un texte
+- Encre et souligné, sans couleur : le violet, le bleu et l'orange désignent un niveau.
+- Un lien qui quitte le site s'ouvre dans un nouvel onglet, montre une flèche et l'annonce aux lecteurs d'écran : « (nouvel onglet) ». Un lien interne reste dans le même onglet.
+
 ### Liste à cocher
+- Lot 2. En attendant, les démarches sont numérotées : une case qui oublie tout au rechargement serait trompeuse.
 - Case de 26 px. Toute la ligne coche la case.
 - Titre court, puis une phrase d'explication.
 - Avancement au format « 3 sur 9 prêts ».
@@ -232,7 +237,7 @@ Toujours en encre ou en gris, jamais dans une couleur de niveau. L'état figure 
 - Champ : bord `--control` de 1,5 px, 54 px de haut au minimum.
 
 ### Sources
-- Nom de l'organisme, sujet de la page, puis sa date, ou « Page sans date ».
+- Nom de l'organisme, sujet de la page, domaine du site, puis sa date, ou « page sans date ».
 - Le lien décrit sa destination. Jamais « cliquez ici ».
 
 ## 8. Carte
