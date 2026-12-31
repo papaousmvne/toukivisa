@@ -154,11 +154,9 @@ La page Wikipédia a été modifiée pour la dernière fois le 29 juillet 2026. 
 ```ts
 // src/content/schema.ts
 import { z } from "zod"; // not from Astro, see section 13
+import { REGIMES } from "../domain/regime"; // the list lives in domain
 
-export const Regime = z.enum([
-  "visa_free", "visa_on_arrival", "online_authorization",
-  "e_visa", "embassy_visa", "entry_refused",
-]);
+const Regime = z.enum(REGIMES);
 
 const Source = z.strictObject({
   title: z.string().min(1),
@@ -198,22 +196,17 @@ export const CountrySheet = z.strictObject({
 - Une date dans le futur, un code inconnu ou un champ en trop font échouer le build.
 
 ### Règles calculées, jamais stockées
-```ts
-// src/domain/confidence.ts
-const DAY_MS = 86_400_000;
-export const VALIDITY_DAYS = 90;
+**Niveau :** déduit du régime, dans [`src/domain/level.ts`](../src/domain/level.ts).
 
-export type Confidence = "verified" | "to_confirm" | "unverified";
+**Confiance :** calculée dans [`src/domain/confidence.ts`](../src/domain/confidence.ts).
 
-export function confidence(
-  sheet: { verifiedOn: string; toConfirm: string | null } | null,
-  today: string, // YYYY-MM-DD
-): Confidence {
-  if (!sheet) return "unverified";
-  const age = (Date.parse(today) - Date.parse(sheet.verifiedOn)) / DAY_MS;
-  return sheet.toConfirm !== null || age > VALIDITY_DAYS ? "to_confirm" : "verified";
-}
-```
+| Situation | Résultat |
+|---|---|
+| Aucune fiche | `unverified` |
+| Vérifiée depuis 0 à 90 jours inclus, et `toConfirm` vaut `null` | `verified` |
+| Tout le reste, y compris une date illisible ou future | `to_confirm` |
+
+La date du jour et `verifiedOn` sont des dates **UTC**, donc l'heure de Dakar, au build comme dans le navigateur. Avec la date locale du visiteur, une fiche du jour pourrait sembler datée du lendemain.
 
 **Le piège du site statique :** une page construite aujourd'hui afficherait encore « Vérifié » dans six mois. Deux protections :
 1. Un build automatique chaque jour recalcule la confiance.

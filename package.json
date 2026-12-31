@@ -14,7 +14,7 @@
     "types": "astro check",
     "lint": "eslint . --max-warnings 0 && prettier --check .",
     "dead-code": "knip",
-    "test": "vitest run",
+    "test": "vitest run --coverage",
     "format": "prettier --write .",
     "verify": "pnpm types && pnpm lint && pnpm dead-code && pnpm test"
   },
@@ -24,6 +24,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",
     "knip": "^6.59.0",

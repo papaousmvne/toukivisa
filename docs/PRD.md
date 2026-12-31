@@ -89,7 +89,7 @@ Trois niveaux de confiance, toujours visibles :
 
 | Confiance | Condition |
 |---|---|
-| **Vérifié** | Source officielle lue, règle claire, moins de 90 jours |
+| **Vérifié** | Source officielle lue, règle claire, 90 jours au plus |
 | **À confirmer** | Source ancienne, incomplète ou contradictoire, ou vérification de plus de 90 jours |
 | **Non vérifié** | Donnée issue de Wikipédia uniquement |
 
