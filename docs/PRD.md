@@ -337,5 +337,5 @@ Lire la source, mettre à jour la fiche, valider en revue, publier. Une alerte h
 1. **Domaine :** `toukivisa.com` et `toukivisa.fr` n'étaient pas enregistrés le 30 décembre 2026. Vérifier la marque à l'INPI et à l'OAPI avant de réserver.
 2. **Stack :** Astro et Preact, validé le 30 décembre 2026.
 3. **Direction visuelle :** passeport et signalétique (proposé), ou autre.
-4. **Code :** public ou privé. Privé conseillé au départ.
+4. **Code :** dépôt public, validé le 31 décembre 2026.
 5. **Langues :** français seul pour le MVP (proposé), wolof et anglais ensuite.

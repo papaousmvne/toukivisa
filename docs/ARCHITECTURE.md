@@ -413,7 +413,7 @@ Les tickets 1 à 3 se suivent. Ensuite, 4 et 5 d'un côté, 6 de l'autre, puis 7
 
 ## 16. À trancher par le lead
 
-1. **Dépôt public ou privé :** public donne la protection des branches et montre ton travail. Privé garde le projet discret.
+1. **Dépôt public ou privé :** tranché le 31 décembre 2026, dépôt public. La protection des branches est donc gratuite.
 2. **Compte Cloudflare :** à créer par toi, avec un jeton limité à ce projet.
 3. **Territoires contestés :** leur affichage, attendu au ticket 5.
 
