@@ -1,0 +1,13 @@
+# Applied by Cloudflare to every file. See docs/ARCHITECTURE.md, section 9.
+/*
+  Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), geolocation=(), microphone=()
+  X-Robots-Tag: noindex
+
+# One hour only, although their names contain a hash: this rule also applies to
+# the 404 page, sent when a file is requested in the middle of a deployment.
+/_astro/*
+  Cache-Control: public, max-age=3600

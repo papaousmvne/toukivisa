@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
+    "preview": "wrangler dev",
     "astro": "astro",
     "types": "astro check",
     "lint": "eslint . --max-warnings 0 && prettier --check .",
@@ -41,6 +41,7 @@
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.79.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   }
 }

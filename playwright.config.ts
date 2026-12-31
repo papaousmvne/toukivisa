@@ -9,12 +9,11 @@ export default defineConfig({
   forbidOnly: Boolean(process.env["CI"]),
   reporter: "list",
   use: { ...devices["Desktop Chrome"], baseURL: url },
+  // The local version of Cloudflare: same headers, addresses and 404 page.
+  // Not through "pnpm exec": Playwright kills the process group of the server,
+  // and pnpm would start it in another one.
   webServer: {
-    // Playwright stops the server by killing its process group. The server must
-    // stay in that group, or the command never ends:
-    // - "pnpm exec" would start it in another group;
-    // - without --ignore-lock, Astro detaches it when it detects an AI agent.
-    command: "astro preview --port 4400 --ignore-lock",
+    command: "wrangler dev --port 4400",
     url,
   },
 });

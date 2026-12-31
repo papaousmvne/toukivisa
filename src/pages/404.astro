@@ -1,0 +1,21 @@
+---
+import ActionLink from "../components/ActionLink.astro";
+import Layout from "../components/Layout.astro";
+---
+
+<Layout title="Page introuvable | Toukivisa" noindex>
+  <main class="px-page py-10">
+    <div class="mx-auto flex max-w-sheet flex-col items-start gap-6">
+      <p class="text-row font-extrabold">Toukivisa</p>
+      <h1 class="text-home font-extrabold md:text-home-lg">
+        Cette page n'existe pas.
+      </h1>
+      <p class="max-w-text">
+        L'adresse est peut-être incomplète, ou la page a changé de place.
+      </p>
+      <ActionLink href="/" variant="primary">
+        Voir tous les pays
+      </ActionLink>
+    </div>
+  </main>
+</Layout>

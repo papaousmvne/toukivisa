@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // One page per state. No test expects "Vérifié": a sheet expires after 90 days.
 const SHEET = "/pays/royaume-uni";
@@ -9,6 +9,13 @@ const PAGES = [SHEET, DOUBTFUL, UNVERIFIED];
 
 const PHONE = { width: 360, height: 640 };
 const DESKTOP = { width: 1440, height: 900 };
+
+/** 200 %, without a style tag: the security policy of the site blocks it. */
+async function enlargeText(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+}
 
 /** Words displayed on more than one line. */
 function brokenWords(element: Locator): Promise<string[]> {
@@ -118,7 +125,7 @@ for (const viewport of [PHONE, DESKTOP]) {
     }
 
     for (const colorScheme of ["light", "dark"] as const) {
-      for (const path of [...PAGES, "/"]) {
+      for (const path of [...PAGES, "/", "/page-inconnue"]) {
         test(`${path} is accessible in ${colorScheme}`, async ({ page }) => {
           await page.emulateMedia({ colorScheme });
           await page.goto(path);
@@ -149,7 +156,7 @@ test.describe("on a phone", () => {
 
   test("large text does not cut the stamps", async ({ page }) => {
     await page.goto("/design");
-    await page.addStyleTag({ content: "html { font-size: 200% }" });
+    await enlargeText(page);
     await page.evaluate(() => document.fonts.ready);
     const stamps = await page.getByTestId("stamp").all();
 
@@ -166,7 +173,7 @@ test.describe("on a phone", () => {
 
   test("large text does not cover the details of a step", async ({ page }) => {
     await page.goto(SHEET);
-    await page.addStyleTag({ content: "html { font-size: 200% }" });
+    await enlargeText(page);
     await page.evaluate(() => document.fonts.ready);
     const gaps = await page.locator("main li:has(a + p)").evaluateAll((items) =>
       items.map((item) => {
