@@ -191,6 +191,7 @@ Hauteur minimale de toute zone tactile : **44 px**.
 ### Ligne de pays
 - Forme du niveau, nom, règle en une ligne, état de confiance à droite. 60 px au minimum.
 - Toute la ligne est cliquable.
+- L'état y est une étiquette courte : « Vérifié », sans la date, qui figure sur la fiche. Une durée inconnue n'y est pas écrite.
 
 ### Aperçu sur la carte
 - Nom, niveau, une phrase, bouton « Voir les conditions ».
@@ -315,7 +316,7 @@ Vouvoiement, phrases courtes, verbes d'action. On informe, on ne promet pas l'en
 - [ ] Parcours complet au clavier, focus toujours visible
 - [ ] Zones tactiles de 44 px au minimum
 - [ ] États vide, chargement et erreur présents
-- [ ] Source et date visibles sur toute règle affichée
+- [ ] Source et date visibles sur toute règle affichée. Exception : la liste, qui renvoie à la fiche
 - [ ] Vocabulaire conforme à la section 12
 
 **Pour Claude Code :** lire ce guide avant tout ticket d'interface. Si un besoin n'est pas couvert, proposer une règle au lead au lieu d'inventer une valeur.

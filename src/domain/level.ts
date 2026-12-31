@@ -1,7 +1,15 @@
 import type { Regime } from "./regime";
 
-export type Level =
-  "easy" | "simple" | "needs_preparation" | "difficult" | "impossible";
+/** From the easiest to the hardest. */
+export const LEVELS = [
+  "easy",
+  "simple",
+  "needs_preparation",
+  "difficult",
+  "impossible",
+] as const;
+
+export type Level = (typeof LEVELS)[number];
 
 const LEVEL_BY_REGIME: Record<Regime, Level> = {
   visa_free: "easy",

@@ -1,0 +1,20 @@
+---
+import { LEVEL_LABELS } from "../content/labels";
+import { LEVELS } from "../domain/level";
+import { LEVEL_TEXT_COLORS } from "./level-colors";
+import LevelIcon from "./LevelIcon.astro";
+---
+
+<ul role="list" class="flex flex-wrap gap-x-6 gap-y-3">
+  {LEVELS.map((level) => (
+    <li
+      class:list={[
+        "flex items-center gap-2 text-row font-bold",
+        LEVEL_TEXT_COLORS[level],
+      ]}
+    >
+      <LevelIcon level={level} class="size-5" />
+      {LEVEL_LABELS[level]}
+    </li>
+  ))}
+</ul>

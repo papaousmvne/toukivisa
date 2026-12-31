@@ -60,6 +60,7 @@ describe("a verified sheet", () => {
       summary: "Vous demandez le visa en ligne.",
       notice: null,
       outdated: {
+        verifiedOn: TODAY,
         confidence: "to_confirm",
         notice: {
           icon: "alert",

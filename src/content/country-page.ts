@@ -1,5 +1,8 @@
 import type { z } from "zod";
-import { confidence, isFresh, type Confidence } from "../domain/confidence";
+import {
+  confidenceOverTime,
+  type ConfidenceOverTime,
+} from "../domain/confidence";
 import { formatDate, REGIME_SUMMARIES } from "./labels";
 import type { CountrySheet, ImportedRule } from "./schema";
 import { formatCost, typeset } from "./typography";
@@ -23,11 +26,15 @@ type PageNotice = {
 type CountryPage = {
   /** Chooses the sections: refused entries have no steps nor documents. */
   kind: "unverified" | "refused" | "complete";
-  confidence: Confidence;
+  confidence: ConfidenceOverTime["confidence"];
   summary: string;
   notice: PageNotice | null;
   /** What the page shows once the sheet is too old. Null when nothing expires. */
-  outdated: { confidence: Confidence; notice: PageNotice | null } | null;
+  outdated:
+    | (NonNullable<ConfidenceOverTime["expiry"]> & {
+        notice: PageNotice | null;
+      })
+    | null;
   figures: { label: string; value: string | null }[];
   action: { href: string; label: string; external: boolean };
 };
@@ -44,15 +51,13 @@ export function describeCountry(
   today: string,
 ): CountryPage {
   const kind = kindOf(sheet);
-  const fresh = sheet !== null && isFresh(sheet.verifiedOn, today);
+  const { confidence, expiry } = confidenceOverTime(sheet, today);
   return {
     kind,
-    confidence: confidence(sheet, today),
+    confidence,
     summary: typeset(sheet?.summary ?? REGIME_SUMMARIES[rule.regime]),
-    notice: noticeOf(sheet, fresh),
-    outdated: fresh
-      ? { confidence: "to_confirm", notice: noticeOf(sheet, false) }
-      : null,
+    notice: noticeOf(sheet, expiry !== null),
+    outdated: expiry && { ...expiry, notice: noticeOf(sheet, false) },
     figures: figuresOf(rule, sheet),
     action:
       (sheet && kind === "complete" && officialAction(sheet)) ||
