@@ -14,16 +14,20 @@ export type Country = {
   sheet: Sheet | null;
 };
 
+type PageNotice = {
+  icon: "alert" | "question";
+  title: string;
+  paragraphs: string[];
+};
+
 type CountryPage = {
   /** Chooses the sections: refused entries have no steps nor documents. */
   kind: "unverified" | "refused" | "complete";
   confidence: Confidence;
   summary: string;
-  notice: {
-    icon: "alert" | "question";
-    title: string;
-    paragraphs: string[];
-  } | null;
+  notice: PageNotice | null;
+  /** What the page shows once the sheet is too old. Null when nothing expires. */
+  outdated: { confidence: Confidence; notice: PageNotice | null } | null;
   figures: { label: string; value: string | null }[];
   action: { href: string; label: string; external: boolean };
 };
@@ -40,11 +44,15 @@ export function describeCountry(
   today: string,
 ): CountryPage {
   const kind = kindOf(sheet);
+  const fresh = sheet !== null && isFresh(sheet.verifiedOn, today);
   return {
     kind,
     confidence: confidence(sheet, today),
     summary: typeset(sheet?.summary ?? REGIME_SUMMARIES[rule.regime]),
-    notice: noticeOf(sheet, today),
+    notice: noticeOf(sheet, fresh),
+    outdated: fresh
+      ? { confidence: "to_confirm", notice: noticeOf(sheet, false) }
+      : null,
     figures: figuresOf(rule, sheet),
     action:
       (sheet && kind === "complete" && officialAction(sheet)) ||
@@ -57,7 +65,7 @@ function kindOf(sheet: Sheet | null): CountryPage["kind"] {
   return sheet.regime === "entry_refused" ? "refused" : "complete";
 }
 
-function noticeOf(sheet: Sheet | null, today: string): CountryPage["notice"] {
+function noticeOf(sheet: Sheet | null, fresh: boolean): PageNotice | null {
   if (!sheet) {
     return {
       icon: "question",
@@ -65,7 +73,6 @@ function noticeOf(sheet: Sheet | null, today: string): CountryPage["notice"] {
       paragraphs: ["Nous n'avons pas encore vérifié cette information."],
     };
   }
-  const fresh = isFresh(sheet.verifiedOn, today);
   if (fresh && sheet.toConfirm === null) return null;
 
   const readOn = `Nous avons lu les sources le ${formatDate(sheet.verifiedOn)}.`;

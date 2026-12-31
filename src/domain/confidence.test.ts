@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { confidence } from "./confidence";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { confidence, utcToday } from "./confidence";
 
 const sheet = { verifiedOn: "2026-01-01", toConfirm: null };
 
@@ -34,5 +34,20 @@ describe("confidence", () => {
 
     expect(confidence(invalid, "2026-01-01")).toBe("to_confirm");
     expect(confidence(sheet, "not a date")).toBe("to_confirm");
+  });
+});
+
+describe("utcToday", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("changes at midnight in Dakar, whatever the local time", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime("2026-06-30T23:59:59Z");
+    expect(utcToday()).toBe("2026-06-30");
+
+    vi.setSystemTime("2026-07-01T01:00:00+02:00");
+    expect(utcToday()).toBe("2026-06-30");
   });
 });

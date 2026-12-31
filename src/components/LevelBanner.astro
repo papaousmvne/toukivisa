@@ -12,6 +12,7 @@ type Props = {
   summary: string;
   regime: Regime;
   confidence: Confidence;
+  outdatedConfidence?: Confidence | undefined;
   verifiedOn: string | null;
 };
 
@@ -23,7 +24,8 @@ const BACKGROUNDS: Record<Level, string> = {
   impossible: "bg-banner-impossible",
 };
 
-const { name, summary, regime, confidence, verifiedOn } = Astro.props;
+const { name, summary, regime, confidence, outdatedConfidence, verifiedOn } =
+  Astro.props;
 ---
 
 <header
@@ -53,7 +55,11 @@ const { name, summary, regime, confidence, verifiedOn } = Astro.props;
           </p>
         </div>
         <div class="grow basis-32">
-          <ConfidenceStatus confidence={confidence} verifiedOn={verifiedOn} />
+          <ConfidenceStatus
+            confidence={confidence}
+            outdatedConfidence={outdatedConfidence}
+            verifiedOn={verifiedOn}
+          />
         </div>
         <div class="min-w-0 md:col-start-2 md:row-span-2 md:row-start-1">
           <Stamp regime={regime} />

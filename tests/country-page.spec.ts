@@ -1,5 +1,8 @@
+import { gzipSync } from "node:zlib";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import cv from "../data/countries/cv.json" with { type: "json" };
+import gb from "../data/countries/gb.json" with { type: "json" };
 
 // One page per state. No test expects "Vérifié": a sheet expires after 90 days.
 const SHEET = "/pays/royaume-uni";
@@ -38,7 +41,7 @@ function brokenWords(element: Locator): Promise<string[]> {
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false, viewport: PHONE });
 
-  for (const path of [...PAGES, "/"]) {
+  for (const path of [UNVERIFIED, "/"]) {
     test(`${path} ships no script`, async ({ request }) => {
       const html = await (await request.get(path)).text();
 
@@ -84,8 +87,10 @@ test.describe("without JavaScript", () => {
   test("a doubtful sheet explains the doubt", async ({ page }) => {
     await page.goto(DOUBTFUL);
 
-    await expect(page.getByText("Pourquoi à confirmer")).toBeVisible();
-    await expect(page.getByText("Nous avons lu les sources")).toBeVisible();
+    const title = page.getByText("Pourquoi à confirmer");
+    const date = page.getByText("Nous avons lu les sources");
+    await expect(title.filter({ visible: true })).toHaveCount(1);
+    await expect(date.filter({ visible: true })).toHaveCount(1);
   });
 
   test("an unverified country credits Wikipedia", async ({ page }) => {
@@ -108,6 +113,66 @@ test.describe("without JavaScript", () => {
     );
   });
 });
+
+/** The day of the verification is day 0, at noon in Dakar. */
+function dayAfter(verifiedOn: string, days: number): Date {
+  return new Date(Date.parse(`${verifiedOn}T12:00:00Z`) + days * 86_400_000);
+}
+
+// These tests also pass when the site is built after a sheet became too old.
+for (const [path, { verifiedOn }] of [
+  [SHEET, gb],
+  [DOUBTFUL, cv],
+] as const) {
+  test.describe(`${path} over time`, () => {
+    test("is not downgraded for 90 days", async ({ page }) => {
+      await page.clock.setFixedTime(dayAfter(verifiedOn, 90));
+      await page.goto(path);
+      const outdated = page.locator('[data-when="outdated"]');
+
+      await expect(outdated.filter({ visible: true })).toHaveCount(0);
+    });
+
+    for (const colorScheme of ["light", "dark"] as const) {
+      test(`is to confirm after 91 days, in ${colorScheme}`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ colorScheme });
+        await page.clock.setFixedTime(dayAfter(verifiedOn, 91));
+        await page.goto(path);
+        const { violations } = await new AxeBuilder({ page }).analyze();
+
+        await expect(
+          page
+            .getByText("À confirmer", { exact: true })
+            .filter({ visible: true }),
+        ).toHaveCount(1);
+        await expect(
+          page.getByText("La règle a pu changer").filter({ visible: true }),
+        ).toHaveCount(1);
+        await expect(
+          page.locator('[data-when="fresh"]').filter({ visible: true }),
+        ).toHaveCount(0);
+        expect(violations).toEqual([]);
+      });
+    }
+
+    test("ships less than 10 KB of script", async ({ page }) => {
+      const scripts: Promise<Buffer>[] = [];
+      page.on("response", (response) => {
+        if (response.request().resourceType() === "script") {
+          scripts.push(response.body());
+        }
+      });
+      await page.goto(path);
+      const sizes = (await Promise.all(scripts)).map(
+        (body) => gzipSync(body).length,
+      );
+
+      expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThan(10_000);
+    });
+  });
+}
 
 for (const viewport of [PHONE, DESKTOP]) {
   test.describe(`at ${viewport.width} px`, () => {

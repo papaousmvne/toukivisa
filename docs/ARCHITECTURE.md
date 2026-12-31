@@ -100,7 +100,7 @@ Un seul paquet. Un monorepo n'a pas d'intérêt pour un site et une API de deux 
 │   ├── domain/            Règles métier pures : niveau, confiance, recherche
 │   ├── content/           Chargement, fusion et validation des données
 │   ├── components/        Composants Astro, sans JavaScript client
-│   ├── islands/           Composants Preact : recherche, filtres, carte
+│   ├── islands/           Code du navigateur : script de fraîcheur, puis composants Preact (recherche, filtres, carte)
 │   ├── pages/             Routes
 │   ├── styles/            Variables et styles globaux
 │   └── worker/            API : signalements, clics, purge
@@ -200,8 +200,8 @@ Le schéma Zod `CountrySheet` est dans [`src/content/schema.ts`](../src/content/
 La date du jour et `verifiedOn` sont des dates **UTC**, donc l'heure de Dakar, au build comme dans le navigateur. Avec la date locale du visiteur, une fiche du jour pourrait sembler datée du lendemain.
 
 **Le piège du site statique :** une page construite aujourd'hui afficherait encore « Vérifié » dans six mois. Deux protections :
-1. Un build automatique chaque jour recalcule la confiance.
-2. Un court script compare la date dans le navigateur et déclasse la fiche si le build a cessé de tourner.
+1. Un court script compare la date dans le navigateur et déclasse la fiche, sans nouveau build : [`src/islands/outdated-sheet.ts`](../src/islands/outdated-sheet.ts). Il ne peut jamais rendre une fiche « Vérifié ».
+2. À partir du lancement, un build automatique chaque jour recalcule la confiance, pour les moteurs de recherche et les visiteurs sans JavaScript.
 
 ### Cycle de vie d'une règle
 1. Claude Code lit la source officielle et propose une modification du JSON.
@@ -310,7 +310,7 @@ CREATE TABLE outbound_clicks (
 | Préversion | Chaque pull request, à partir du lot 2 | D1 de test, non indexée par Google |
 | Production | Validation manuelle du lead après fusion | D1 de production |
 
-Exception : le build quotidien se déploie seul, car il ne change que l'état de confiance. Il repart de la dernière version déjà en production.
+Exception, à partir du lancement : le build quotidien se déploie seul, car il ne change que l'état de confiance. Il repart de la dernière version déjà en production, jamais de `main`, et échoue s'il ne la trouve pas.
 
 ### Contrôles bloquants
 ```
@@ -322,11 +322,16 @@ Objectif : moins de 8 minutes.
 - **Branche principale toujours déployable**, branches courtes, un ticket par pull request, messages au format Conventional Commits.
 - **Déploiement :** le lead lance `deploy.yml` à la main dans GitHub. Seul un commit de `main` dont le contrôle `verify` a réussi est accepté, et chaque version en ligne porte le numéro de son commit.
 - **Retour arrière :** relancer `deploy.yml` avec le numéro d'un ancien commit. Si GitHub est en panne ou si un déploiement reste bloqué : dans Cloudflare, onglet « Deployments » du Worker, ou `wrangler rollback`. À tester avant le lancement, pas le jour d'une panne.
-- **Accès privé :** Cloudflare Access protège tous les Workers du compte jusqu'au lancement. À ce moment-là, retirer aussi `X-Robots-Tag: noindex` de `public/_headers`.
+- **Accès privé :** Cloudflare Access protège tous les Workers du compte jusqu'au lancement.
 - **Migrations D1 :** toujours compatibles avec la version précédente du code, pour que le retour arrière reste possible.
 - **Mises à jour :** une pull request groupée par semaine, les correctifs de sécurité sans attendre.
 
 > Les branches protégées exigent GitHub Pro sur un dépôt privé. Avec un compte gratuit : dépôt public, ou protection remplacée par la discipline et l'approbation manuelle du déploiement.
+
+### Obligatoire avant le lancement
+- Build quotidien, reporté le 31 décembre 2026 : tant que le site est privé, le script du navigateur suffit.
+- Nom de domaine et sonde de disponibilité.
+- Retrait de Cloudflare Access et de `X-Robots-Tag: noindex` dans `public/_headers`, en dernier.
 
 ## 12. Exploitation
 
@@ -393,7 +398,7 @@ Microservices, Kubernetes, GraphQL, CMS, comptes utilisateur, cache applicatif, 
 | 5 | Import Wikipédia, attribution, référentiel des pays | Chaque pays a un régime ou une anomalie listée |
 | 6 | Variables de design, composants de base, deux thèmes | Conformes à DESIGN.md |
 | 7 | Page pays statique | Lisible sans JavaScript, axe sans erreur. À 360 px, aucun mot coupé dans les chiffres clés, et aucun tampon rogné avec un texte à 200 % |
-| 8 | Déploiement privé et retour arrière, build quotidien, script qui déclasse une fiche ancienne | Retour arrière chronométré sous 5 minutes, fiche de 91 jours déclassée sans nouveau build |
+| 8 | Déploiement privé et retour arrière, script qui déclasse une fiche ancienne | Retour arrière chronométré sous 5 minutes, fiche de 91 jours déclassée sans nouveau build |
 
 Les tickets 1 à 3 se suivent. Ensuite, 4 et 5 d'un côté, 6 de l'autre, puis 7 et 8. La carte, la recherche, les filtres, les cases à cocher mémorisées, le partage et le mode hors ligne appartiennent au lot 2, l'API au lot 3.
 
