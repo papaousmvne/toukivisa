@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "toukivisa",
+  "compatibility_date": "2026-12-31",
+  // The whole account is behind Cloudflare Access, see docs/ARCHITECTURE.md.
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    // Serves pays/maroc.html at /pays/maroc.
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+}

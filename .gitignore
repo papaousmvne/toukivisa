@@ -6,6 +6,8 @@ dist/
 coverage/
 # browser test results
 test-results/
+# local files of Wrangler
+.wrangler/
 
 # dependencies
 node_modules/

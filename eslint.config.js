@@ -51,7 +51,7 @@ const OUTSIDE_DOMAIN = ["pages", "components", "islands", "content", "worker"];
 const PACKAGE_MESSAGE = '"domain" cannot import any external package.';
 
 export default defineConfig(
-  globalIgnores(["dist/", ".astro/"]),
+  globalIgnores(["dist/", ".astro/", ".wrangler/"]),
   js.configs.recommended,
   tseslint.configs.strict,
   astro.configs.recommended,

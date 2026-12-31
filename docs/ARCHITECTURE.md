@@ -277,7 +277,7 @@ CREATE TABLE outbound_clicks (
 | Actions GitHub détournées | Actions fixées par empreinte, droits en lecture par défaut |
 | Lien officiel remplacé par un site malveillant | HTTPS exigé, domaine affiché, contrôle hebdomadaire |
 
-**En-têtes :** `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` minimale.
+**En-têtes :** `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` minimale. Ils sont dans [`public/_headers`](../public/_headers). Les tests de navigateur tournent sur `wrangler dev`, qui les applique comme Cloudflare.
 
 **Données personnelles :**
 - Seule donnée collectée : l'e-mail facultatif d'un signalement, supprimé avec le message après 90 jours.
@@ -307,7 +307,7 @@ CREATE TABLE outbound_clicks (
 | Environnement | Déclencheur | Données |
 |---|---|---|
 | Local | `pnpm dev` | D1 locale |
-| Préversion | Chaque pull request | D1 de test, non indexée par Google |
+| Préversion | Chaque pull request, à partir du lot 2 | D1 de test, non indexée par Google |
 | Production | Validation manuelle du lead après fusion | D1 de production |
 
 Exception : le build quotidien se déploie seul, car il ne change que l'état de confiance. Il repart de la dernière version déjà en production.
@@ -320,7 +320,9 @@ installation verrouillée → types, style, tests unitaires → build et donnée
 Objectif : moins de 8 minutes.
 
 - **Branche principale toujours déployable**, branches courtes, un ticket par pull request, messages au format Conventional Commits.
-- **Retour arrière :** redéployer la version précédente. À tester avant le lancement, pas le jour d'une panne.
+- **Déploiement :** le lead lance `deploy.yml` à la main dans GitHub. Seul un commit de `main` est accepté, et chaque version en ligne porte le numéro de son commit.
+- **Retour arrière :** relancer `deploy.yml` avec le numéro d'un ancien commit. Si GitHub est en panne : dans Cloudflare, onglet « Deployments » du Worker, ou `wrangler rollback`. À tester avant le lancement, pas le jour d'une panne.
+- **Accès privé :** Cloudflare Access protège tous les Workers du compte jusqu'au lancement. À ce moment-là, retirer aussi `X-Robots-Tag: noindex` de `public/_headers`.
 - **Migrations D1 :** toujours compatibles avec la version précédente du code, pour que le retour arrière reste possible.
 - **Mises à jour :** une pull request groupée par semaine, les correctifs de sécurité sans attendre.
 

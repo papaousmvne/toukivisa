@@ -27,6 +27,13 @@ La page `/design` montre tous les composants. Elle n'est ni indexée ni liée de
 
 Un travail n'est terminé que si `pnpm verify` passe. La CI lance aussi `pnpm test:browser`, qui demande une fois `pnpm exec playwright install chromium`.
 
+## Mise en ligne
+
+Le site est privé jusqu'au lancement. Dans GitHub, onglet Actions, lancer « Deploy » :
+
+- champ vide : met en ligne le dernier commit de `main` ;
+- numéro d'un ancien commit : revient à cette version.
+
 ## Données
 
 Les fichiers de `data/import/` viennent de Wikipédia, sous [licence CC BY-SA 4.0](data/import/LICENSE.md).
