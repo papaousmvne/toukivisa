@@ -25,16 +25,16 @@
 
 | Variable | Clair | Sombre | Usage |
 |---|---|---|---|
-| `--fond` | `#FFFFFF` | `#14121A` | Fond de page |
+| `--background` | `#FFFFFF` | `#14121A` | Fond de page |
 | `--surface` | `#FFFFFF` | `#211D2B` | Aperçu, menu, champ |
-| `--texte` | `#14121A` | `#F4F1F8` | Texte principal |
-| `--texte-2` | `#5D5468` | `#B8AEC6` | Texte secondaire |
-| `--filet` | `#DDD6E6` | `#3B3449` | Séparateur décoratif |
-| `--controle` | `#857A93` | `#7D728E` | Bord d'un champ ou d'une case |
-| `--mer` | `#EDE8F3` | `#14121A` | Fond de carte |
-| `--terre` | `#FFFFFF` | `#2C2738` | Pays sans donnée |
-| `--cote` | `#CFC5DB` | `#3B3449` | Contour des pays sans donnée |
-| `--marque` | `#5B2A86` | `#5B2A86` | Bandeau d'accueil |
+| `--text` | `#14121A` | `#F4F1F8` | Texte principal |
+| `--text-muted` | `#5D5468` | `#B8AEC6` | Texte secondaire |
+| `--divider` | `#DDD6E6` | `#3B3449` | Séparateur décoratif |
+| `--control` | `#857A93` | `#7D728E` | Bord d'un champ ou d'une case |
+| `--sea` | `#EDE8F3` | `#14121A` | Fond de carte |
+| `--land` | `#FFFFFF` | `#2C2738` | Pays sans donnée |
+| `--coast` | `#CFC5DB` | `#3B3449` | Contour des pays sans donnée |
+| `--brand` | `#5B2A86` | `#5B2A86` | Bandeau d'accueil |
 | `--focus` | `#1677A8` | `#6CB9E4` | Contour de focus |
 
 ### Niveaux de facilité
@@ -59,34 +59,34 @@
 ```css
 :root {
   color-scheme: light dark;
-  --fond: #FFFFFF;    --surface: #FFFFFF;
-  --texte: #14121A;   --texte-2: #5D5468;
-  --filet: #DDD6E6;   --controle: #857A93;
-  --mer: #EDE8F3;     --terre: #FFFFFF;   --cote: #CFC5DB;
-  --marque: #5B2A86;  --focus: #1677A8;
-  --facile: #5B2A86;  --simple: #1677A8;  --preparer: #B84F0A;
-  --difficile: #B01F35; --impossible: #5D5468;
-  --sur-niveau: #FFFFFF;
+  --background: #FFFFFF;  --surface: #FFFFFF;
+  --text: #14121A;        --text-muted: #5D5468;
+  --divider: #DDD6E6;     --control: #857A93;
+  --sea: #EDE8F3;         --land: #FFFFFF;    --coast: #CFC5DB;
+  --brand: #5B2A86;       --focus: #1677A8;
+  --easy: #5B2A86;        --simple: #1677A8;  --needs-preparation: #B84F0A;
+  --difficult: #B01F35;   --impossible: #5D5468;
+  --on-level: #FFFFFF;
 
-  /* Bandeaux : identiques dans les deux thèmes */
-  --bandeau-facile: #5B2A86;    --bandeau-simple: #1677A8;
-  --bandeau-preparer: #B84F0A;  --bandeau-difficile: #B01F35;
-  --bandeau-impossible: #5D5468;
+  /* Banners: identical in both themes */
+  --banner-easy: #5B2A86;               --banner-simple: #1677A8;
+  --banner-needs-preparation: #B84F0A;  --banner-difficult: #B01F35;
+  --banner-impossible: #5D5468;
 
-  --rayon: 12px;
-  --police: "Overpass", "Helvetica Neue", Arial, sans-serif;
+  --radius: 12px;
+  --font: "Overpass", "Helvetica Neue", Arial, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --fond: #14121A;    --surface: #211D2B;
-    --texte: #F4F1F8;   --texte-2: #B8AEC6;
-    --filet: #3B3449;   --controle: #7D728E;
-    --mer: #14121A;     --terre: #2C2738;   --cote: #3B3449;
+    --background: #14121A;  --surface: #211D2B;
+    --text: #F4F1F8;        --text-muted: #B8AEC6;
+    --divider: #3B3449;     --control: #7D728E;
+    --sea: #14121A;         --land: #2C2738;    --coast: #3B3449;
     --focus: #6CB9E4;
-    --facile: #B99BE3;  --simple: #6CB9E4;  --preparer: #F29C58;
-    --difficile: #F28594; --impossible: #A89FB5;
-    --sur-niveau: #14121A;
+    --easy: #B99BE3;        --simple: #6CB9E4;  --needs-preparation: #F29C58;
+    --difficult: #F28594;   --impossible: #A89FB5;
+    --on-level: #14121A;
   }
 }
 ```
@@ -163,8 +163,8 @@ Hauteur minimale de toute zone tactile : **44 px**.
 ### Boutons
 | Type | Hauteur | Apparence | Usage |
 |---|---|---|---|
-| Principal | 48 ou 56 px | Fond `--texte`, texte `--fond` | Une seule fois par zone |
-| Secondaire | 48 px | Bord `--texte` de 1,5 px | Signaler une erreur |
+| Principal | 48 ou 56 px | Fond `--text`, texte `--background` | Une seule fois par zone |
+| Secondaire | 48 px | Bord `--text` de 1,5 px | Signaler une erreur |
 | Raccourci | 44 px | Bord blanc sur bandeau | Exemples de recherche |
 
 États **[Proposé]** : survol, fond légèrement modifié ; appui, réduction à 98 % ; désactivé, à éviter, sinon expliquer pourquoi ; en cours, le libellé change (« Envoi… ») et la largeur reste stable.
@@ -174,7 +174,7 @@ Hauteur minimale de toute zone tactile : **44 px**.
 - Texte d'exemple : « Pays ou ville ». Nom accessible : « Rechercher un pays ou une ville ».
 - Résultats dès la première lettre, sans tenir compte des accents.
 - Sur mobile, les résultats remplacent la carte. Le champ reste en place.
-- Hors d'un bandeau coloré, le champ a un bord `--controle` de 1,5 px.
+- Hors d'un bandeau coloré, le champ a un bord `--control` de 1,5 px.
 
 ### Filtre de niveau
 - Forme, nom et sous-titre. Le sous-titre disparaît sur mobile.
@@ -192,7 +192,7 @@ Hauteur minimale de toute zone tactile : **44 px**.
 
 ### Chiffres clés
 - Trois, dans cet ordre : séjour, coût, réponse. Une fiche non vérifiée ne montre que le séjour. Une entrée refusée n'en montre aucun.
-- Une valeur absente s'affiche « Non précisé », en `--texte-2`. Jamais un tiret ou un zéro.
+- Une valeur absente s'affiche « Non précisé », en `--text-muted`. Jamais un tiret ou un zéro.
 
 ### Liste à cocher
 - Case de 26 px. Toute la ligne coche la case.
@@ -216,12 +216,12 @@ Toujours en encre ou en gris, jamais dans une couleur de niveau. L'état figure 
 - Un pays sans durée connue est masqué dès qu'une durée est choisie, et l'écran le dit.
 
 ### Message d'information
-- Fond `--mer` en clair, `--surface` en sombre. Icône à gauche, texte en encre.
+- Fond `--sea` en clair, `--surface` en sombre. Icône à gauche, texte en encre.
 - Dit ce qui se passe, puis ce que l'on peut faire. Un seul bouton au maximum.
 
 ### Signalement
 - Deux champs : le problème, puis l'e-mail facultatif. Libellé et aide toujours visibles au-dessus du champ.
-- Champ : bord `--controle` de 1,5 px, 54 px de haut au minimum.
+- Champ : bord `--control` de 1,5 px, 54 px de haut au minimum.
 
 ### Sources
 - Nom de l'organisme, sujet de la page, puis sa date, ou « Page sans date ».
