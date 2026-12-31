@@ -400,9 +400,28 @@ Microservices, Kubernetes, GraphQL, CMS, comptes utilisateur, cache applicatif, 
 | 7 | Page pays statique | Lisible sans JavaScript, axe sans erreur. À 360 px, aucun mot coupé dans les chiffres clés, et aucun tampon rogné avec un texte à 200 % |
 | 8 | Déploiement privé et retour arrière, script qui déclasse une fiche ancienne | Retour arrière chronométré sous 5 minutes, fiche de 91 jours déclassée sans nouveau build |
 
-Les tickets 1 à 3 se suivent. Ensuite, 4 et 5 d'un côté, 6 de l'autre, puis 7 et 8. La carte, la recherche, les filtres, les cases à cocher mémorisées, le partage et le mode hors ligne appartiennent au lot 2, l'API au lot 3.
+Les tickets 1 à 3 se suivent. Ensuite, 4 et 5 d'un côté, 6 de l'autre, puis 7 et 8. La carte, la recherche, les filtres, les cases à cocher mémorisées et le mode hors ligne appartiennent au lot 2, le partage et l'API au lot 3.
 
-## 16. À trancher par le lead
+## 16. Lot 2 : l'expérience
+
+| # | Ticket | Terminé quand |
+|---|---|---|
+| 9 | Accueil : liste des pays avec niveau et état de confiance | Lisible sans JavaScript, une fiche de 91 jours est déclassée aussi dans la liste |
+| 10 | Recherche | « cote » trouve la Côte d'Ivoire, « Dubaï » les Émirats, tout se fait au clavier |
+| 11 | Filtres : niveau, région, durée, fiches vérifiées | Filtres gardés dans l'adresse, aucun résultat jamais sans solution proposée |
+| 12 | Carte dessinée au build, avec légende | Couleurs et symboles par niveau, territoires contestés conformes à la section 6, liste affichée si la carte manque |
+| 13 | Carte interactive : aperçu d'un pays, liée aux filtres | Utilisable au doigt et au clavier, accueil sous 40 Ko de JavaScript |
+| 14 | Démarches à cocher | Cases gardées sur l'appareil, fiche lisible sans JavaScript |
+| 15 | Mode hors ligne | Une fiche déjà ouverte se relit sans réseau, sa fraîcheur reste contrôlée |
+| 16 | Préversion par pull request, puis test avec 5 personnes | Chaque pull request a son adresse privée, les retours sont triés en tickets |
+
+Les tickets 9 à 13 se suivent, 14 et 15 peuvent être déplacés. Si le temps manque, reporter le 15 en premier.
+
+**À prévoir :**
+- **Ticket 10 :** les composants interactifs d'Astro ajoutent du code dans la page, que la CSP bloque. Régler ce point sans affaiblir la CSP.
+- **Ticket 16 :** autoriser les adresses e-mail des 5 personnes dans Cloudflare Access.
+
+## 17. À trancher par le lead
 
 1. **Dépôt public ou privé :** tranché le 31 décembre 2026, dépôt public. La protection des branches est donc gratuite.
 2. **Compte Cloudflare :** à créer par toi, avec un jeton limité à ce projet.
