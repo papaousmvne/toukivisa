@@ -94,9 +94,78 @@ describe("parseVisaTables", () => {
     });
   });
 
+  it.each([
+    "{{yes-no|Visa on arrival}} / {{yes2|eVisa}}",
+    "{{yes|Visa not required}} for diplomats only",
+  ])("reports a requirement with extra text: %s", (requirement) => {
+    const { rules, anomalies } = parse(
+      countryTable(`| {{flag|Tuvalu}}\n| ${requirement}\n|\n|`),
+    );
+
+    expect(rules["TV"]).toBeUndefined();
+    expect(anomalies).toContainEqual({
+      name: "Tuvalu",
+      code: "TV",
+      reason: `Unknown requirement: "${requirement}"`,
+    });
+  });
+
+  it("keeps an unclosed reference inside its own row", () => {
+    const { rules, anomalies } = parse(
+      countryTable(
+        "| {{flag|Tuvalu}}\n| {{no|Visa required}}<ref>open\n|\n|",
+        "| {{flag|Belgium}}\n| {{no|Visa required}}<ref>closed</ref>\n| 90 days\n|",
+      ),
+    );
+
+    expect(rules).toEqual({
+      BE: {
+        regime: "embassy_visa",
+        durationDays: 90,
+        durationText: "90 jours",
+      },
+    });
+    expect(anomalies).toContainEqual({
+      name: "Tuvalu",
+      code: "TV",
+      reason: 'Unknown requirement: "{{no|Visa required}}<ref>open"',
+    });
+  });
+
+  it("does not lose a stay between two references of the same row", () => {
+    const { rules, anomalies } = parse(
+      countryTable(
+        "| {{flag|Tuvalu}}\n| {{yes2|eVisa}}<ref>open\n| 30 days\n| Note<ref>closed</ref>",
+      ),
+    );
+
+    expect(rules["TV"]).toBeUndefined();
+    expect(anomalies.map(({ code }) => code)).toContain("TV");
+  });
+
+  it("finds the stay column whatever its case", () => {
+    const { rules } = parse(
+      countryTable("| {{flag|Tuvalu}}\n| {{yes2|eVisa}}\n| 30 days\n|").replace(
+        "Allowed stay",
+        "Allowed Stay",
+      ),
+    );
+
+    expect(rules["TV"]?.durationDays).toBe(30);
+  });
+
+  it("stops when the stay column is missing", () => {
+    const renamed = countryTable(
+      "| {{flag|Tuvalu}}\n| {{yes2|eVisa}}\n| 30 days\n|",
+    ).replace("Allowed stay", "Duration");
+
+    expect(() => parse(renamed)).toThrow('No "Allowed stay" column');
+  });
+
   it("does not read the notes of a territory as a stay", () => {
     const { rules } = parse(
       [
+        countryTable(),
         "{|",
         "! Territory",
         "! Conditions of access",

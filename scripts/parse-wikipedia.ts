@@ -1,8 +1,10 @@
+import type { z } from "zod";
+import type { ImportedRule, WikipediaImport } from "../src/content/schema.ts";
 import type { Regime } from "../src/domain/regime.ts";
 
-type Stay = { durationDays: number | null; durationText: string | null };
-type Rule = { regime: Regime } & Stay;
-type Anomaly = { name: string; code: string | null; reason: string };
+type Rule = z.infer<typeof ImportedRule>;
+type Stay = Omit<Rule, "regime">;
+type Anomaly = z.infer<typeof WikipediaImport>["anomalies"][number];
 
 // When a visa exists both online and on arrival, the import keeps the e-visa:
 // unverified data must not promise an easier trip than reality.
@@ -29,11 +31,14 @@ const UNITS = new Map([
 
 const NO_STAY: Stay = { durationDays: null, durationText: null };
 
-/** Removes comments and references, and keeps only the text of links. */
+/**
+ * Removes comments and references, and keeps only the text of links.
+ * A reference that is never closed stays, so that its cell is reported.
+ */
 function clean(wikitext: string): string {
   return wikitext
     .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<ref[^>]*\/>|<ref[^>]*>[\s\S]*?<\/ref>/g, "")
+    .replace(/<ref[^>]*\/>|<ref[^>]*>(?:(?!<ref)[\s\S])*?<\/ref>/g, "")
     .replace(/\[\[(?:[^\]|]*\|)?([^\]|]*)\]\]/g, "$1");
 }
 
@@ -62,28 +67,35 @@ function readStay(cell: string): Stay | null {
 }
 
 function readRows(wikitext: string) {
-  const tables = clean(wikitext).matchAll(/^\{\|([\s\S]*?)^\|\}(?!\})/gm);
-
-  return [...tables].flatMap(([, table = ""]) => {
+  const matches = wikitext.matchAll(/^\{\|([\s\S]*?)^\|\}(?!\})/gm);
+  const tables = [...matches].map(([, table = ""]) => ({
+    table,
     // Tables of territories have notes where the others have the stay.
-    const hasStay = table.includes("Allowed stay");
+    hasStay: /^!.*allowed stay/im.test(table),
+  }));
+  if (!tables.some(({ hasStay }) => hasStay)) {
+    throw new Error('No "Allowed stay" column: the page has changed');
+  }
 
-    return table.split(/^\|-.*$/m).flatMap((row) => {
-      const [nameCell = "", requirement = "", stay = ""] = row
+  return tables.flatMap(({ table, hasStay }) =>
+    // Rows are split before cleaning: a broken reference stays in its row.
+    table.split(/^\|-.*$/m).flatMap((row) => {
+      const [nameCell = "", requirement = "", stay = ""] = clean(row)
         .split(/^\|/m)
         .slice(1)
         .map((cell) => cell.trim());
       const name = readName(nameCell);
       if (name === null) return [];
 
-      const label = /^\{\{[^{}|]+\|([^{}]*)\}\}/.exec(requirement)?.[1];
+      // The template must fill the cell: any other text makes it unknown.
+      const label = /^\{\{[^{}|]+\|([^{}]*)\}\}$/.exec(requirement)?.[1];
       return {
         name,
         label: (label ?? requirement).trim(),
         stay: hasStay ? stay : "",
       };
-    });
-  });
+    }),
+  );
 }
 
 /** Extracts one rule per known country, and lists everything left aside. */

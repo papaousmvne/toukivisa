@@ -27,16 +27,24 @@ const Source = z.strictObject({
   accessedOn: pastDate,
 });
 
+const CountryCode = z
+  .string()
+  .refine((code) => Object.hasOwn(reference, code), {
+    error: "Unknown country code, see data/reference.json",
+  });
+
+export const ImportedRule = z.strictObject({
+  regime: z.enum(REGIMES),
+  // Only used by the duration filter: one month counts as 30 days.
+  durationDays: z.int().positive().nullable(),
+  durationText: text.nullable(),
+});
+
 /** In a sheet, null means that the source does not give the information. */
 export const CountrySheet = z
   .strictObject({
-    code: z.string().refine((code) => Object.hasOwn(reference, code), {
-      error: "Unknown country code, see data/reference.json",
-    }),
-    regime: z.enum(REGIMES),
-    // Only used by the duration filter: one month counts as 30 days.
-    durationDays: z.int().positive().nullable(),
-    durationText: text.nullable(),
+    code: CountryCode,
+    ...ImportedRule.shape,
     cost: z
       .strictObject({
         amount: z.number().nonnegative(),
@@ -75,12 +83,6 @@ export const CountryReference = z.strictObject({
 /** A disputed territory: shown on the map, without any visa rule. */
 export const Territory = z.strictObject({ name: text, notice: text });
 
-export const ImportedRule = z.strictObject({
-  regime: z.enum(REGIMES),
-  durationDays: z.int().positive().nullable(),
-  durationText: text.nullable(),
-});
-
 export const WikipediaImport = z.strictObject({
   source: z.strictObject({
     title: text,
@@ -91,8 +93,8 @@ export const WikipediaImport = z.strictObject({
     revisedOn: pastDate,
     importedOn: pastDate,
   }),
-  rules: z.record(z.string(), ImportedRule),
+  rules: z.record(CountryCode, ImportedRule),
   anomalies: z.array(
-    z.strictObject({ name: text, code: text.nullable(), reason: text }),
+    z.strictObject({ name: text, code: CountryCode.nullable(), reason: text }),
   ),
 });

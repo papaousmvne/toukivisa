@@ -115,7 +115,9 @@ Un seul paquet. Un monorepo n'a pas d'intérêt pour un site et une API de deux 
 ```
 pages → components, islands → content → domain
 worker ─────────────────────────────→ domain
+scripts ──────────────────→ content → domain
 ```
+- `scripts` tourne dans Node, hors du site. Il n'importe que des types de `src/`.
 - `domain` n'importe rien d'autre : ni Astro, ni Preact, ni Cloudflare. Il se teste en quelques millisecondes.
 - Une règle ESLint bloque tout import dans le mauvais sens.
 
@@ -156,7 +158,7 @@ La page Wikipédia sert à remplir la carte, jamais à vérifier une règle.
 
 - Seuls le régime et la durée de séjour sont repris.
 - Quand un pays propose un e-visa et un visa à l'arrivée, l'import garde l'e-visa : une donnée non vérifiée ne doit pas promettre plus facile que la réalité.
-- Un texte inconnu n'est jamais deviné : il devient une anomalie, avec sa raison. Les tests exigent que chaque pays du référentiel ait un régime ou une anomalie.
+- Un texte inconnu, ou accompagné d'un autre texte, n'est jamais deviné : il devient une anomalie, avec sa raison. Si la colonne des durées disparaît, l'import s'arrête sans rien écrire. Les tests exigent que chaque pays du référentiel ait un régime ou une anomalie.
 
 ### Référentiel et territoires
 `data/reference.json` contient 196 pays : les 192 autres membres de l'ONU, le Vatican, la Palestine, le Kosovo et Taïwan. Le Sénégal n'y figure pas.

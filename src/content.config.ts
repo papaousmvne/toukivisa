@@ -5,6 +5,7 @@ import {
   CountrySheet,
   ImportedRule,
   Territory,
+  WikipediaImport,
 } from "./content/schema";
 
 const countries = defineCollection({
@@ -24,7 +25,7 @@ const territories = defineCollection({
 
 const importedRules = defineCollection({
   loader: file("data/import/wikipedia.json", {
-    parser: (text) => JSON.parse(text).rules,
+    parser: (text) => WikipediaImport.parse(JSON.parse(text)).rules,
   }),
   schema: ImportedRule,
 });
