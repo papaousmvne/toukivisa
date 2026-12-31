@@ -1,0 +1,15 @@
+---
+import Icon from "./Icon.astro";
+
+type Props = { icon: "alert" | "question"; title: string };
+
+const { icon, title } = Astro.props;
+---
+
+<div class="flex items-start gap-3 rounded bg-sea px-4 py-3.5 text-secondary dark:bg-surface">
+  <Icon name={icon} />
+  <div class="min-w-0">
+    <p class="font-bold">{title}</p>
+    <slot />
+  </div>
+</div>

@@ -20,7 +20,10 @@
     "verify": "pnpm types && pnpm lint && pnpm dead-code && pnpm test"
   },
   "dependencies": {
+    "@fontsource-variable/overpass": "^6.0.2",
+    "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.5",
+    "tailwindcss": "^4.3.5",
     "zod": "^4.6.7"
   },
   "devDependencies": {

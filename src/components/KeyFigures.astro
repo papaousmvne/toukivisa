@@ -1,0 +1,24 @@
+---
+type Props = {
+  /** A null value means that the source does not give it. */
+  figures: { label: string; value: string | null }[];
+};
+
+const { figures } = Astro.props;
+---
+
+{/* Short values share a line, a sentence takes its own. */}
+<dl class="flex flex-wrap gap-x-3 gap-y-4 border-b border-divider pt-4.5 pb-4 md:pt-7 md:pb-6">
+  {figures.map(({ label, value }) => (
+    <div class="flex grow flex-col gap-0.5">
+      <dt class="text-secondary text-ink-muted">{label}</dt>
+      {value === null ? (
+        <dd class="text-body font-semibold text-ink-muted">Non précisé</dd>
+      ) : (
+        <dd class="text-figure font-extrabold wrap-break-word md:text-figure-lg">
+          {value}
+        </dd>
+      )}
+    </div>
+  ))}
+</dl>

@@ -1,0 +1,29 @@
+---
+import Icon from "./Icon.astro";
+
+type Props = {
+  href: string;
+  variant: "primary" | "secondary";
+  /** Shows an arrow: the link leaves the site. */
+  external?: boolean;
+};
+
+const VARIANTS = {
+  primary: "min-h-14 bg-ink text-row text-background",
+  secondary: "min-h-12 text-secondary text-ink",
+};
+
+const { href, variant, external = false } = Astro.props;
+---
+
+{/* The 2 px at the top center the text, which sits high in Overpass. */}
+<a
+  href={href}
+  class:list={[
+    "inline-flex items-center justify-center gap-2.5 rounded border-thin border-ink px-4.5 pt-0.5 text-center font-bold",
+    VARIANTS[variant],
+  ]}
+>
+  <slot />
+  {external && <Icon name="external" />}
+</a>

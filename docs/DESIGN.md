@@ -27,8 +27,8 @@
 |---|---|---|---|
 | `--background` | `#FFFFFF` | `#14121A` | Fond de page |
 | `--surface` | `#FFFFFF` | `#211D2B` | Aperçu, menu, champ |
-| `--text` | `#14121A` | `#F4F1F8` | Texte principal |
-| `--text-muted` | `#5D5468` | `#B8AEC6` | Texte secondaire |
+| `--ink` | `#14121A` | `#F4F1F8` | Texte principal |
+| `--ink-muted` | `#5D5468` | `#B8AEC6` | Texte secondaire |
 | `--divider` | `#DDD6E6` | `#3B3449` | Séparateur décoratif |
 | `--control` | `#857A93` | `#7D728E` | Bord d'un champ ou d'une case |
 | `--sea` | `#EDE8F3` | `#14121A` | Fond de carte |
@@ -55,12 +55,14 @@
 - **Le violet a deux rôles :** la marque sur l'accueil, « Facile » ailleurs. Un bandeau de fiche prend toujours la couleur du niveau.
 - **Les couleurs de niveau ne servent à rien d'autre.** Un message d'erreur ou un état de confiance utilise l'encre et une icône.
 
-### Variables à copier
+### Variables
+Elles sont appliquées dans [`src/styles/global.css`](../src/styles/global.css). Le nom est `--ink` et non `--text`, que Tailwind réserve aux tailles de texte.
+
 ```css
 :root {
   color-scheme: light dark;
   --background: #FFFFFF;  --surface: #FFFFFF;
-  --text: #14121A;        --text-muted: #5D5468;
+  --ink: #14121A;         --ink-muted: #5D5468;
   --divider: #DDD6E6;     --control: #857A93;
   --sea: #EDE8F3;         --land: #FFFFFF;    --coast: #CFC5DB;
   --brand: #5B2A86;       --focus: #1677A8;
@@ -71,16 +73,16 @@
   /* Banners: identical in both themes */
   --banner-easy: #5B2A86;               --banner-simple: #1677A8;
   --banner-needs-preparation: #B84F0A;  --banner-difficult: #B01F35;
-  --banner-impossible: #5D5468;
+  --banner-impossible: #5D5468;         --on-banner: #FFFFFF;
 
   --radius: 12px;
-  --font: "Overpass", "Helvetica Neue", Arial, sans-serif;
+  --font: "Overpass Variable", "Helvetica Neue", Arial, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #14121A;  --surface: #211D2B;
-    --text: #F4F1F8;        --text-muted: #B8AEC6;
+    --ink: #F4F1F8;         --ink-muted: #B8AEC6;
     --divider: #3B3449;     --control: #7D728E;
     --sea: #14121A;         --land: #2C2738;    --coast: #3B3449;
     --focus: #6CB9E4;
@@ -101,6 +103,9 @@
 | Titre d'accueil | 31 px | 46 px | 1,1 | 800 |
 | Chiffre clé | 22 px | 40 px | 1,15 | 800 |
 | Titre de section | 24 px | 24 px | 1,2 | 800 |
+| Phrase du bandeau | 18 px | 20 px | 1,45 | 400 |
+| Tampon, niveau | 26 px | 38 px | 1,1 | 800 |
+| Tampon, démarche | 14 px | 21 px | 1,1 | 700 |
 | Ligne de liste | 18 px | 18 px | 1,3 | 700 |
 | Texte courant | 17 px | 17 px | 1,55 | 400 |
 | Texte secondaire | 16 px | 16 px | 1,45 | 400 ou 600 |
@@ -126,7 +131,8 @@
 
 Une section se marque par son titre et son filet, pas par une boîte. Réserver les cartes à ce qui flotte vraiment.
 
-### Largeurs d'écran **[Proposé]**
+### Largeurs d'écran
+Validées le 31 décembre 2026. Le grand tampon apparaît à partir de 1 100 px, pour laisser sa place au nom du pays.
 
 | Largeur | Accueil | Fiche |
 |---|---|---|
@@ -141,13 +147,14 @@ Il porte le verdict sur la fiche pays.
 - Double cadre blanc, incliné de **-6°**, posé sur le bandeau de niveau.
 - Contenu : forme, nom du niveau, puis la démarche en 4 mots maximum.
 - Texte réel, jamais une image.
-- **Un seul par écran**, sur les fiches uniquement. Il ne sert ni de bouton ni de décoration.
+- Avec un texte agrandi, sa taille est limitée par la largeur de l'écran et il passe à la ligne. Il n'est jamais rogné.
+- **Un seul par écran**, sur les fiches uniquement. Il ne sert ni de bouton ni de décoration. Seule la page de démonstration `/design` en montre plusieurs, avec autant de `h1`.
 
 ### Les lignes de sécurité
 Des courbes croisées, comme sur une page de passeport.
 - Traits blancs de 1 px, opacité de 16 à 18 %, sur les bandeaux colorés uniquement.
 - En SVG, masquées aux lecteurs d'écran.
-- Le texte posé dessus reste court et blanc, en 18 px au minimum. Jamais sous une liste ou un long paragraphe, ni sur fond blanc.
+- Le texte posé dessus reste court et blanc. La phrase du bandeau fait 18 px au minimum ; le lien de retour, l'état de confiance et le tampon suivent les tailles de la section 3. Jamais sous une liste ou un long paragraphe, ni sur fond blanc.
 
 ## 6. Icônes
 
@@ -163,8 +170,8 @@ Hauteur minimale de toute zone tactile : **44 px**.
 ### Boutons
 | Type | Hauteur | Apparence | Usage |
 |---|---|---|---|
-| Principal | 48 ou 56 px | Fond `--text`, texte `--background` | Une seule fois par zone |
-| Secondaire | 48 px | Bord `--text` de 1,5 px | Signaler une erreur |
+| Principal | 48 ou 56 px | Fond `--ink`, texte `--background` | Une seule fois par zone |
+| Secondaire | 48 px | Bord `--ink` de 1,5 px | Signaler une erreur |
 | Raccourci | 44 px | Bord blanc sur bandeau | Exemples de recherche |
 
 États **[Proposé]** : survol, fond légèrement modifié ; appui, réduction à 98 % ; désactivé, à éviter, sinon expliquer pourquoi ; en cours, le libellé change (« Envoi… ») et la largeur reste stable.
@@ -192,7 +199,8 @@ Hauteur minimale de toute zone tactile : **44 px**.
 
 ### Chiffres clés
 - Trois, dans cet ordre : séjour, coût, réponse. Une fiche non vérifiée ne montre que le séjour. Une entrée refusée n'en montre aucun.
-- Une valeur absente s'affiche « Non précisé », en `--text-muted`. Jamais un tiret ou un zéro.
+- Des valeurs courtes partagent une ligne. Une phrase, comme « En général sous 3 semaines », prend la sienne. Aucun mot n'est coupé.
+- Une valeur absente s'affiche « Non précisé », en `--ink-muted`. Jamais un tiret ou un zéro.
 
 ### Liste à cocher
 - Case de 26 px. Toute la ligne coche la case.

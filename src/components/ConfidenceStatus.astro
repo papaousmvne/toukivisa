@@ -1,0 +1,20 @@
+---
+import { confidenceLabel } from "../content/labels";
+import type { Confidence } from "../domain/confidence";
+import Icon from "./Icon.astro";
+
+type Props = { confidence: Confidence; verifiedOn: string | null };
+
+const ICONS = {
+  verified: "check",
+  to_confirm: "alert",
+  unverified: "question",
+} as const;
+
+const { confidence, verifiedOn } = Astro.props;
+---
+
+<p class="flex items-start gap-2 text-secondary font-bold">
+  <Icon name={ICONS[confidence]} />
+  {confidenceLabel(confidence, verifiedOn)}
+</p>

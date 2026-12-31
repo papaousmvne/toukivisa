@@ -1,0 +1,143 @@
+---
+import ActionLink from "../components/ActionLink.astro";
+import KeyFigures from "../components/KeyFigures.astro";
+import Layout from "../components/Layout.astro";
+import LevelBanner from "../components/LevelBanner.astro";
+import LevelIcon from "../components/LevelIcon.astro";
+import Notice from "../components/Notice.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import { LEVEL_LABELS } from "../content/labels";
+
+// Fictional countries: this page must not look like a real visa rule.
+const banners = [
+  {
+    name: "Pays fictif",
+    summary: "Vous partez avec votre passeport.",
+    regime: "visa_free",
+    confidence: "verified",
+    verifiedOn: "2026-12-30",
+  },
+  {
+    name: "République imaginaire",
+    summary: "Vous demandez une autorisation en ligne avant le départ.",
+    regime: "online_authorization",
+    confidence: "to_confirm",
+    verifiedOn: "2026-12-30",
+  },
+  {
+    name: "Exemplestan",
+    summary: "Vous demandez le visa en ligne avant de partir.",
+    regime: "e_visa",
+    confidence: "unverified",
+    verifiedOn: null,
+  },
+  {
+    name: "Imaginairestein",
+    summary:
+      "Vous demandez le visa en ligne, puis vous allez à un rendez-vous dans un centre de visas.",
+    regime: "embassy_visa",
+    confidence: "verified",
+    verifiedOn: "2026-12-30",
+  },
+  {
+    name: "Îles fictives",
+    summary: "Vous ne pouvez pas entrer dans ce pays actuellement.",
+    regime: "entry_refused",
+    confidence: "verified",
+    verifiedOn: "2026-12-30",
+  },
+] as const;
+
+const levels = [
+  { level: "easy", color: "text-easy" },
+  { level: "simple", color: "text-simple" },
+  { level: "needs_preparation", color: "text-needs-preparation" },
+  { level: "difficult", color: "text-difficult" },
+  { level: "impossible", color: "text-impossible" },
+] as const;
+---
+
+<Layout title="Composants | Toukivisa" noindex>
+  {banners.map((banner) => (
+    <LevelBanner {...banner} />
+  ))}
+
+  <main class="px-page pb-16">
+    <div class="mx-auto flex max-w-sheet flex-col gap-9 md:gap-10">
+      <div>
+        <KeyFigures
+          figures={[
+            { label: "Séjour", value: "6\u00a0mois" },
+            { label: "Coût", value: "135\u00a0£" },
+            { label: "Réponse", value: "3\u00a0semaines" },
+          ]}
+        />
+        <KeyFigures
+          figures={[
+            { label: "Séjour", value: "90\u00a0jours" },
+            { label: "Coût", value: null },
+            { label: "Réponse", value: null },
+          ]}
+        />
+        {/* Real sheets contain sentences like these. */}
+        <KeyFigures
+          figures={[
+            { label: "Séjour", value: "En général 6\u00a0mois au plus" },
+            { label: "Coût", value: "135\u00a0£" },
+            { label: "Réponse", value: "En général sous 3\u00a0semaines" },
+          ]}
+        />
+      </div>
+
+      <section class="flex flex-col gap-4">
+        <SectionHeading title="Messages" />
+        <Notice icon="alert" title={"Pourquoi à confirmer\u00a0?"}>
+          <p>La source ne dit pas combien de temps vous pouvez rester.</p>
+        </Notice>
+        <Notice icon="question" title="Non vérifié">
+          <p>Nous n'avons pas encore vérifié cette information.</p>
+        </Notice>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <SectionHeading title="Actions" />
+        <div class="flex flex-wrap items-center gap-4">
+          <ActionLink href="https://example.com/" variant="primary" external>
+            Ouvrir le site officiel
+          </ActionLink>
+          <ActionLink href="/" variant="secondary">
+            Signaler une erreur
+          </ActionLink>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <SectionHeading title="Niveaux">
+          <span class="text-secondary font-bold">5 niveaux</span>
+        </SectionHeading>
+        <ul class="flex flex-wrap gap-x-6 gap-y-3">
+          {levels.map(({ level, color }) => (
+            <li
+              class:list={["flex items-center gap-2 text-row font-bold", color]}
+            >
+              <LevelIcon level={level} class="size-5" />
+              {LEVEL_LABELS[level]}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <SectionHeading title="Textes" />
+        <p class="max-w-text">
+          Texte courant. Votre passeport doit être valable pendant tout le
+          séjour, et vous préparez vos documents avant de prendre rendez-vous.
+        </p>
+        <p class="max-w-text text-secondary text-ink-muted">
+          Texte secondaire. Page sans date.
+        </p>
+        <p class="text-label font-semibold">Étiquette</p>
+      </section>
+    </div>
+  </main>
+</Layout>

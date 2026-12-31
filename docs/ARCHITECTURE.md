@@ -386,7 +386,7 @@ Microservices, Kubernetes, GraphQL, CMS, comptes utilisateur, cache applicatif, 
 | 4 | Schémas et deux fiches réelles : Royaume-Uni, Cap-Vert | Une fiche invalide fait échouer le build |
 | 5 | Import Wikipédia, attribution, référentiel des pays | Chaque pays a un régime ou une anomalie listée |
 | 6 | Variables de design, composants de base, deux thèmes | Conformes à DESIGN.md |
-| 7 | Page pays statique | Lisible sans JavaScript, axe sans erreur |
+| 7 | Page pays statique | Lisible sans JavaScript, axe sans erreur. À 360 px, aucun mot coupé dans les chiffres clés, et aucun tampon rogné avec un texte à 200 % |
 | 8 | Déploiement privé et retour arrière | Retour arrière chronométré sous 5 minutes |
 
 Les tickets 1 à 3 se suivent. Ensuite, 4 et 5 d'un côté, 6 de l'autre, puis 7 et 8. La carte, la recherche, les filtres et le mode hors ligne appartiennent au lot 2, l'API au lot 3.

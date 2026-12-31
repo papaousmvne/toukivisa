@@ -1,0 +1,23 @@
+---
+import { LEVEL_LABELS, REGIME_LABELS } from "../content/labels";
+import { levelOf } from "../domain/level";
+import type { Regime } from "../domain/regime";
+import LevelIcon from "./LevelIcon.astro";
+
+type Props = { regime: Regime };
+
+const { regime } = Astro.props;
+const level = levelOf(regime);
+---
+
+<div class="-rotate-6 rounded border-3 border-current p-1 lg:border-4 lg:p-1.5">
+  <div class="flex flex-col items-center gap-0.75 rounded-stamp border-thin border-current px-5 pt-3 pb-2.25 text-center wrap-break-word lg:gap-1.25 lg:px-7.5 lg:pt-4.5 lg:pb-3.5">
+    <span class="flex max-w-full flex-wrap items-center justify-center gap-2 text-stamp font-extrabold lg:gap-3 lg:text-stamp-lg">
+      <LevelIcon level={level} class="size-5 lg:size-7.5" />
+      <span class="min-w-0">{LEVEL_LABELS[level]}</span>
+    </span>
+    <span class="max-w-full text-stamp-rule font-bold lg:text-stamp-rule-lg">
+      {REGIME_LABELS[regime]}
+    </span>
+  </div>
+</div>

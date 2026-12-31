@@ -1,0 +1,36 @@
+---
+import "@fontsource-variable/overpass";
+import latinFont from "@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2?url";
+import "../styles/global.css";
+
+type Props = {
+  title: string;
+  /** Asks search engines to ignore the page. */
+  noindex?: boolean;
+};
+
+const { title, noindex = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {noindex && <meta name="robots" content="noindex" />}
+    {/* Without it, the font is only found after the CSS is read. */}
+    <link
+      rel="preload"
+      href={latinFont}
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <title>{title}</title>
+  </head>
+  <body class="bg-background font-sans text-body text-ink">
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,64 @@
+---
+import type { Confidence } from "../domain/confidence";
+import { levelOf, type Level } from "../domain/level";
+import type { Regime } from "../domain/regime";
+import ConfidenceStatus from "./ConfidenceStatus.astro";
+import Icon from "./Icon.astro";
+import SecurityLines from "./SecurityLines.astro";
+import Stamp from "./Stamp.astro";
+
+type Props = {
+  name: string;
+  summary: string;
+  regime: Regime;
+  confidence: Confidence;
+  verifiedOn: string | null;
+};
+
+const BACKGROUNDS: Record<Level, string> = {
+  easy: "bg-banner-easy",
+  simple: "bg-banner-simple",
+  needs_preparation: "bg-banner-needs-preparation",
+  difficult: "bg-banner-difficult",
+  impossible: "bg-banner-impossible",
+};
+
+const { name, summary, regime, confidence, verifiedOn } = Astro.props;
+---
+
+<header
+  class:list={[
+    "relative overflow-hidden text-on-banner [--focus:var(--on-banner)]",
+    BACKGROUNDS[levelOf(regime)],
+  ]}
+>
+  <SecurityLines />
+  <div class="relative px-page pt-2.5 pb-7 md:pt-5 md:pb-12">
+    <div class="mx-auto max-w-sheet">
+      <a
+        href="/"
+        class="inline-flex min-h-11 items-center gap-2.5 text-secondary font-bold"
+      >
+        <Icon name="back" />
+        Tous les pays
+      </a>
+      {/* The stamp goes under the status when a narrow screen lacks room. */}
+      <div class="mt-4 flex flex-wrap items-center gap-x-3.5 gap-y-5 pr-1.5 md:mt-9 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-12 md:gap-y-4.5">
+        <div class="min-w-0 basis-full">
+          <h1 class="text-country font-extrabold tracking-tight wrap-break-word hyphens-auto md:text-country-lg md:hyphens-manual">
+            {name}
+          </h1>
+          <p class="mt-2.5 max-w-text text-lead md:mt-4.5 md:text-lead-lg">
+            {summary}
+          </p>
+        </div>
+        <div class="grow basis-32">
+          <ConfidenceStatus confidence={confidence} verifiedOn={verifiedOn} />
+        </div>
+        <div class="min-w-0 md:col-start-2 md:row-span-2 md:row-start-1">
+          <Stamp regime={regime} />
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
