@@ -10,9 +10,11 @@ export default defineConfig({
   reporter: "list",
   use: { ...devices["Desktop Chrome"], baseURL: url },
   webServer: {
-    // Without --ignore-lock, Astro detaches the server when it detects an AI
-    // agent in the terminal, and Playwright can no longer stop it.
-    command: "pnpm exec astro preview --port 4400 --ignore-lock",
+    // Playwright stops the server by killing its process group. The server must
+    // stay in that group, or the command never ends:
+    // - "pnpm exec" would start it in another group;
+    // - without --ignore-lock, Astro detaches it when it detects an AI agent.
+    command: "astro preview --port 4400 --ignore-lock",
     url,
   },
 });
