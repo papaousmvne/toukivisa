@@ -1,7 +1,8 @@
 // @ts-check
+import { fileURLToPath, URL } from "node:url";
 import js from "@eslint/js";
 import astro from "eslint-plugin-astro";
-import { defineConfig, globalIgnores } from "eslint/config";
+import { defineConfig, includeIgnoreFile } from "eslint/config";
 import tseslint from "typescript-eslint";
 
 // Dependency direction, see docs/ARCHITECTURE.md, section 5:
@@ -51,7 +52,7 @@ const OUTSIDE_DOMAIN = ["pages", "components", "islands", "content", "worker"];
 const PACKAGE_MESSAGE = '"domain" cannot import any external package.';
 
 export default defineConfig(
-  globalIgnores(["dist/", ".astro/", ".wrangler/"]),
+  includeIgnoreFile(fileURLToPath(new URL(".gitignore", import.meta.url))),
   js.configs.recommended,
   tseslint.configs.strict,
   astro.configs.recommended,

@@ -15,6 +15,5 @@ export default defineConfig({
   webServer: {
     command: "wrangler dev --port 4400",
     url,
-    env: { WRANGLER_SEND_METRICS: "false" },
   },
 });

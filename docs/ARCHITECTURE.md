@@ -227,7 +227,7 @@ Trois résultats distincts : **accessible**, **introuvable**, **accès refusé a
 - **Recherche :** environ 200 pays tiennent en mémoire. Une comparaison sans accents suffit, sans bibliothèque ni serveur.
 - **Filtres :** leur état vit dans l'URL. Le bouton retour et le partage fonctionnent donc sans code en plus.
 - **Turnstile** ne se charge que sur la page de signalement.
-- **Cache :** un an pour les fichiers dont le nom contient une empreinte, revalidation à chaque visite pour le HTML.
+- **Cache :** une heure pour les fichiers dont le nom contient une empreinte, revalidation à chaque visite pour le HTML. Pas un an : `_headers` applique aussi la durée aux erreurs 404, qu'un navigateur garderait après un déploiement. À revoir au lot 3, quand un Worker pourra les exclure.
 - **Images de partage :** une par pays, générée au build.
 
 ## 8. L'API
@@ -269,7 +269,7 @@ CREATE TABLE outbound_clicks (
 | Risque | Protection |
 |---|---|
 | Fausse règle publiée | Relecture du lead, source obligatoire, historique Git |
-| Script injecté dans une page | CSP stricte générée par Astro, aucun HTML brut depuis les données |
+| Script injecté dans une page | CSP stricte dans `public/_headers`, aucun style ni script en ligne, aucun HTML brut depuis les données |
 | Envois automatiques | Turnstile vérifié côté serveur, limite de débit, taille maximale |
 | Injection SQL | Requêtes préparées uniquement |
 | Dépendance compromise | Versions verrouillées, délai avant adoption d'une nouvelle version, scripts d'installation bloqués par défaut |
@@ -320,8 +320,8 @@ installation verrouillée → types, style, tests unitaires → build et donnée
 Objectif : moins de 8 minutes.
 
 - **Branche principale toujours déployable**, branches courtes, un ticket par pull request, messages au format Conventional Commits.
-- **Déploiement :** le lead lance `deploy.yml` à la main dans GitHub. Seul un commit de `main` est accepté, et chaque version en ligne porte le numéro de son commit.
-- **Retour arrière :** relancer `deploy.yml` avec le numéro d'un ancien commit. Si GitHub est en panne : dans Cloudflare, onglet « Deployments » du Worker, ou `wrangler rollback`. À tester avant le lancement, pas le jour d'une panne.
+- **Déploiement :** le lead lance `deploy.yml` à la main dans GitHub. Seul un commit de `main` dont le contrôle `verify` a réussi est accepté, et chaque version en ligne porte le numéro de son commit.
+- **Retour arrière :** relancer `deploy.yml` avec le numéro d'un ancien commit. Si GitHub est en panne ou si un déploiement reste bloqué : dans Cloudflare, onglet « Deployments » du Worker, ou `wrangler rollback`. À tester avant le lancement, pas le jour d'une panne.
 - **Accès privé :** Cloudflare Access protège tous les Workers du compte jusqu'au lancement. À ce moment-là, retirer aussi `X-Robots-Tag: noindex` de `public/_headers`.
 - **Migrations D1 :** toujours compatibles avec la version précédente du code, pour que le retour arrière reste possible.
 - **Mises à jour :** une pull request groupée par semaine, les correctifs de sécurité sans attendre.

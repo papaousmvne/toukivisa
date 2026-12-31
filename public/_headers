@@ -7,6 +7,7 @@
   Permissions-Policy: camera=(), geolocation=(), microphone=()
   X-Robots-Tag: noindex
 
-# Their names contain a hash: a new content gets a new address.
+# One hour only, although their names contain a hash: this rule also applies to
+# the 404 page, sent when a file is requested in the middle of a deployment.
 /_astro/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=3600

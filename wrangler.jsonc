@@ -2,6 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "toukivisa",
   "compatibility_date": "2026-12-31",
+  "send_metrics": false,
   // The whole account is behind Cloudflare Access, see docs/ARCHITECTURE.md.
   "workers_dev": true,
   "preview_urls": false,
