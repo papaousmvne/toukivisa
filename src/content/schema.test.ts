@@ -13,11 +13,11 @@ const source = {
 const validSheet = {
   code: "GB",
   regime: "embassy_visa",
+  summary: "Vous demandez le visa avant de partir.",
   durationDays: null,
   durationText: null,
   cost: null,
   processingTime: null,
-  passportValidity: null,
   steps: [{ title: "Remplir la demande" }],
   documents: [{ title: "Passeport", detail: "Valable pendant le séjour." }],
   health: [],
@@ -46,6 +46,11 @@ describe("CountrySheet", () => {
       "sources.0.accessedOn",
     ],
     [
+      "a source read before the verification",
+      { sources: [source, { ...source, accessedOn: "2025-12-31" }] },
+      "verifiedOn",
+    ],
+    [
       "a source without HTTPS",
       { sources: [{ ...source, url: "http://example.org" }] },
       "sources.0.url",
@@ -59,6 +64,7 @@ describe("CountrySheet", () => {
     ["a malformed code", { code: "gbr" }, "code"],
     ["an unknown code", { code: "ZZ" }, "code"],
     ["a stored level", { level: "easy" }, ""],
+    ["an empty summary", { summary: "" }, "summary"],
     ["a missing field", { cost: undefined }, "cost"],
     ["an empty doubt", { toConfirm: "" }, "toConfirm"],
     ["a blank doubt", { toConfirm: "  " }, "toConfirm"],

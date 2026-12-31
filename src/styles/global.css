@@ -147,6 +147,13 @@
   }
 }
 
+/* Text links are ink, never a level color. The gap is before the arrow. */
+@utility text-link {
+  gap: --spacing(2);
+  text-decoration-line: underline;
+  text-underline-offset: 4px;
+}
+
 @layer base {
   /* A banner overrides --focus: blue is not visible enough on a color. */
   :focus-visible {

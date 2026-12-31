@@ -1,11 +1,11 @@
 {
   "code": "GB",
   "regime": "embassy_visa",
+  "summary": "Vous demandez le visa en ligne, puis vous allez à un rendez-vous dans un centre de visas.",
   "durationDays": 180,
   "durationText": "En général 6 mois au plus",
   "cost": { "amount": 135, "currency": "GBP" },
   "processingTime": "En général sous 3 semaines",
-  "passportValidity": "Valable pendant tout le séjour",
   "steps": [
     {
       "title": "Remplir la demande en ligne",

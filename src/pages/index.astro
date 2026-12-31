@@ -1,9 +1,33 @@
 ---
 import Layout from "../components/Layout.astro";
+import { loadCountries } from "../content/load-countries";
+
+const countries = await loadCountries();
 ---
 
-<Layout title="Toukivisa">
+<Layout
+  title="Toukivisa"
+  description="Pour chaque pays, la règle de visa d'un passeport sénégalais, les démarches et la source."
+>
   <main class="px-page py-10">
-    <h1 class="text-home font-extrabold md:text-home-lg">Toukivisa</h1>
+    <div class="mx-auto flex max-w-sheet flex-col gap-6">
+      <p class="text-row font-extrabold">Toukivisa</p>
+      <h1 class="text-home font-extrabold md:text-home-lg">
+        Où aller avec un passeport sénégalais&nbsp;?
+      </h1>
+      {/* Lot 2 replaces this list with the search, the filters and the map. */}
+      <ul role="list" class="grid gap-x-8 md:grid-cols-2 lg:grid-cols-3">
+        {countries.map(({ name, slug }) => (
+          <li class="border-b border-divider">
+            <a
+              href={`/pays/${slug}`}
+              class="flex min-h-11 items-center text-row font-bold"
+            >
+              {name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   </main>
 </Layout>

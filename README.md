@@ -21,10 +21,11 @@ La page `/design` montre tous les composants. Elle n'est ni indexée ni liée de
 | `pnpm build`            | Construit le site dans `dist/`                          |
 | `pnpm preview`          | Sert le site construit                                  |
 | `pnpm verify`           | Contrôle les types, le style, le code mort et les tests |
+| `pnpm test:browser`     | Construit le site et le teste dans un navigateur        |
 | `pnpm format`           | Met les fichiers en forme                               |
 | `pnpm import:wikipedia` | Met à jour les régimes importés de Wikipédia            |
 
-Un travail n'est terminé que si `pnpm verify` passe.
+Un travail n'est terminé que si `pnpm verify` passe. La CI lance aussi `pnpm test:browser`, qui demande une fois `pnpm exec playwright install chromium`.
 
 ## Données
 

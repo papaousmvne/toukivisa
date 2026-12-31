@@ -1,0 +1,30 @@
+---
+import wikipedia from "../../data/import/wikipedia.json";
+import { formatDate } from "../content/labels";
+import ExternalLink from "./ExternalLink.astro";
+
+// The license asks for the author, the version, the license and the changes.
+const { title, url, license, licenseUrl, revisedOn } = wikipedia.source;
+const link = "text-link font-semibold text-ink";
+---
+
+<div class="flex flex-col gap-2 text-secondary text-ink-muted">
+  <p>
+    <ExternalLink href={url} class={`min-h-11 ${link}`}>
+      <span>
+        Wikipédia&nbsp;: <span lang="en">{title}</span>
+      </span>
+    </ExternalLink>
+  </p>
+  <p>
+    Page du {formatDate(revisedOn)}, sous licence{" "}
+    <ExternalLink href={licenseUrl} class={link}>
+      {license}
+    </ExternalLink>
+  </p>
+  <p>
+    Nous avons repris le régime et la durée de séjour, traduits en français.
+    Quand un pays propose un visa en ligne et un visa à l'arrivée, nous gardons
+    le visa en ligne.
+  </p>
+</div>

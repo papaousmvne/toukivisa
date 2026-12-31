@@ -44,6 +44,8 @@ export const ImportedRule = z.strictObject({
 export const CountrySheet = z
   .strictObject({
     code: CountryCode,
+    // One sentence for the banner: what the traveller has to do.
+    summary: text,
     ...ImportedRule.shape,
     cost: z
       .strictObject({
@@ -52,7 +54,6 @@ export const CountrySheet = z
       })
       .nullable(),
     processingTime: text.nullable(),
-    passportValidity: text.nullable(),
     steps: z.array(Item),
     documents: z.array(Item),
     health: z.array(text),
@@ -64,7 +65,15 @@ export const CountrySheet = z
   .refine((sheet) => sheet.sources.some((source) => source.official), {
     error: "A verified sheet needs at least one official source",
     path: ["sources"],
-  });
+  })
+  .refine(
+    (sheet) =>
+      sheet.sources.every(({ accessedOn }) => accessedOn === sheet.verifiedOn),
+    {
+      error: "All the sources must be read on the day of the verification",
+      path: ["verifiedOn"],
+    },
+  );
 
 export const CountryReference = z.strictObject({
   name: text,

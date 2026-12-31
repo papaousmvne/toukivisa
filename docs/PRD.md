@@ -237,7 +237,6 @@ type CountrySheet = {
   durationText: string | null;   // "90 jours sur 180"
   cost: { amount: number; currency: string } | null;
   processingTime: string | null;
-  passportValidity: string | null;
   documents: string[];
   health: string[];
   steps: { text: string; url?: string }[];

@@ -1,0 +1,48 @@
+---
+import type { Sheet } from "../content/country-page";
+import { typeset } from "../content/typography";
+import ExternalLink from "./ExternalLink.astro";
+
+type Props = {
+  items: Sheet["steps"];
+  /** Numbers the items, when their order matters. */
+  ordered?: boolean;
+};
+
+const { items, ordered = false } = Astro.props;
+const List = ordered ? "ol" : "ul";
+// "before" makes the link 44 px high to touch, without moving the text.
+---
+
+{items.length === 0 && <p class="mt-3">Non précisé par la source.</p>}
+{/* Safari forgets that an unstyled list is a list, unless it has a role. */}
+{items.length > 0 && (
+  <List role="list">
+    {items.map(({ title, detail, url }, index) => (
+      <li class="flex gap-4 border-b border-divider py-3.5">
+        {ordered && (
+          <span class="min-w-5 text-row font-extrabold" aria-hidden="true">
+            {index + 1}
+          </span>
+        )}
+        <div class="min-w-0 max-w-text">
+          {url ? (
+            <ExternalLink
+              href={url}
+              class="relative text-link text-row font-bold before:absolute before:inset-x-0 before:-inset-y-3"
+            >
+              {typeset(title)}
+            </ExternalLink>
+          ) : (
+            <p class="text-row font-bold">{typeset(title)}</p>
+          )}
+          {detail && (
+            <p class="mt-0.5 text-secondary text-ink-muted">
+              {typeset(detail)}
+            </p>
+          )}
+        </div>
+      </li>
+    ))}
+  </List>
+)}
