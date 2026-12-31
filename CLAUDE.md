@@ -19,7 +19,7 @@ Ne pas passer à TypeScript 7 : `@astrojs/check` et `typescript-eslint` ne l'acc
 
 ## Commandes
 - `pnpm dev` : serveur local
-- `pnpm verifier` : types, style et tests unitaires. À créer au ticket 1. Un travail n'est terminé que si elle passe
+- `pnpm verifier` : types, style, code mort (Knip) et tests unitaires. Un travail n'est terminé que si elle passe
 
 ## Règles de code
 - Dépendances dans un seul sens : `pages` → `composants`, `iles` → `contenu` → `domaine`. `domaine` n'importe aucun framework.

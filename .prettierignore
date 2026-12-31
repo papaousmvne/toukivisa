@@ -1,0 +1,8 @@
+# Documents rédigés à la main et maquettes
+docs/
+*.md
+
+# Fichiers gérés par des outils
+.claude/
+pnpm-lock.yaml
+pnpm-workspace.yaml
