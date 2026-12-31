@@ -1,5 +1,5 @@
 ---
-import { confidenceLabel } from "../content/labels";
+import { CONFIDENCE_LABELS, confidenceLabel } from "../content/labels";
 import type { Confidence } from "../domain/confidence";
 import Icon from "./Icon.astro";
 
@@ -8,6 +8,8 @@ type Props = {
   /** Shown by islands/outdated-sheet.ts once the sheet is too old. */
   outdatedConfidence?: Confidence | undefined;
   verifiedOn: string | null;
+  /** In a list: a small label, the date being on the page of the country. */
+  short?: boolean;
 };
 
 const ICONS = {
@@ -16,7 +18,7 @@ const ICONS = {
   unverified: "question",
 } as const;
 
-const { confidence, outdatedConfidence, verifiedOn } = Astro.props;
+const { confidence, outdatedConfidence, verifiedOn, short } = Astro.props;
 const states = [
   { state: confidence, when: "fresh" },
   { state: outdatedConfidence, when: "outdated" },
@@ -27,12 +29,15 @@ const states = [
   ({ state, when }) =>
     state && (
       <p
-        class="flex items-start gap-2 text-secondary font-bold"
+        class:list={[
+          "flex gap-2 font-bold",
+          short ? "items-center text-label" : "items-start text-secondary",
+        ]}
         data-when={outdatedConfidence && when}
         hidden={when === "outdated"}
       >
         <Icon name={ICONS[state]} />
-        {confidenceLabel(state, verifiedOn)}
+        {short ? CONFIDENCE_LABELS[state] : confidenceLabel(state, verifiedOn)}
       </p>
     ),
 )}

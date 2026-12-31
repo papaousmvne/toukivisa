@@ -32,6 +32,12 @@ export const REGIME_SUMMARIES: Record<Regime, string> = {
   entry_refused: "L'entrée est refusée aux passeports sénégalais ordinaires.",
 };
 
+export const CONFIDENCE_LABELS: Record<Confidence, string> = {
+  verified: "Vérifié",
+  to_confirm: "À confirmer",
+  unverified: "Non vérifié",
+};
+
 const dateFormat = new Intl.DateTimeFormat("fr", {
   dateStyle: "long",
   timeZone: "UTC",
@@ -45,17 +51,13 @@ export function formatDate(date: string): string {
     .replace(" ", "\u00a0");
 }
 
+/** The date is part of the label: a verified sheet never goes without it. */
 export function confidenceLabel(
   confidence: Confidence,
   verifiedOn: string | null,
 ): string {
-  switch (confidence) {
-    case "verified":
-      if (!verifiedOn) throw new Error("A verified sheet needs a date");
-      return `Vérifié le ${formatDate(verifiedOn)}`;
-    case "to_confirm":
-      return "À confirmer";
-    case "unverified":
-      return "Non vérifié";
-  }
+  const label = CONFIDENCE_LABELS[confidence];
+  if (confidence !== "verified") return label;
+  if (!verifiedOn) throw new Error("A verified sheet needs a date");
+  return `${label} le ${formatDate(verifiedOn)}`;
 }

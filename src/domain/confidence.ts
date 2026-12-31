@@ -29,3 +29,23 @@ export function confidence(
     ? "verified"
     : "to_confirm";
 }
+
+export type ConfidenceOverTime = {
+  confidence: Confidence;
+  /** What a fresh sheet becomes after 90 days. Null when nothing expires. */
+  expiry: { verifiedOn: string; confidence: Confidence } | null;
+};
+
+/** For pages built once and read later: the state now, then the next one. */
+export function confidenceOverTime(
+  sheet: { verifiedOn: string; toConfirm: string | null } | null,
+  today: string,
+): ConfidenceOverTime {
+  return {
+    confidence: confidence(sheet, today),
+    expiry:
+      sheet && isFresh(sheet.verifiedOn, today)
+        ? { verifiedOn: sheet.verifiedOn, confidence: "to_confirm" }
+        : null,
+  };
+}

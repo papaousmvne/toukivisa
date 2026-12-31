@@ -1,24 +1,21 @@
-import { gzipSync } from "node:zlib";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import cv from "../data/countries/cv.json" with { type: "json" };
 import gb from "../data/countries/gb.json" with { type: "json" };
+import {
+  dayAfter,
+  DESKTOP,
+  enlargeText,
+  PHONE,
+  scriptSize,
+  sidewaysOverflow,
+} from "./helpers";
 
 // One page per state. No test expects "Vérifié": a sheet expires after 90 days.
 const SHEET = "/pays/royaume-uni";
 const DOUBTFUL = "/pays/cap-vert";
 const UNVERIFIED = "/pays/maroc";
 const PAGES = [SHEET, DOUBTFUL, UNVERIFIED];
-
-const PHONE = { width: 360, height: 640 };
-const DESKTOP = { width: 1440, height: 900 };
-
-/** 200 %, without a style tag: the security policy of the site blocks it. */
-async function enlargeText(page: Page): Promise<void> {
-  await page.evaluate(() => {
-    document.documentElement.style.fontSize = "200%";
-  });
-}
 
 /** Words displayed on more than one line. */
 function brokenWords(element: Locator): Promise<string[]> {
@@ -41,14 +38,12 @@ function brokenWords(element: Locator): Promise<string[]> {
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false, viewport: PHONE });
 
-  for (const path of [UNVERIFIED, "/"]) {
-    test(`${path} ships no script`, async ({ request }) => {
-      const html = await (await request.get(path)).text();
+  test("an unverified country ships no script", async ({ request }) => {
+    const html = await (await request.get(UNVERIFIED)).text();
 
-      expect(html).toContain("<h1");
-      expect(html).not.toContain("<script");
-    });
-  }
+    expect(html).toContain("<h1");
+    expect(html).not.toContain("<script");
+  });
 
   for (const path of PAGES) {
     test(`${path} only opens other sites in a new tab`, async ({ page }) => {
@@ -114,11 +109,6 @@ test.describe("without JavaScript", () => {
   });
 });
 
-/** The day of the verification is day 0, at noon in Dakar. */
-function dayAfter(verifiedOn: string, days: number): Date {
-  return new Date(Date.parse(`${verifiedOn}T12:00:00Z`) + days * 86_400_000);
-}
-
 // These tests also pass when the site is built after a sheet became too old.
 for (const [path, { verifiedOn }] of [
   [SHEET, gb],
@@ -158,18 +148,7 @@ for (const [path, { verifiedOn }] of [
     }
 
     test("ships less than 10 KB of script", async ({ page }) => {
-      const scripts: Promise<Buffer>[] = [];
-      page.on("response", (response) => {
-        if (response.request().resourceType() === "script") {
-          scripts.push(response.body());
-        }
-      });
-      await page.goto(path);
-      const sizes = (await Promise.all(scripts)).map(
-        (body) => gzipSync(body).length,
-      );
-
-      expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThan(10_000);
+      expect(await scriptSize(page, path)).toBeLessThan(10_000);
     });
   });
 }
@@ -181,11 +160,7 @@ for (const viewport of [PHONE, DESKTOP]) {
     for (const path of [...PAGES, "/", "/design"]) {
       test(`${path} does not scroll sideways`, async ({ page }) => {
         await page.goto(path);
-        const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth - window.innerWidth,
-        );
-
-        expect(overflow).toBeLessThanOrEqual(0);
+        expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
       });
     }
 

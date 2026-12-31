@@ -6,6 +6,7 @@ import KeyFigures from "../../components/KeyFigures.astro";
 import Layout from "../../components/Layout.astro";
 import LevelBanner from "../../components/LevelBanner.astro";
 import Notice from "../../components/Notice.astro";
+import OutdatedSheetScript from "../../components/OutdatedSheetScript.astro";
 import SectionHeading from "../../components/SectionHeading.astro";
 import SourceList from "../../components/SourceList.astro";
 import { describeCountry, type Country } from "../../content/country-page";
@@ -38,110 +39,107 @@ const notices = [
   description={summary}
   noindex={!sheet}
 >
-  <LevelBanner
-    name={name}
-    summary={summary}
-    regime={rule.regime}
-    confidence={confidence}
-    outdatedConfidence={outdated?.confidence}
-    verifiedOn={sheet?.verifiedOn ?? null}
-  />
+  <div data-verified-on={outdated?.verifiedOn}>
+    <LevelBanner
+      name={name}
+      summary={summary}
+      regime={rule.regime}
+      confidence={confidence}
+      outdatedConfidence={outdated?.confidence}
+      verifiedOn={sheet?.verifiedOn ?? null}
+    />
 
-  {/* The space at the bottom is for the action bar of small screens. */}
-  <main
-    class="px-page pb-32 lg:pb-16"
-    data-verified-on={outdated && sheet?.verifiedOn}
-  >
-    <div class="mx-auto max-w-sheet">
-      {notices.map(
-        ({ notice, when }) =>
-          notice && (
-            <div
-              class="pt-4 md:pt-6"
-              data-when={outdated && when}
-              hidden={when === "outdated"}
-            >
-              <Notice icon={notice.icon} title={notice.title}>
-                {notice.paragraphs.map((paragraph) => (
-                  <p class="max-w-text">{paragraph}</p>
-                ))}
-              </Notice>
-            </div>
-          ),
-      )}
-      {figures.length > 0 && <KeyFigures figures={figures} />}
+    {/* The space at the bottom is for the action bar of small screens. */}
+    <main class="px-page pb-32 lg:pb-16">
+      <div class="mx-auto max-w-sheet">
+        {notices.map(
+          ({ notice, when }) =>
+            notice && (
+              <div
+                class="pt-4 md:pt-6"
+                data-when={outdated && when}
+                hidden={when === "outdated"}
+              >
+                <Notice icon={notice.icon} title={notice.title}>
+                  {notice.paragraphs.map((paragraph) => (
+                    <p class="max-w-text">{paragraph}</p>
+                  ))}
+                </Notice>
+              </div>
+            ),
+        )}
+        {figures.length > 0 && <KeyFigures figures={figures} />}
 
-      <div class="mt-7 flex flex-col gap-9 md:mt-10 md:gap-10 lg:flex-row lg:gap-18">
-        <div class="flex min-w-0 flex-col gap-9 md:gap-10 lg:flex-1">
-          {kind === "unverified" && (
-            <section class="flex flex-col gap-3">
-              <SectionHeading title={typeset("D'où vient cette donnée ?")} />
-              <p class="max-w-text">
-                De Wikipédia. Nous ne l'avons pas encore comparée à une source
-                officielle. Demandez confirmation à l'ambassade avant d'acheter
-                un billet.
-              </p>
-            </section>
-          )}
-          {kind === "refused" && (
-            <section class="flex flex-col gap-3">
-              <SectionHeading title="Ce que cela veut dire" />
-              <p class="max-w-text">
-                Vous ne pouvez pas y aller pour du tourisme actuellement. La
-                règle peut changer&nbsp;: regardez la date de vérification.
-              </p>
-            </section>
-          )}
-          {sheet && kind === "complete" && (
-            <>
-              <section>
-                <SectionHeading title="Les démarches" />
-                <ItemList items={sheet.steps} ordered />
-              </section>
-              <section>
-                <SectionHeading title="Les documents" />
-                <ItemList items={sheet.documents} />
-              </section>
+        <div class="mt-7 flex flex-col gap-9 md:mt-10 md:gap-10 lg:flex-row lg:gap-18">
+          <div class="flex min-w-0 flex-col gap-9 md:gap-10 lg:flex-1">
+            {kind === "unverified" && (
               <section class="flex flex-col gap-3">
-                <SectionHeading title="Santé" />
-                {sheet.health.length > 0 ? (
-                  sheet.health.map((advice) => (
-                    <p class="max-w-text">{typeset(advice)}</p>
-                  ))
-                ) : (
-                  <p>Non précisé par la source.</p>
-                )}
+                <SectionHeading title={typeset("D'où vient cette donnée ?")} />
+                <p class="max-w-text">
+                  De Wikipédia. Nous ne l'avons pas encore comparée à une source
+                  officielle. Demandez confirmation à l'ambassade avant
+                  d'acheter un billet.
+                </p>
               </section>
-            </>
-          )}
-        </div>
-
-        <div class="flex flex-col gap-8 lg:w-80 lg:flex-none">
-          <div
-            data-testid="action-bar"
-            class="flex flex-col bg-background max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:border-t max-lg:border-divider max-lg:px-page max-lg:pt-3 max-lg:pb-5"
-          >
-            <ActionLink
-              href={action.href}
-              variant="primary"
-              external={action.external}
-            >
-              {action.label}
-            </ActionLink>
-          </div>
-          <section class="flex flex-col gap-3">
-            <SectionHeading title="Sources" />
-            {sheet ? (
-              <SourceList readOn={sheet.verifiedOn} sources={sheet.sources} />
-            ) : (
-              <ImportedSource />
             )}
-          </section>
+            {kind === "refused" && (
+              <section class="flex flex-col gap-3">
+                <SectionHeading title="Ce que cela veut dire" />
+                <p class="max-w-text">
+                  Vous ne pouvez pas y aller pour du tourisme actuellement. La
+                  règle peut changer&nbsp;: regardez la date de vérification.
+                </p>
+              </section>
+            )}
+            {sheet && kind === "complete" && (
+              <>
+                <section>
+                  <SectionHeading title="Les démarches" />
+                  <ItemList items={sheet.steps} ordered />
+                </section>
+                <section>
+                  <SectionHeading title="Les documents" />
+                  <ItemList items={sheet.documents} />
+                </section>
+                <section class="flex flex-col gap-3">
+                  <SectionHeading title="Santé" />
+                  {sheet.health.length > 0 ? (
+                    sheet.health.map((advice) => (
+                      <p class="max-w-text">{typeset(advice)}</p>
+                    ))
+                  ) : (
+                    <p>Non précisé par la source.</p>
+                  )}
+                </section>
+              </>
+            )}
+          </div>
+
+          <div class="flex flex-col gap-8 lg:w-80 lg:flex-none">
+            <div
+              data-testid="action-bar"
+              class="flex flex-col bg-background max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:border-t max-lg:border-divider max-lg:px-page max-lg:pt-3 max-lg:pb-5"
+            >
+              <ActionLink
+                href={action.href}
+                variant="primary"
+                external={action.external}
+              >
+                {action.label}
+              </ActionLink>
+            </div>
+            <section class="flex flex-col gap-3">
+              <SectionHeading title="Sources" />
+              {sheet ? (
+                <SourceList readOn={sheet.verifiedOn} sources={sheet.sources} />
+              ) : (
+                <ImportedSource />
+              )}
+            </section>
+          </div>
         </div>
       </div>
-    </div>
-  </main>
-  {outdated && <script>
-    import "../../islands/outdated-sheet";
-  </script>}
+    </main>
+  </div>
+  {outdated && <OutdatedSheetScript />}
 </Layout>

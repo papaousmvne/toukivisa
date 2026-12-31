@@ -1,6 +1,12 @@
 ---
+import CountryRow from "../components/CountryRow.astro";
+import ImportedSource from "../components/ImportedSource.astro";
 import Layout from "../components/Layout.astro";
+import LevelLegend from "../components/LevelLegend.astro";
+import OutdatedSheetScript from "../components/OutdatedSheetScript.astro";
+import SectionHeading from "../components/SectionHeading.astro";
 import { loadCountries } from "../content/load-countries";
+import { typeset } from "../content/typography";
 
 const countries = await loadCountries();
 ---
@@ -10,24 +16,46 @@ const countries = await loadCountries();
   description="Pour chaque pays, la règle de visa d'un passeport sénégalais, les démarches et la source."
 >
   <main class="px-page py-10">
-    <div class="mx-auto flex max-w-sheet flex-col gap-6">
+    <div class="mx-auto max-w-sheet">
       <p class="text-row font-extrabold">Toukivisa</p>
-      <h1 class="text-home font-extrabold md:text-home-lg">
+      <h1 class="mt-6 text-home font-extrabold wrap-break-word hyphens-auto md:text-home-lg md:hyphens-manual">
         Où aller avec un passeport sénégalais&nbsp;?
       </h1>
-      {/* Lot 2 replaces this list with the search, the filters and the map. */}
-      <ul role="list" class="grid gap-x-8 md:grid-cols-2 lg:grid-cols-3">
-        {countries.map(({ name, slug }) => (
-          <li class="border-b border-divider">
-            <a
-              href={`/pays/${slug}`}
-              class="flex min-h-11 items-center text-row font-bold"
-            >
-              {name}
-            </a>
-          </li>
-        ))}
-      </ul>
+      {/* On a wide screen, the other half is for the map. */}
+      <div class="mt-6 flex flex-col gap-9 md:gap-10 lg:w-1/2">
+        <p class="max-w-text">
+          La plupart de ces règles viennent de Wikipédia et ne sont pas encore
+          vérifiées.{" "}
+          <a href="#sources" class="text-link font-semibold">
+            Voir d'où elles viennent
+          </a>
+        </p>
+        <section>
+          <SectionHeading title="Tous les pays">
+            <span class="text-secondary font-bold">
+              {typeset(`${countries.length} pays`)}
+            </span>
+          </SectionHeading>
+          <div class="py-5">
+            <LevelLegend />
+          </div>
+          <ul role="list" class="border-t border-divider">
+            {countries.map((country) => (
+              <CountryRow country={country} />
+            ))}
+          </ul>
+        </section>
+        <section id="sources" class="flex flex-col gap-3">
+          <SectionHeading title={typeset("D'où viennent ces règles ?")} />
+          <p class="max-w-text">
+            Les règles «&nbsp;Non vérifié&nbsp;» viennent de Wikipédia. Nous ne
+            les avons pas encore comparées à une source officielle. Les sources
+            des autres sont sur leur fiche.
+          </p>
+          <ImportedSource />
+        </section>
+      </div>
     </div>
   </main>
+  <OutdatedSheetScript />
 </Layout>

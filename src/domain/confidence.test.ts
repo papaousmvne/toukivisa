@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { confidence, utcToday } from "./confidence";
+import { confidence, confidenceOverTime, utcToday } from "./confidence";
 
 const sheet = { verifiedOn: "2026-01-01", toConfirm: null };
 
@@ -49,5 +49,19 @@ describe("utcToday", () => {
 
     vi.setSystemTime("2026-07-01T01:00:00+02:00");
     expect(utcToday()).toBe("2026-06-30");
+  });
+});
+
+describe("confidenceOverTime", () => {
+  it("announces the downgrade of a fresh sheet", () => {
+    expect(confidenceOverTime(sheet, "2026-04-01")).toEqual({
+      confidence: "verified",
+      expiry: { verifiedOn: "2026-01-01", confidence: "to_confirm" },
+    });
+  });
+
+  it("announces nothing after 91 days, nor without a sheet", () => {
+    expect(confidenceOverTime(sheet, "2026-04-02").expiry).toBeNull();
+    expect(confidenceOverTime(null, "2026-04-01").expiry).toBeNull();
   });
 });
