@@ -13,15 +13,20 @@ pnpm dev
 
 ## Commandes
 
-| Commande       | Action                                                  |
-| -------------- | ------------------------------------------------------- |
-| `pnpm dev`     | Lance le serveur local                                  |
-| `pnpm build`   | Construit le site dans `dist/`                          |
-| `pnpm preview` | Sert le site construit                                  |
-| `pnpm verify`  | Contrôle les types, le style, le code mort et les tests |
-| `pnpm format`  | Met les fichiers en forme                               |
+| Commande                | Action                                                  |
+| ----------------------- | ------------------------------------------------------- |
+| `pnpm dev`              | Lance le serveur local                                  |
+| `pnpm build`            | Construit le site dans `dist/`                          |
+| `pnpm preview`          | Sert le site construit                                  |
+| `pnpm verify`           | Contrôle les types, le style, le code mort et les tests |
+| `pnpm format`           | Met les fichiers en forme                               |
+| `pnpm import:wikipedia` | Met à jour les régimes importés de Wikipédia            |
 
 Un travail n'est terminé que si `pnpm verify` passe.
+
+## Données
+
+Les fichiers de `data/import/` viennent de Wikipédia, sous [licence CC BY-SA 4.0](data/import/LICENSE.md).
 
 ## Documents
 

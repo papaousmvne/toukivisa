@@ -4,5 +4,6 @@ docs/
 
 # Files managed by tools
 .claude/
+data/import/wikipedia.json
 pnpm-lock.yaml
 pnpm-workspace.yaml
