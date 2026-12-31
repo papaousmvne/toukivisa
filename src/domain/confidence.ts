@@ -3,6 +3,11 @@ const VALIDITY_DAYS = 90;
 
 export type Confidence = "verified" | "to_confirm" | "unverified";
 
+/** The date in Dakar, for the build as for the browser. */
+export function utcToday(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
 /**
  * True for 90 days after the verification.
  * Both dates are UTC calendar dates (YYYY-MM-DD), which is also Dakar time.

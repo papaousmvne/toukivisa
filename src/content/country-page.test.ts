@@ -59,6 +59,16 @@ describe("a verified sheet", () => {
       confidence: "verified",
       summary: "Vous demandez le visa en ligne.",
       notice: null,
+      outdated: {
+        confidence: "to_confirm",
+        notice: {
+          icon: "alert",
+          title: "Pourquoi à confirmer\u00a0?",
+          paragraphs: [
+            "Nous avons lu les sources le 30\u00a0juin 2026. La règle a pu changer depuis\u00a0: vérifiez-la sur le site officiel.",
+          ],
+        },
+      },
       figures: [
         { label: "Séjour", value: "En général 6\u00a0mois au plus" },
         { label: "Coût", value: "135\u00a0£" },
@@ -88,6 +98,7 @@ describe("a sheet to confirm", () => {
     const page = describeSheet({ verifiedOn: NINETY_ONE_DAYS_AGO });
 
     expect(page.confidence).toBe("to_confirm");
+    expect(page.outdated).toBeNull();
     expect(page.notice?.paragraphs).toEqual([
       "Nous avons lu les sources le 31\u00a0mars 2026. La règle a pu changer depuis\u00a0: vérifiez-la sur le site officiel.",
     ]);
@@ -102,6 +113,13 @@ describe("a sheet to confirm", () => {
         "Nous avons lu les sources le 30\u00a0juin 2026.",
       ],
     });
+  });
+
+  it("prepares the explanation shown once it is too old", () => {
+    const { outdated } = describeSheet({ toConfirm: "Durée absente." });
+
+    expect(outdated?.notice?.paragraphs[0]).toBe("Durée absente.");
+    expect(outdated?.notice?.paragraphs[1]).toContain("La règle a pu changer");
   });
 
   it("gives both explanations when the sheet is also too old", () => {
@@ -126,6 +144,7 @@ describe("an unverified country", () => {
         title: "Non vérifié",
         paragraphs: ["Nous n'avons pas encore vérifié cette information."],
       },
+      outdated: null,
       figures: [{ label: "Séjour", value: "90\u00a0jours" }],
       action: { href: "/", label: "Voir les autres pays", external: false },
     });

@@ -1,16 +1,15 @@
 import { z } from "zod";
 import reference from "../../data/reference.json";
+import { utcToday } from "../domain/confidence";
 import { REGIMES } from "../domain/regime";
 
 const text = z.string().trim().min(1);
 const httpsUrl = z.url({ protocol: /^https$/ });
 
 /** UTC calendar date (YYYY-MM-DD) that is not in the future. */
-const pastDate = z.iso
-  .date()
-  .refine((date) => date <= new Date().toISOString().slice(0, 10), {
-    error: "A date cannot be in the future",
-  });
+const pastDate = z.iso.date().refine((date) => date <= utcToday(), {
+  error: "A date cannot be in the future",
+});
 
 const Item = z.strictObject({
   title: text,

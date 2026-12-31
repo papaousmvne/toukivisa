@@ -11,6 +11,7 @@ import SourceList from "../../components/SourceList.astro";
 import { describeCountry, type Country } from "../../content/country-page";
 import { loadCountries } from "../../content/load-countries";
 import { typeset } from "../../content/typography";
+import { utcToday } from "../../domain/confidence";
 
 export async function getStaticPaths() {
   const countries = await loadCountries();
@@ -24,11 +25,12 @@ type Props = { country: Country };
 
 const { country } = Astro.props;
 const { name, rule, sheet } = country;
-const today = new Date().toISOString().slice(0, 10);
-const { kind, confidence, summary, notice, figures, action } = describeCountry(
-  country,
-  today,
-);
+const page = describeCountry(country, utcToday());
+const { kind, confidence, summary, figures, action, outdated } = page;
+const notices = [
+  { notice: page.notice, when: "fresh" },
+  { notice: outdated?.notice, when: "outdated" },
+];
 ---
 
 <Layout
@@ -41,20 +43,31 @@ const { kind, confidence, summary, notice, figures, action } = describeCountry(
     summary={summary}
     regime={rule.regime}
     confidence={confidence}
+    outdatedConfidence={outdated?.confidence}
     verifiedOn={sheet?.verifiedOn ?? null}
   />
 
   {/* The space at the bottom is for the action bar of small screens. */}
-  <main class="px-page pb-32 lg:pb-16">
+  <main
+    class="px-page pb-32 lg:pb-16"
+    data-verified-on={outdated && sheet?.verifiedOn}
+  >
     <div class="mx-auto max-w-sheet">
-      {notice && (
-        <div class="pt-4 md:pt-6">
-          <Notice icon={notice.icon} title={notice.title}>
-            {notice.paragraphs.map((paragraph) => (
-              <p class="max-w-text">{paragraph}</p>
-            ))}
-          </Notice>
-        </div>
+      {notices.map(
+        ({ notice, when }) =>
+          notice && (
+            <div
+              class="pt-4 md:pt-6"
+              data-when={outdated && when}
+              hidden={when === "outdated"}
+            >
+              <Notice icon={notice.icon} title={notice.title}>
+                {notice.paragraphs.map((paragraph) => (
+                  <p class="max-w-text">{paragraph}</p>
+                ))}
+              </Notice>
+            </div>
+          ),
       )}
       {figures.length > 0 && <KeyFigures figures={figures} />}
 
@@ -128,4 +141,7 @@ const { kind, confidence, summary, notice, figures, action } = describeCountry(
       </div>
     </div>
   </main>
+  {outdated && <script>
+    import "../../islands/outdated-sheet";
+  </script>}
 </Layout>
