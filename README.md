@@ -11,6 +11,8 @@ pnpm install
 pnpm dev
 ```
 
+La page `/design` montre tous les composants. Elle n'est ni indexée ni liée depuis le site.
+
 ## Commandes
 
 | Commande                | Action                                                  |

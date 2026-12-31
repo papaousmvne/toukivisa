@@ -1,0 +1,18 @@
+---
+// 18 waves with the same crossing points and a growing amplitude.
+const waves = Array.from(
+  { length: 18 },
+  (_, index) => `M-20 200q60 ${index * 44 - 380} 120 0${"t120 0".repeat(13)}`,
+).join("");
+---
+
+<svg
+  class="absolute inset-0 size-full opacity-18"
+  viewBox="0 0 1440 400"
+  preserveAspectRatio="xMidYMid slice"
+  fill="none"
+  stroke="currentColor"
+  aria-hidden="true"
+>
+  <path d={waves} vector-effect="non-scaling-stroke"></path>
+</svg>

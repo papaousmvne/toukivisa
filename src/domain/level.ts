@@ -1,6 +1,6 @@
 import type { Regime } from "./regime";
 
-type Level =
+export type Level =
   "easy" | "simple" | "needs_preparation" | "difficult" | "impossible";
 
 const LEVEL_BY_REGIME: Record<Regime, Level> = {

@@ -1,7 +1,7 @@
 const DAY_MS = 86_400_000;
 const VALIDITY_DAYS = 90;
 
-type Confidence = "verified" | "to_confirm" | "unverified";
+export type Confidence = "verified" | "to_confirm" | "unverified";
 
 /**
  * Both dates are UTC calendar dates (YYYY-MM-DD), which is also Dakar time.
