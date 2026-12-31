@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import { confidence } from "./confidence";
+
+const sheet = { verifiedOn: "2026-01-01", toConfirm: null };
+
+describe("confidence", () => {
+  it("is unverified without a sheet", () => {
+    expect(confidence(null, "2026-01-01")).toBe("unverified");
+  });
+
+  it.each([
+    ["0 days", "2026-01-01"],
+    ["90 days", "2026-04-01"],
+  ])("is verified after %s", (_age, today) => {
+    expect(confidence(sheet, today)).toBe("verified");
+  });
+
+  it("must be confirmed after 91 days", () => {
+    expect(confidence(sheet, "2026-04-02")).toBe("to_confirm");
+  });
+
+  it("must be confirmed when the sheet gives a reason", () => {
+    const doubtful = { ...sheet, toConfirm: "Deux sources se contredisent." };
+
+    expect(confidence(doubtful, "2026-01-01")).toBe("to_confirm");
+  });
+
+  it("must be confirmed when the verification date is in the future", () => {
+    expect(confidence(sheet, "2025-12-31")).toBe("to_confirm");
+  });
+
+  it("must be confirmed when a date is invalid", () => {
+    const invalid = { ...sheet, verifiedOn: "not a date" };
+
+    expect(confidence(invalid, "2026-01-01")).toBe("to_confirm");
+    expect(confidence(sheet, "not a date")).toBe("to_confirm");
+  });
+});
