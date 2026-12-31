@@ -58,6 +58,7 @@ Ces profils sont des hypothèses, à valider avec 5 utilisateurs avant la fin du
 - Autres passeports, passeports diplomatiques et de service
 - Travail, études, installation à l'étranger
 - Compte utilisateur, application mobile, chatbot
+- Vue vacances et partages des voyageurs : après le lancement, voir la section 13
 - Réservation, dépôt de visa, conseil personnalisé
 - Publicité, affiliation, dons ou paiement : **aucun revenu avant décision explicite du lead**
 
@@ -320,6 +321,25 @@ Lire la source, mettre à jour la fiche, valider en revue, publier. Une alerte h
 | **5. Option** | Après le bilan | Titre de séjour ou visa déjà obtenu | Reprise du prototype existant |
 
 **Premier ticket conseillé :** maquettes de l'accueil et de la fiche. Le design conditionne tout le reste.
+
+### Après le lancement : la vue vacances
+Idée du lead, notée le 31 décembre 2026. Aujourd'hui, le site répond à « où puis-je aller ? ». La vue vacances répondrait aussi à « qu'est-ce que j'y fais, et combien ça coûte ? ».
+
+| Version | Contenu |
+|---|---|
+| `v0.2.0` | Lot 2 : recherche, filtres et carte |
+| `v1.0.0` | Lot 3 : 25 fiches, signalement et lancement public |
+| `v1.1.0` | Vue vacances sur 3 à 5 pays, écrite par le lead : lieux touristiques, activités, prix indicatifs, photos |
+| `v1.2.0` | Prix partagés par les voyageurs : activités et billets d'avion (départ, destination), sans photo ni compte |
+| Ensuite | Photos des voyageurs, puis comptes seulement si c'est nécessaire |
+
+**Principes**
+- **Prix datés :** afficher des prix constatés, avec le trajet et le mois, plutôt qu'une moyenne sans source.
+- **Photos :** seulement celles dont le droit de publication est établi, avec leur auteur.
+- **Confiance :** un partage de voyageur ne ressemble jamais à une règle de visa vérifiée.
+- **Modération :** rien n'est publié sans validation du lead.
+
+**À décider avant de commencer :** la place de cette vue par rapport aux lots 4 et 5, et les 3 à 5 premiers pays.
 
 ## 14. Risques
 
