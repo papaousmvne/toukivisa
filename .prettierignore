@@ -1,0 +1,8 @@
+# Hand-written documents and mockups
+docs/
+*.md
+
+# Files managed by tools
+.claude/
+pnpm-lock.yaml
+pnpm-workspace.yaml

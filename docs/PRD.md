@@ -218,39 +218,39 @@ Sur ordinateur, l'accueil passe en deux colonnes : recherche et liste à gauche,
 
 ### Modèle d'une fiche
 ```ts
-type Regime = "sans_visa" | "visa_arrivee" | "autorisation_en_ligne"
-            | "e_visa" | "visa_ambassade" | "entree_refusee";
+type Regime = "visa_free" | "visa_on_arrival" | "online_authorization"
+            | "e_visa" | "embassy_visa" | "entry_refused";
 
 type Source = {
-  titre: string; url: string; editeur: string;
-  officielle: boolean;
-  datePage: string | null;   // date affichée par la page
-  consulteeLe: string;       // AAAA-MM-JJ
+  title: string; url: string; publisher: string;
+  official: boolean;
+  pageDate: string | null;       // date shown on the page
+  accessedOn: string;            // YYYY-MM-DD
 };
 
-type Fiche = {
-  code: string;              // ISO 3166-1 alpha-2
-  nom: string; slug: string; region: string;
-  synonymes: string[];       // "Dubaï", "Londres"
+type CountrySheet = {
+  code: string;                  // ISO 3166-1 alpha-2
+  name: string; slug: string; region: string;
+  synonyms: string[];            // "Dubaï", "Londres"
   regime: Regime;
-  dureeJours: number | null;
-  dureeTexte: string | null; // "90 jours sur 180"
-  cout: { montant: number; devise: string } | null;
-  delai: string | null;
-  passeportValidite: string | null;
+  durationDays: number | null;
+  durationText: string | null;   // "90 jours sur 180"
+  cost: { amount: number; currency: string } | null;
+  processingTime: string | null;
+  passportValidity: string | null;
   documents: string[];
-  sante: string[];
-  demarches: { texte: string; url?: string }[];
-  remarque: string | null;   // contradiction, réserve
-  aConfirmer: boolean;
+  health: string[];
+  steps: { text: string; url?: string }[];
+  note: string | null;           // contradiction, caveat
+  toConfirm: boolean;
   sources: Source[];
-  verifieLe: string | null;  // null = non vérifié
+  verifiedOn: string | null;     // null = unverified
 };
 ```
 
 ### Règles
 1. `null` signifie « la source ne le dit pas ». On n'invente jamais une valeur.
-2. Une fiche avec `verifieLe` contient au moins une source officielle, sinon le build échoue.
+2. Une fiche avec `verifiedOn` contient au moins une source officielle, sinon le build échoue.
 3. Le niveau et la confiance sont calculés, jamais stockés.
 4. Si deux sources officielles se contredisent, la fiche passe en « À confirmer » et l'explique.
 5. Toute modification passe par Git : l'historique sert de journal des changements.

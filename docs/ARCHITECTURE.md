@@ -91,15 +91,15 @@ Un seul paquet. Un monorepo n'a pas d'intérêt pour un site et une API de deux 
 
 ```
 .
-├── donnees/
-│   ├── pays/              Fiches vérifiées, un JSON par pays (ma.json, tr.json…)
+├── data/
+│   ├── countries/         Fiches vérifiées, un JSON par pays (ma.json, tr.json…)
 │   ├── import/            Instantané Wikipédia, généré, jamais édité à la main
-│   └── territoires.json   Affichage des territoires contestés
+│   └── territories.json   Affichage des territoires contestés
 ├── src/
-│   ├── domaine/           Règles métier pures : niveau, confiance, recherche
-│   ├── contenu/           Chargement, fusion et validation des données
-│   ├── composants/        Composants Astro, sans JavaScript client
-│   ├── iles/              Composants Preact : recherche, filtres, carte
+│   ├── domain/            Règles métier pures : niveau, confiance, recherche
+│   ├── content/           Chargement, fusion et validation des données
+│   ├── components/        Composants Astro, sans JavaScript client
+│   ├── islands/           Composants Preact : recherche, filtres, carte
 │   ├── pages/             Routes
 │   ├── styles/            Variables et styles globaux
 │   └── worker/            API : signalements, clics, purge
@@ -112,12 +112,24 @@ Un seul paquet. Un monorepo n'a pas d'intérêt pour un site et une API de deux 
 
 ### Sens des dépendances
 ```
-pages → composants, iles → contenu → domaine
-worker ─────────────────────────────→ domaine
+pages → components, islands → content → domain
+worker ─────────────────────────────→ domain
 ```
-- `domaine` n'importe rien d'autre : ni Astro, ni Preact, ni Cloudflare. Il se teste en quelques millisecondes.
+- `domain` n'importe rien d'autre : ni Astro, ni Preact, ni Cloudflare. Il se teste en quelques millisecondes.
 - Une règle ESLint bloque tout import dans le mauvais sens.
-- Le vocabulaire métier reste en français (`fiche`, `niveau`, `confiance`), comme dans le PRD.
+
+### Langue
+Le code est en anglais : noms, fichiers, dossiers, scripts, champs et valeurs JSON, commentaires, tests et commits. Restent en français les textes affichés, les adresses des pages (`/pays/maroc`), le contenu des fiches et les documents.
+
+| Terme du PRD | Dans le code |
+|---|---|
+| Fiche | `CountrySheet` |
+| Régime | `regime` : `visa_free`, `visa_on_arrival`, `online_authorization`, `e_visa`, `embassy_visa`, `entry_refused` |
+| Niveau | `level` : `easy`, `simple`, `needs_preparation`, `difficult`, `impossible` |
+| Confiance | `confidence` : `verified`, `to_confirm`, `unverified` |
+| Démarches | `steps` |
+| Signalement | `report` |
+| Clic vers un site officiel | `outbound_click` |
 
 ## 6. Les données
 
@@ -140,66 +152,66 @@ La page Wikipédia a été modifiée pour la dernière fois le 29 juillet 2026. 
 
 ### Contrat d'une fiche
 ```ts
-// src/contenu/schema.ts
-import { z } from "zod"; // pas depuis Astro, voir section 13
+// src/content/schema.ts
+import { z } from "zod"; // not from Astro, see section 13
 
 export const Regime = z.enum([
-  "sans_visa", "visa_arrivee", "autorisation_en_ligne",
-  "e_visa", "visa_ambassade", "entree_refusee",
+  "visa_free", "visa_on_arrival", "online_authorization",
+  "e_visa", "embassy_visa", "entry_refused",
 ]);
 
 const Source = z.strictObject({
-  titre: z.string().min(1),
-  editeur: z.string().min(1),
+  title: z.string().min(1),
+  publisher: z.string().min(1),
   url: z.url({ protocol: /^https$/ }),
-  officielle: z.boolean(),
-  datePage: z.iso.date().nullable(),
-  consulteeLe: z.iso.date(),
+  official: z.boolean(),
+  pageDate: z.iso.date().nullable(),
+  accessedOn: z.iso.date(),
 });
 
-export const Fiche = z.strictObject({
+export const CountrySheet = z.strictObject({
   code: z.string().regex(/^[A-Z]{2}$/),
   regime: Regime,
-  dureeJours: z.int().positive().nullable(),
-  dureeTexte: z.string().nullable(),
-  cout: z.strictObject({
-    montant: z.number().nonnegative(),
-    devise: z.string().regex(/^[A-Z]{3}$/),
+  durationDays: z.int().positive().nullable(),
+  durationText: z.string().nullable(),
+  cost: z.strictObject({
+    amount: z.number().nonnegative(),
+    currency: z.string().regex(/^[A-Z]{3}$/),
   }).nullable(),
-  delai: z.string().nullable(),
-  passeportValidite: z.string().nullable(),
-  demarches: z.array(z.strictObject({ texte: z.string(), url: z.url().optional() })),
+  processingTime: z.string().nullable(),
+  passportValidity: z.string().nullable(),
+  steps: z.array(z.strictObject({ text: z.string(), url: z.url().optional() })),
   documents: z.array(z.string()),
-  sante: z.array(z.string()),
-  aConfirmer: z.string().nullable(), // la raison, affichée telle quelle
+  health: z.array(z.string()),
+  toConfirm: z.string().nullable(), // the reason, displayed as is
   sources: z.array(Source).min(1),
-  verifieLe: z.iso.date(),
-}).refine((f) => f.sources.some((s) => s.officielle), {
-  error: "Une fiche vérifiée exige au moins une source officielle",
+  verifiedOn: z.iso.date(),
+}).refine((sheet) => sheet.sources.some((source) => source.official), {
+  error: "A verified sheet needs at least one official source",
   path: ["sources"],
 });
 ```
 
 - `null` signifie « la source ne le dit pas ». L'interface affiche « Non précisé ».
-- `aConfirmer` contient la raison et non plus un simple oui ou non : on ne peut pas douter sans expliquer.
+- `toConfirm` contient la raison et non plus un simple oui ou non : on ne peut pas douter sans expliquer.
 - Le nom, la région, l'adresse et les synonymes d'un pays sont dans un référentiel commun, pour ne pas les répéter.
 - Une date dans le futur, un code inconnu ou un champ en trop font échouer le build.
 
 ### Règles calculées, jamais stockées
 ```ts
-// src/domaine/confiance.ts
-const JOUR = 86_400_000;
-export const VALIDITE_JOURS = 90;
+// src/domain/confidence.ts
+const DAY_MS = 86_400_000;
+export const VALIDITY_DAYS = 90;
 
-export type Confiance = "verifie" | "a_confirmer" | "non_verifie";
+export type Confidence = "verified" | "to_confirm" | "unverified";
 
-export function confiance(
-  fiche: { verifieLe: string; aConfirmer: string | null } | null,
-  aujourdhui: string, // AAAA-MM-JJ
-): Confiance {
-  if (!fiche) return "non_verifie";
-  const age = (Date.parse(aujourdhui) - Date.parse(fiche.verifieLe)) / JOUR;
-  return fiche.aConfirmer !== null || age > VALIDITE_JOURS ? "a_confirmer" : "verifie";
+export function confidence(
+  sheet: { verifiedOn: string; toConfirm: string | null } | null,
+  today: string, // YYYY-MM-DD
+): Confidence {
+  if (!sheet) return "unverified";
+  const age = (Date.parse(today) - Date.parse(sheet.verifiedOn)) / DAY_MS;
+  return sheet.toConfirm !== null || age > VALIDITY_DAYS ? "to_confirm" : "verified";
 }
 ```
 
@@ -240,26 +252,26 @@ Le Worker ne répond qu'à `/api/*`. Les pages passent directement par les fichi
 
 | Route | Rôle | Réponse |
 |---|---|---|
-| `POST /api/signalements` | Enregistre un problème | `201`, ou `400`, `403`, `429` |
-| `POST /api/sorties` | Compte un clic vers un site officiel | `204`, toujours |
+| `POST /api/reports` | Enregistre un problème | `201`, ou `400`, `403`, `429` |
+| `POST /api/outbound-clicks` | Compte un clic vers un site officiel | `204`, toujours |
 | Tâche quotidienne | Supprime les signalements expirés | |
 
 ```sql
-CREATE TABLE signalements (
-  id         TEXT PRIMARY KEY,
-  code_pays  TEXT NOT NULL,
-  message    TEXT NOT NULL CHECK (length(message) <= 2000),
-  email      TEXT,
-  recu_le    TEXT NOT NULL,
-  expire_le  TEXT NOT NULL
+CREATE TABLE reports (
+  id            TEXT PRIMARY KEY,
+  country_code  TEXT NOT NULL,
+  message       TEXT NOT NULL CHECK (length(message) <= 2000),
+  email         TEXT,
+  received_on   TEXT NOT NULL,
+  expires_on    TEXT NOT NULL
 );
-CREATE INDEX signalements_expiration ON signalements (expire_le);
+CREATE INDEX reports_expiration ON reports (expires_on);
 
-CREATE TABLE sorties (
-  jour       TEXT NOT NULL,
-  code_pays  TEXT NOT NULL,
-  total      INTEGER NOT NULL DEFAULT 0,
-  PRIMARY KEY (jour, code_pays)
+CREATE TABLE outbound_clicks (
+  day           TEXT NOT NULL,
+  country_code  TEXT NOT NULL,
+  total         INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, country_code)
 );
 ```
 
@@ -301,7 +313,7 @@ CREATE TABLE sorties (
 | Accessibilité | axe, puis test manuel au lecteur d'écran | WCAG, dans les deux thèmes |
 | Performance | Lighthouse et poids des fichiers | Budgets de la section 7 |
 
-- **Couverture :** 95 % sur `domaine`. Aucun objectif global, qui pousserait à écrire des tests inutiles.
+- **Couverture :** 95 % sur `domain`. Aucun objectif global, qui pousserait à écrire des tests inutiles.
 - **Cas limites obligatoires :** 90 et 91 jours, durée inconnue, pays sans fiche, recherche avec accents et apostrophes.
 - Un bug corrigé s'accompagne d'un test qui échouait avant.
 
@@ -371,8 +383,8 @@ Astro sait aussi faire du rendu serveur, page par page. Des comptes ou des paiem
 Microservices, Kubernetes, GraphQL, CMS, comptes utilisateur, cache applicatif, multi-région géré à la main et indicateurs de fonctionnalité. Chacun résout un problème que le produit n'a pas.
 
 ### Évolutions prévues sans refonte
-- **Autre passeport :** ajouter `passeport` à la clé d'une fiche, et un niveau dans l'adresse.
-- **Titre de séjour :** un tableau d'exceptions par fiche, évalué dans `domaine`.
+- **Autre passeport :** ajouter `passport` à la clé d'une fiche, et un niveau dans l'adresse.
+- **Titre de séjour :** un tableau d'exceptions par fiche, évalué dans `domain`.
 - **Wolof et anglais :** les textes d'interface sont regroupés dès le départ. La traduction des fiches sera une décision à part.
 
 ## 14. Travailler avec Claude Code
@@ -380,7 +392,7 @@ Microservices, Kubernetes, GraphQL, CMS, comptes utilisateur, cache applicatif, 
 `CLAUDE.md` tient en une page : commandes, sens des dépendances, règles de données, liens vers les trois documents.
 
 - Un plan avant chaque ticket, validé par le lead.
-- `pnpm verifier` lance localement les mêmes contrôles rapides que la CI. Rien n'est « terminé » tant qu'il échoue.
+- `pnpm verify` lance localement les mêmes contrôles rapides que la CI. Rien n'est « terminé » tant qu'il échoue.
 - Interdit sans accord : nouvelle dépendance, migration, déploiement en production, affaiblissement d'un test ou d'un budget.
 - Une règle de visa sans URL réellement lue est refusée, même si elle semble exacte.
 
@@ -388,7 +400,7 @@ Microservices, Kubernetes, GraphQL, CMS, comptes utilisateur, cache applicatif, 
 
 | # | Ticket | Terminé quand |
 |---|---|---|
-| 1 | Projet, TypeScript strict, qualité, `CLAUDE.md` | `pnpm verifier` passe sur un projet vide |
+| 1 | Projet, TypeScript strict, qualité, `CLAUDE.md` | `pnpm verify` passe sur un projet vide |
 | 2 | CI et contrôles bloquants | Une erreur volontaire bloque la fusion |
 | 3 | Domaine : niveau, confiance, recherche | Cas limites couverts |
 | 4 | Schémas et deux fiches réelles : Royaume-Uni, Cap-Vert | Une fiche invalide fait échouer le build |
