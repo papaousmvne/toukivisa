@@ -1,0 +1,102 @@
+{
+  "code": "GB",
+  "regime": "embassy_visa",
+  "durationDays": 180,
+  "durationText": "En général 6 mois au plus",
+  "cost": { "amount": 135, "currency": "GBP" },
+  "processingTime": "En général sous 3 semaines",
+  "passportValidity": "Valable pendant tout le séjour",
+  "steps": [
+    {
+      "title": "Remplir la demande en ligne",
+      "detail": "Au plus tôt 3 mois avant le départ. Préparez vos dates, votre hébergement, le budget du voyage et vos revenus si vous en avez.",
+      "url": "https://www.gov.uk/standard-visitor/apply-standard-visitor-visa"
+    },
+    {
+      "title": "Payer les frais",
+      "detail": "135 £ par personne. Chaque voyageur fait sa propre demande."
+    },
+    {
+      "title": "Aller au rendez-vous",
+      "detail": "Le centre de visas prend vos empreintes et une photo. Il peut se trouver dans un autre pays. Votre passeport vous est rendu le jour même."
+    },
+    {
+      "title": "Attendre la réponse",
+      "detail": "Elle arrive par e-mail, en général sous 3 semaines après la demande en ligne, le rendez-vous et la remise des documents."
+    },
+    {
+      "title": "Accéder au visa électronique",
+      "detail": "Créez un compte UKVI, confirmez votre identité, puis rattachez le visa au compte. Prévoyez jusqu'à 24 heures.",
+      "url": "https://www.gov.uk/evisa/set-up-ukvi-account"
+    }
+  ],
+  "documents": [
+    {
+      "title": "Passeport",
+      "detail": "Valable pendant tout le séjour."
+    },
+    {
+      "title": "Preuves de ressources",
+      "detail": "Par exemple des relevés bancaires de moins d'un an, qui montrent l'origine de l'argent."
+    },
+    {
+      "title": "Lettre de l'employeur",
+      "detail": "Si vous êtes salarié. Elle indique votre poste, votre salaire et votre ancienneté, sur papier à en-tête."
+    },
+    {
+      "title": "Traductions certifiées",
+      "detail": "Pour tout document qui n'est ni en anglais ni en gallois."
+    },
+    {
+      "title": "Autres pièces selon votre situation",
+      "detail": "La liste officielle n'est pas complète. Fournir ces documents ne garantit pas le visa."
+    }
+  ],
+  "health": [
+    "Test de tuberculose : demandé seulement pour une visite de plus de 6 mois."
+  ],
+  "toConfirm": null,
+  "sources": [
+    {
+      "title": "Liste des nationalités soumises au visa de visite",
+      "publisher": "Home Office",
+      "url": "https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-visitor-visa-national-list",
+      "official": true,
+      "pageDate": "2026-12-31",
+      "accessedOn": "2026-12-31"
+    },
+    {
+      "title": "Demander le visa de visite",
+      "publisher": "GOV.UK",
+      "url": "https://www.gov.uk/standard-visitor/apply-standard-visitor-visa",
+      "official": true,
+      "pageDate": null,
+      "accessedOn": "2026-12-31"
+    },
+    {
+      "title": "Règles du séjour de visite",
+      "publisher": "GOV.UK",
+      "url": "https://www.gov.uk/standard-visitor",
+      "official": true,
+      "pageDate": null,
+      "accessedOn": "2026-12-31"
+    },
+    {
+      "title": "Guide des documents à fournir",
+      "publisher": "UK Visas and Immigration",
+      "url": "https://www.gov.uk/government/publications/visitor-visa-guide-to-supporting-documents/guide-to-supporting-documents-visiting-the-uk",
+      "official": true,
+      "pageDate": "2026-10-08",
+      "accessedOn": "2026-12-31"
+    },
+    {
+      "title": "Créer un compte UKVI",
+      "publisher": "GOV.UK",
+      "url": "https://www.gov.uk/evisa/set-up-ukvi-account",
+      "official": true,
+      "pageDate": null,
+      "accessedOn": "2026-12-31"
+    }
+  ],
+  "verifiedOn": "2026-12-31"
+}

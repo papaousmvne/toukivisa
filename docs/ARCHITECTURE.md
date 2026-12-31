@@ -151,49 +151,16 @@ Le code est en anglais : noms, fichiers, dossiers, scripts, champs et valeurs JS
 La page Wikipédia a été modifiée pour la dernière fois le 29 juillet 2026. Elle sert à remplir la carte, jamais à vérifier une règle.
 
 ### Contrat d'une fiche
-```ts
-// src/content/schema.ts
-import { z } from "zod"; // not from Astro, see section 13
-import { REGIMES } from "../domain/regime"; // the list lives in domain
+Le schéma Zod `CountrySheet` est dans [`src/content/schema.ts`](../src/content/schema.ts). Astro l'applique à chaque fichier de `data/countries/`, déclaré dans [`src/content.config.ts`](../src/content.config.ts) : une fiche invalide fait échouer le build.
 
-const Regime = z.enum(REGIMES);
-
-const Source = z.strictObject({
-  title: z.string().min(1),
-  publisher: z.string().min(1),
-  url: z.url({ protocol: /^https$/ }),
-  official: z.boolean(),
-  pageDate: z.iso.date().nullable(),
-  accessedOn: z.iso.date(),
-});
-
-export const CountrySheet = z.strictObject({
-  code: z.string().regex(/^[A-Z]{2}$/),
-  regime: Regime,
-  durationDays: z.int().positive().nullable(),
-  durationText: z.string().nullable(),
-  cost: z.strictObject({
-    amount: z.number().nonnegative(),
-    currency: z.string().regex(/^[A-Z]{3}$/),
-  }).nullable(),
-  processingTime: z.string().nullable(),
-  passportValidity: z.string().nullable(),
-  steps: z.array(z.strictObject({ text: z.string(), url: z.url().optional() })),
-  documents: z.array(z.string()),
-  health: z.array(z.string()),
-  toConfirm: z.string().nullable(), // the reason, displayed as is
-  sources: z.array(Source).min(1),
-  verifiedOn: z.iso.date(),
-}).refine((sheet) => sheet.sources.some((source) => source.official), {
-  error: "A verified sheet needs at least one official source",
-  path: ["sources"],
-});
-```
-
+- Une fiche exige au moins une source officielle, et chaque adresse est en HTTPS.
+- Une démarche ou un document a un `title`, et si besoin un `detail` et un `url`.
+- `durationText` reprend la source et s'affiche. `durationDays` ne sert qu'au filtre de durée : un mois y compte pour 30 jours.
+- Le fichier porte le code du pays en minuscules : `gb.json` pour `GB`.
 - `null` signifie « la source ne le dit pas ». L'interface affiche « Non précisé ».
 - `toConfirm` contient la raison et non plus un simple oui ou non : on ne peut pas douter sans expliquer.
 - Le nom, la région, l'adresse et les synonymes d'un pays sont dans un référentiel commun, pour ne pas les répéter.
-- Une date dans le futur, un code inconnu ou un champ en trop font échouer le build.
+- Une date dans le futur, un champ manquant ou un champ en trop font échouer le build. Un code de pays inconnu aussi, dès que le référentiel existe (ticket 5).
 
 ### Règles calculées, jamais stockées
 **Niveau :** déduit du régime, dans [`src/domain/level.ts`](../src/domain/level.ts).
