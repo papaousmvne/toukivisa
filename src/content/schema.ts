@@ -1,8 +1,8 @@
-import { z } from "zod";
-import reference from "../../data/reference.json";
+import * as z from "zod";
 import { utcToday } from "../domain/confidence";
 import { REGIMES } from "../domain/regime";
 import { REGIONS } from "../domain/region";
+import { CountryCode } from "./country-code";
 
 const text = z.string().trim().min(1);
 const httpsUrl = z.url({ protocol: /^https$/ });
@@ -34,12 +34,6 @@ const Source = z.strictObject({
   pageDate: pastDate.nullable(),
   accessedOn: pastDate,
 });
-
-const CountryCode = z
-  .string()
-  .refine((code) => Object.hasOwn(reference, code), {
-    error: "Unknown country code, see data/reference.json",
-  });
 
 export const ImportedRule = z.strictObject({
   regime: z.enum(REGIMES),

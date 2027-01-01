@@ -23,6 +23,7 @@ La page `/design` montre tous les composants. Elle n'est ni indexée ni liée de
 | `pnpm verify`           | Contrôle les types, le style, le code mort et les tests |
 | `pnpm test:browser`     | Construit le site et le teste dans un navigateur        |
 | `pnpm format`           | Met les fichiers en forme                               |
+| `pnpm reports`          | Affiche les 50 derniers signalements reçus              |
 | `pnpm import:wikipedia` | Met à jour les régimes importés de Wikipédia            |
 
 Un travail n'est terminé que si `pnpm verify` passe. La CI lance aussi `pnpm test:browser`, qui demande une fois `pnpm exec playwright install chromium`.
@@ -33,6 +34,12 @@ Le site est privé jusqu'au lancement. Dans GitHub, onglet Actions, lancer « De
 
 - champ vide : met en ligne le dernier commit de `main` ;
 - numéro d'un ancien commit : revient à cette version.
+
+Une version d'avant l'API de signalement (ticket 23a) n'a pas la tâche qui supprime les signalements après 90 jours. Si elle reste en ligne, lancer chaque jour :
+
+```sh
+pnpm exec wrangler d1 execute toukivisa --remote --command "DELETE FROM reports WHERE received_on <= date('now', '-90 days')"
+```
 
 ## Données
 

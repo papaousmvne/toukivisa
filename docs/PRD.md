@@ -127,7 +127,7 @@ Trois niveaux de confiance, toujours visibles :
 - L'aperçu WhatsApp montre le pays, le niveau et la durée.
 
 ### F6. Signaler une erreur (priorité 2)
-- Accessible depuis chaque fiche, en 2 champs au maximum, e-mail facultatif.
+- Accessible depuis chaque fiche, avec un seul champ : ce qui est faux. Aucun e-mail n'est demandé, décision du lead du 1er janvier 2027.
 - Aucune modification publique automatique : le lead valide.
 
 ## 8. Design et expérience

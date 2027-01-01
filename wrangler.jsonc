@@ -3,13 +3,35 @@
   "name": "toukivisa",
   "compatibility_date": "2026-12-31",
   "send_metrics": false,
+  "main": "src/worker/index.ts",
   // The whole account is behind Cloudflare Access, see docs/ARCHITECTURE.md.
   "workers_dev": true,
   "preview_urls": false,
+  // The logs of Cloudflare keep the details of every request.
+  "observability": { "enabled": false },
   "assets": {
     "directory": "./dist",
     // Serves pays/maroc.html at /pays/maroc.
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
+    // Everything else is served without running the worker.
+    "run_worker_first": ["/api/*"],
   },
+  // In the European Union, chosen when it was created.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "toukivisa",
+      "database_id": "3c255bc0-20d8-46aa-9e0b-ccf03ca475a8",
+    },
+  ],
+  "ratelimits": [
+    {
+      "name": "REPORT_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 5, "period": 60 },
+    },
+  ],
+  // Deletes the old reports, at 02:15 UTC.
+  "triggers": { "crons": ["15 2 * * *"] },
 }

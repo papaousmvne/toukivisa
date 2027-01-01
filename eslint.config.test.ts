@@ -33,6 +33,7 @@ describe("dependency direction", () => {
     ["src/islands/A.tsx", "preact/hooks"],
     ["src/worker/a.ts", "../domain/b"],
     ["src/worker/a.ts", "zod"],
+    ["src/worker/a.ts", "../content/schema"],
   ])("%s can import %s", async (filePath, path) => {
     expect(await violations(filePath, importing(path))).toEqual([]);
   });
@@ -54,7 +55,6 @@ describe("dependency direction", () => {
     ["src/content/a.ts", "../worker/b"],
     ["src/islands/A.tsx", "../pages/b"],
     ["src/islands/A.tsx", "../worker/b"],
-    ["src/worker/a.ts", "../content/schema"],
     ["src/worker/a.ts", "../components/B.astro"],
     ["src/worker/a.ts", "../islands/B"],
     ["src/worker/a.ts", "../pages/b"],
