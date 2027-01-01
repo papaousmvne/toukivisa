@@ -9,10 +9,12 @@ import LevelBanner from "../../components/LevelBanner.astro";
 import Notice from "../../components/Notice.astro";
 import OutdatedSheetScript from "../../components/OutdatedSheetScript.astro";
 import SectionHeading from "../../components/SectionHeading.astro";
+import ShareButton from "../../components/ShareButton.astro";
 import SourceList from "../../components/SourceList.astro";
 import { describeProgress } from "../../content/checklist";
 import { describeCountry, type Country } from "../../content/country-page";
 import { loadCountries } from "../../content/load-countries";
+import { describeShare } from "../../content/share";
 import { typeset } from "../../content/typography";
 import { utcToday } from "../../domain/confidence";
 
@@ -28,7 +30,9 @@ type Props = { country: Country };
 
 const { country } = Astro.props;
 const { name, rule, sheet } = country;
-const page = describeCountry(country, utcToday());
+const today = utcToday();
+const share = describeShare(country, today);
+const page = describeCountry(country, today);
 const { kind, confidence, summary, figures, action, outdated, checklistSize } =
   page;
 const notices = [
@@ -41,6 +45,12 @@ const notices = [
   title={typeset(`${name} : visa pour un passeport sénégalais | Toukivisa`)}
   description={summary}
   noindex={!sheet}
+  preview={{
+    title: share.title,
+    description: share.description,
+    path: `/pays/${country.slug}`,
+    image: `/partage/${country.slug}.png`,
+  }}
 >
   <div data-verified-on={outdated?.verifiedOn}>
     <LevelBanner
@@ -50,7 +60,9 @@ const notices = [
       confidence={confidence}
       outdatedConfidence={outdated?.confidence}
       verifiedOn={sheet?.verifiedOn ?? null}
-    />
+    >
+      <ShareButton slot="action" share={share} verifiedOn={sheet?.verifiedOn} />
+    </LevelBanner>
 
     {/* The space at the bottom is for the action bar of small screens. */}
     <main class="px-page pb-32 lg:pb-16">

@@ -14,6 +14,11 @@ export function typeset(text: string): string {
     .replace(NUMBER_AND_UNIT, `$1${NBSP}`);
 }
 
+/** "Sans visa" → "sans visa", to continue a sentence. */
+export function lowerFirst(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
 // Others, such as "$" or "¥", are shared by several countries.
 const CLEAR_SYMBOLS = ["EUR", "GBP"];
 

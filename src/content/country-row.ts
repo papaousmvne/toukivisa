@@ -5,7 +5,7 @@ import {
 import { levelOf, type Level } from "../domain/level";
 import type { Country } from "./country-page";
 import { REGIME_LABELS } from "./labels";
-import { typeset } from "./typography";
+import { lowerFirst, typeset } from "./typography";
 
 type CountryRow = ConfidenceOverTime & {
   level: Level;
@@ -13,18 +13,23 @@ type CountryRow = ConfidenceOverTime & {
   rule: string;
 };
 
+/** "Sans visa, 3 mois" */
+export function describeRule({
+  regime,
+  durationText,
+}: Pick<Country["rule"], "regime" | "durationText">): string {
+  const stay = durationText ? `, ${lowerFirst(durationText)}` : "";
+  return typeset(REGIME_LABELS[regime] + stay);
+}
+
 /** Decides what the list shows for a country. Today is a UTC date. */
 export function describeRow(
-  { rule: { regime, durationText }, sheet }: Pick<Country, "rule" | "sheet">,
+  { rule, sheet }: Pick<Country, "rule" | "sheet">,
   today: string,
 ): CountryRow {
-  const stay = durationText
-    ? `, ${durationText.charAt(0).toLowerCase()}${durationText.slice(1)}`
-    : "";
-
   return {
-    level: levelOf(regime),
-    rule: typeset(REGIME_LABELS[regime] + stay),
+    level: levelOf(rule.regime),
+    rule: describeRule(rule),
     ...confidenceOverTime(sheet, today),
   };
 }
