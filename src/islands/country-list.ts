@@ -15,18 +15,11 @@ import { bestRelaxation, matchesFilters } from "../domain/filters";
 import type { Level } from "../domain/level";
 import type { Region } from "../domain/region";
 import { searchCountries } from "../domain/search";
+import { scrollBehavior } from "./motion";
+import { all, one } from "./parts";
+import { isNewVisit, keepOnLeave, readKept } from "./saved-view";
 
 // The rows are already in the page: they are only hidden, sorted and labelled.
-
-function all<T extends HTMLElement>(part: string): T[] {
-  return [...document.querySelectorAll<T>(`[data-list="${part}"]`)];
-}
-
-function one<T extends HTMLElement>(part: string): T {
-  const [element] = all<T>(part);
-  if (!element) throw new Error(`The page has no "${part}"`);
-  return element;
-}
 
 const page = one("page");
 const bar = one("bar");
@@ -52,7 +45,7 @@ const countries = all("country").map((row) => {
   return {
     row,
     label,
-    name: label?.textContent.trim() ?? "",
+    name: label?.dataset.name ?? "",
     synonyms: synonyms?.split("|") ?? [],
     level: level as Level,
     region: region as Region,
@@ -83,10 +76,23 @@ function fillForm(criteria: Criteria): void {
   }
 }
 
+type ShowListener = (
+  rows: ReadonlySet<HTMLElement>,
+  isAnimated: boolean,
+) => void;
+let shownRows: ReadonlySet<HTMLElement> = new Set();
+let listener: ShowListener | null = null;
+
+/** Tells which rows are shown, now and after each change. */
+export function onShow(newListener: ShowListener): void {
+  listener = newListener;
+  listener(shownRows, false);
+}
+
 /** The rows are in alphabetical order, as for an empty query. */
 let sortedFor = "";
 
-function show(criteria: Criteria): void {
+function show(criteria: Criteria, isAnimated = false): void {
   const found = searchCountries(countries, criteria.query);
 
   // Moving a row is slow on a cheap phone, and filters keep the order.
@@ -104,6 +110,9 @@ function show(criteria: Criteria): void {
       .filter((country) => matchesFilters(country, criteria)),
   );
   for (const country of countries) country.row.hidden = !shown.has(country);
+
+  shownRows = new Set([...shown].map(({ row }) => row));
+  listener?.(shownRows, isAnimated);
 
   for (const count of all("count")) count.textContent = String(shown.size);
   rows.hidden = shown.size === 0;
@@ -141,7 +150,7 @@ function show(criteria: Criteria): void {
 
 function update(): void {
   const criteria = readForm();
-  show(criteria);
+  show(criteria, true);
   // Replaced, not added: going back leaves the list, not the last letter.
   history.replaceState(null, "", addressOf(criteria));
 }
@@ -153,10 +162,9 @@ const toListStart = () => gap() + window.scrollY;
 
 /** Moves the list of a small screen over the map, or back under it. */
 function moveList(open: boolean): void {
-  const isCalm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.scrollTo({
     top: open ? toListStart() : 0,
-    behavior: isCalm ? "auto" : "smooth",
+    behavior: scrollBehavior(),
   });
 }
 
@@ -226,8 +234,11 @@ function showChosenLevel(): void {
   const chip = levels.querySelector(":checked")?.closest("label");
   const line = chip?.parentElement;
   if (!chip || !line) return;
+  const margin = parseFloat(getComputedStyle(line).paddingLeft);
   line.scrollLeft +=
-    chip.getBoundingClientRect().left - line.getBoundingClientRect().left;
+    chip.getBoundingClientRect().left -
+    line.getBoundingClientRect().left -
+    margin;
 }
 
 function showAddress(): void {
@@ -242,14 +253,14 @@ form.classList.remove("invisible");
 page.toggleAttribute("data-ready", true);
 showAddress();
 
-// A link to a search shows its results. The browser itself restores the place
-// of a visitor who comes back.
-const [visit] = performance.getEntriesByType("navigation");
-const isNew =
-  visit instanceof PerformanceNavigationTiming && visit.type === "navigate";
-if (isNew && input.value !== "" && location.hash === "") {
-  window.scrollTo({ top: toListStart() });
+// For a reload, the browser itself restores the place in the list.
+if (isNewVisit() && location.hash === "") {
+  const keptScroll = readKept<number>("scroll");
+  if (keptScroll !== null) window.scrollTo({ top: keptScroll });
+  // A link to a search shows its results.
+  else if (input.value !== "") window.scrollTo({ top: toListStart() });
 }
+keepOnLeave("scroll", () => window.scrollY);
 followScroll();
 
 // The browser may change the controls when the visitor returns.

@@ -204,9 +204,10 @@ Hauteur minimale de toute zone tactile : **44 px**.
 - Sans JavaScript, la carte est en haut et la liste complète dessous.
 
 ### Aperçu sur la carte
-- Nom, niveau, une phrase, bouton « Voir les conditions ».
-- En bas à gauche sur ordinateur, en bas de la carte sur mobile.
-- Un bouton visible le ferme. Toucher de nouveau le pays aussi.
+- Nom, niveau, état de confiance, une phrase, et le lien « Voir les conditions » vers la fiche.
+- En bas à gauche de la carte sur ordinateur. Sur mobile, il prend la place du panneau de liste.
+- Un bouton visible le ferme. Toucher de nouveau le pays, toucher la mer ou la touche Échap aussi.
+- Choisir un filtre ou écrire une recherche le ferme.
 
 ### Chiffres clés
 - Trois, dans cet ordre : séjour, coût, réponse. Une fiche non vérifiée ne montre que le séjour. Une entrée refusée n'en montre aucun.
@@ -254,11 +255,16 @@ Toujours en encre ou en gris, jamais dans une couleur de niveau. L'état figure 
 ## 8. Carte
 
 - Pays colorés par niveau, contour de la couleur de la mer. La couleur est à 52 % sur `--land`, pour laisser ressortir les symboles et les noms. Le Sénégal est en encre, avec son nom.
-- Pays sélectionné : contour encre de 3 px et nom affiché.
+- Pays sélectionné : contour encre de 3 px et nom affiché, encre sur fond inversé. Pays survolé : contour de 2 px et nom. La liste et la carte montrent le même pays, à la souris comme au clavier.
 - **Les symboles gardent la même taille à l'écran** quel que soit le zoom : 12 px au minimum. Sans la place nécessaire, on les masque et la liste prend le relais.
 - Petits pays : la forme du niveau dans sa couleur, entourée de blanc (d'encre en thème sombre), avec une zone tactile de 44 px.
-- **Cadrage :** l'Afrique au centre, assez grande pour lire les pays. La carte dépasse de l'écran : tant qu'elle ne se déplace pas (ticket 13b), les autres pays se trouvent par la liste.
-- Les noms ne recouvrent ni un autre nom, ni un symbole.
+- **Cadrage :** l'Afrique au centre, assez grande pour lire les pays. La carte se déplace au doigt ou à la souris, se zoome à deux doigts, à la molette ou avec les boutons « + » et « − ». Un troisième bouton montre le monde entier.
+- **Filtres et recherche :** les autres pays passent à 15 % d'opacité et la carte cadre les résultats. Quand ils sont répartis dans le monde entier, elle garde la vue de départ si la moitié au moins y figure : plus petite, elle serait illisible.
+- Les boutons de la carte font 44 px, même avec un texte agrandi. Ils se masquent si l'aperçu les couvre.
+- Choisir un pays ne dézoome jamais. Toucher la carte arrête tout mouvement automatique.
+- Un nom apparaît quand il tient dans la largeur du pays, ou dès que la carte est assez grande pour une île ou un très petit pays. Il ne recouvre ni un autre nom, ni un symbole, et ne bouge pas quand la carte se déplace.
+- **Retour d'une fiche :** la carte, le pays choisi et la place dans la liste sont comme on les a laissés, avec le bouton du navigateur ou « Retour à la liste ». Une nouvelle visite repart de la vue de départ.
+- Sans JavaScript, la carte reste fixe, avec ses symboles et sans ses boutons. Au clavier, la liste donne accès à tous les pays.
 - La carte n'est jamais le seul accès à une information. Si elle ne charge pas, la liste s'affiche.
 - **Frontières :** le fond représente à part des territoires dont le statut est contesté, comme le Sahara occidental et le Kosovo. Le Sahara occidental reste neutre, avec la mention « Statut contesté ». Le Kosovo s'affiche comme les autres pays. Voir [ARCHITECTURE.md](ARCHITECTURE.md), section 6.
 
@@ -275,7 +281,7 @@ Toujours en encre ou en gris, jamais dans une couleur de niveau. L'état figure 
 
 ## 10. Mouvement **[Proposé]**
 
-- Durée de 150 à 250 ms, avec un ralentissement en fin de course.
+- Durée de 150 à 250 ms, avec un ralentissement en fin de course. 650 ms quand la carte va d'un endroit à un autre.
 - **Le tampon** se pose une fois à l'ouverture d'une fiche : échelle de 1,12 à 1, en 220 ms.
 - Filtre : changement d'opacité des pays en 200 ms.
 - Rien ne tourne en boucle, rien ne se déclenche au défilement.

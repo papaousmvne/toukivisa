@@ -76,3 +76,18 @@ export async function tabTo(target: Locator): Promise<void> {
   }
   throw new Error("The keyboard does not reach this element");
 }
+
+export async function edgesOf(element: Locator) {
+  const box = await element.boundingBox();
+  if (!box) throw new Error("The element is not displayed");
+  return {
+    top: box.y,
+    bottom: box.y + box.height,
+    left: box.x,
+    right: box.x + box.width,
+  };
+}
+
+/** The name of Senegal on the map. */
+export const senegalOf = (page: Page) =>
+  page.getByRole("figure").locator("text").filter({ hasText: "Sénégal" });

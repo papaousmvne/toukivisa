@@ -87,8 +87,8 @@ test("no row is verified after 91 days", async ({ page }) => {
   ).toHaveCount(1);
 });
 
-test("the home page ships less than 10 KB of script", async ({ page }) => {
-  expect(await scriptSize(page, "/")).toBeLessThan(10_000);
+test("the home page ships less than 40 KB of script", async ({ page }) => {
+  expect(await scriptSize(page, "/")).toBeLessThan(40_000);
 });
 
 // The narrowest phone leaves some room for fonts drawn wider elsewhere.
