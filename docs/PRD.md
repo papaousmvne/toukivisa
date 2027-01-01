@@ -31,7 +31,7 @@ L'utilisateur cherche un pays ou explore une carte. Il voit un niveau de facilit
 | **Moussa, Milan** | « Puis-je aller en Turquie, et que dois-je fournir ? » | Compare plusieurs pays, cherche vite |
 | **Fatou, commerçante** | « Combien coûte le visa pour Dubaï, et sous quel délai ? » | Veut un chiffre, un délai et un lien officiel |
 
-Ces profils sont des hypothèses, à valider avec 5 utilisateurs avant la fin du lot 2.
+Ces profils sont des hypothèses, à valider avec 5 utilisateurs avant le lancement public.
 
 ## 4. Objectifs et mesures
 
@@ -315,8 +315,8 @@ Lire la source, mettre à jour la fiche, valider en revue, publier. Une alerte h
 |---|---|---|---|
 | **0. Cadrage** | Début janvier | Valider le PRD ; vérifier la marque et réserver le domaine ; maquettes | Design validé |
 | **1. Socle** | Janvier | Projet, tests et déploiement ; design system ; schéma et validation ; import de la base | Tous les pays en ligne, version privée |
-| **2. Expérience** | Février | Recherche ; carte ; liste et filtres ; fiche ; test avec 5 personnes | Parcours complet |
-| **3. Contenu** | Février-mars | 25 fiches par groupes de 5 ; signalement ; partage ; SEO | **Lancement public fin mars** |
+| **2. Expérience** | Février | Recherche ; carte ; liste et filtres ; fiche | Parcours complet, validé le 1er janvier 2027 |
+| **3. Contenu** | Février-mars | 25 fiches par groupes de 5 ; signalement ; partage ; SEO ; test avec 5 personnes | **Lancement public fin mars** |
 | **4. Croissance** | Avril-septembre | Suivi des sources ; nouvelles fiches selon les recherches ; bilan fin avril | Décision de poursuivre |
 | **5. Option** | Après le bilan | Titre de séjour ou visa déjà obtenu | Reprise du prototype existant |
 

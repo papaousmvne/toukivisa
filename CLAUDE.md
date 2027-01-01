@@ -8,7 +8,7 @@ L'utilisateur est le lead dev. Il décide du périmètre, valide chaque plan et 
 Lire celui qui concerne la tâche avant de commencer :
 - `docs/PRD.md` : fonctionnalités et critères d'acceptation
 - `docs/DESIGN.md` : tout travail d'interface
-- `docs/ARCHITECTURE.md` : stack, données, tests, tickets du lot 1. Il fait foi pour la technique
+- `docs/ARCHITECTURE.md` : stack, données, tests, tickets des lots. Il fait foi pour la technique
 - `docs/maquettes/index.html` : rendu attendu. S'en inspirer visuellement, ne pas recopier son HTML
 
 Si deux documents se contredisent, le signaler au lieu de choisir.
