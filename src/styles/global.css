@@ -94,7 +94,8 @@
   --text-country--line-height: 1.05;
   --text-country-lg: clamp(2.75rem, 6.4vw, 5.75rem);
   --text-country-lg--line-height: 1;
-  --text-home: 1.9375rem;
+  /* Capped by the screen width: large text must not cut a word. */
+  --text-home: min(1.9375rem, 13vw);
   --text-home--line-height: 1.1;
   --text-home-lg: 2.875rem;
   --text-home-lg--line-height: 1.1;

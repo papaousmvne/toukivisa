@@ -1,9 +1,12 @@
 ---
+import { BUTTON_CLASSES } from "../components/button-classes";
 import CountryRow from "../components/CountryRow.astro";
 import ImportedSource from "../components/ImportedSource.astro";
 import Layout from "../components/Layout.astro";
 import LevelLegend from "../components/LevelLegend.astro";
+import Notice from "../components/Notice.astro";
 import OutdatedSheetScript from "../components/OutdatedSheetScript.astro";
+import SearchField from "../components/SearchField.astro";
 import SectionHeading from "../components/SectionHeading.astro";
 import { loadCountries } from "../content/load-countries";
 import { typeset } from "../content/typography";
@@ -18,12 +21,13 @@ const countries = await loadCountries();
   <main class="px-page py-10">
     <div class="mx-auto max-w-sheet">
       <p class="text-row font-extrabold">Toukivisa</p>
-      <h1 class="mt-6 text-home font-extrabold wrap-break-word hyphens-auto md:text-home-lg md:hyphens-manual">
+      <h1 class="mt-6 text-home font-extrabold wrap-break-word md:text-home-lg">
         Où aller avec un passeport sénégalais&nbsp;?
       </h1>
       {/* On a wide screen, the other half is for the map. */}
       <div class="mt-6 flex flex-col gap-9 md:gap-10 lg:w-1/2">
-        <p class="max-w-text">
+        <SearchField />
+        <p class="max-w-text" data-search="idle">
           La plupart de ces règles viennent de Wikipédia et ne sont pas encore
           vérifiées.{" "}
           <a href="#sources" class="text-link font-semibold">
@@ -31,19 +35,33 @@ const countries = await loadCountries();
           </a>
         </p>
         <section>
-          <SectionHeading title="Tous les pays">
-            <span class="text-secondary font-bold">
-              {typeset(`${countries.length} pays`)}
-            </span>
+          <SectionHeading title="Liste des pays">
+            <p role="status" class="text-secondary font-bold">
+              <span data-search="count">{countries.length}</span>&nbsp;pays
+            </p>
           </SectionHeading>
-          <div class="py-5">
+          <div class="pt-5" data-search="idle">
             <LevelLegend />
           </div>
-          <ul role="list" class="border-t border-divider">
+          <ul role="list" data-search="list" class="pt-3">
             {countries.map((country) => (
               <CountryRow country={country} />
             ))}
           </ul>
+          <div data-search="no-result" class="pt-5" hidden>
+            <Notice
+              icon="question"
+              title="Aucun pays ne correspond à cette recherche."
+            >
+              <button
+                type="button"
+                data-search="clear"
+                class:list={["mt-3 cursor-pointer", BUTTON_CLASSES.secondary]}
+              >
+                Tout effacer
+              </button>
+            </Notice>
+          </div>
         </section>
         <section id="sources" class="flex flex-col gap-3">
           <SectionHeading title={typeset("D'où viennent ces règles ?")} />
@@ -58,4 +76,7 @@ const countries = await loadCountries();
     </div>
   </main>
   <OutdatedSheetScript />
+  <script>
+    import "../islands/search";
+  </script>
 </Layout>

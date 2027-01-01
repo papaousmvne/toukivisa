@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import gb from "../data/countries/gb.json" with { type: "json" };
 import reference from "../data/reference.json" with { type: "json" };
 import {
+  brokenWords,
   dayAfter,
   enlargeText,
   PHONE,
@@ -126,5 +127,19 @@ for (const size of ["normal", "large"] as const) {
 
     expect(problems).toEqual([]);
     expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
+  });
+}
+
+for (const size of ["normal", "large"] as const) {
+  test(`the title cuts no word on a phone, in ${size} text`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto("/");
+    if (size === "large") await enlargeText(page);
+    await page.evaluate(() => document.fonts.ready);
+    const title = page.getByRole("heading", { level: 1 });
+
+    expect(await brokenWords(title)).toEqual([]);
   });
 }

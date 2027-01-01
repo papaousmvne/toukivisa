@@ -12,6 +12,8 @@ export type Sheet = z.infer<typeof CountrySheet>;
 export type Country = {
   name: string;
   slug: string;
+  /** Cities and other names, for the search. */
+  synonyms: string[];
   /** The verified sheet when there is one, the imported rule otherwise. */
   rule: z.infer<typeof ImportedRule>;
   sheet: Sheet | null;

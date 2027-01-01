@@ -14,7 +14,7 @@ const countries = [
 ];
 
 const search = (query: string) =>
-  searchCountries(countries, query).map((country) => country.name);
+  searchCountries(countries, query).map(({ country }) => country.name);
 
 describe("searchCountries", () => {
   it.each([
@@ -63,10 +63,9 @@ describe("searchCountries", () => {
       { name: "Afrique du Sud", synonyms: ["Le Cap"] },
     ];
 
-    expect(searchCountries(capes, "le cap").map(({ name }) => name)).toEqual([
-      "Afrique du Sud",
-      "Cap-Vert",
-    ]);
+    expect(
+      searchCountries(capes, "le cap").map(({ country }) => country.name),
+    ).toEqual(["Afrique du Sud", "Cap-Vert"]);
   });
 
   it("ranks name start, then other words, then synonyms", () => {
@@ -91,6 +90,17 @@ describe("searchCountries", () => {
   });
 
   it.each(["", "   "])("keeps every country in order for %j", (query) => {
-    expect(searchCountries(countries, query)).toEqual(countries);
+    expect(search(query)).toEqual(countries.map(({ name }) => name));
+  });
+
+  it.each([
+    ["dubai", "Dubaï"],
+    ["emirats dubai", "Dubaï"],
+    ["emirats", null],
+    ["emirats unis", null],
+    ["le maroc", null],
+    ["mar", null],
+  ])("tells which other name matched %j", (query, synonym) => {
+    expect(searchCountries(countries, query)[0]?.synonym).toBe(synonym);
   });
 });

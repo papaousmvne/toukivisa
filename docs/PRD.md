@@ -265,7 +265,7 @@ Lire la source, mettre à jour la fiche, valider en revue, publier. Une alerte h
 | Sujet | Proposition | Raison |
 |---|---|---|
 | Framework | Astro et TypeScript | Pages statiques rapides et bien indexées, peu de JavaScript |
-| Interactions | Composants Preact isolés | Seules la recherche, la carte et les filtres en ont besoin |
+| Interactions | Scripts isolés, avec Preact si un écran le demande | Seules la recherche, la carte et les filtres en ont besoin |
 | Styles | Tailwind CSS et variables de design | Rapide à produire, cohérent |
 | Données | Un fichier JSON par pays, validé par Zod | Pas de base à maintenir, revue simple dans Git |
 | Carte | SVG avec `d3-geo` | Pas de clé d'API, léger, stylable |

@@ -4,7 +4,6 @@ const NAME_START = 0;
 const NAME_WORD = 1;
 const SYNONYM = 2;
 const SEPARATE_WORDS = 3;
-const NO_MATCH = 4;
 
 const ARTICLES = ["le", "la", "les", "l"];
 
@@ -35,39 +34,57 @@ function matchIndex(text: string, query: string): number {
   );
 }
 
-function rankOf(country: SearchableCountry, queryWords: string[]): number {
+type Match = {
+  rank: number;
+  /** The other name that matched, when the name of the country did not. */
+  synonym: string | null;
+};
+
+function matchOf(
+  country: SearchableCountry,
+  queryWords: string[],
+): Match | null {
   const query = queryWords.join("");
   const nameIndex = matchIndex(country.name, query);
-  if (nameIndex === 0) return NAME_START;
-  if (nameIndex > 0) return NAME_WORD;
+  if (nameIndex === 0) return { rank: NAME_START, synonym: null };
+  if (nameIndex > 0) return { rank: NAME_WORD, synonym: null };
 
   const matches = (text: string, part: string) => matchIndex(text, part) !== -1;
-  if (country.synonyms.some((synonym) => matches(synonym, query))) {
-    return SYNONYM;
-  }
+  const findSynonym = (part: string) =>
+    country.synonyms.find((synonym) => matches(synonym, part));
+  const synonym = findSynonym(query);
+  if (synonym) return { rank: SYNONYM, synonym };
 
   // Last resort: "le maroc" or "emirats unis", where the words do not follow.
-  const texts = [country.name, ...country.synonyms];
-  const matchesEveryWord = withoutArticle(queryWords).every((word) =>
-    texts.some((text) => matches(text, word)),
+  const otherWords = withoutArticle(queryWords).filter(
+    (word) => !matches(country.name, word),
   );
-  return matchesEveryWord ? SEPARATE_WORDS : NO_MATCH;
+  const synonyms = otherWords.map(findSynonym);
+  return synonyms.includes(undefined)
+    ? null
+    : { rank: SEPARATE_WORDS, synonym: synonyms[0] ?? null };
 }
+
+type SearchResult<T> = { country: T; synonym: string | null };
 
 /** Best matches first. An empty query keeps every country in its order. */
 export function searchCountries<T extends SearchableCountry>(
   countries: readonly T[],
   query: string,
-): T[] {
+): SearchResult<T>[] {
   const queryWords = toWords(query);
-  if (queryWords.length === 0) return [...countries];
+  if (queryWords.length === 0) {
+    return countries.map((country) => ({ country, synonym: null }));
+  }
 
   return countries
-    .map((country) => ({ country, rank: rankOf(country, queryWords) }))
-    .filter(({ rank }) => rank !== NO_MATCH)
+    .flatMap((country) => {
+      const match = matchOf(country, queryWords);
+      return match ? [{ country, ...match }] : [];
+    })
     .sort(
       (a, b) =>
         a.rank - b.rank || a.country.name.localeCompare(b.country.name, "fr"),
     )
-    .map(({ country }) => country);
+    .map(({ country, synonym }) => ({ country, synonym }));
 }
