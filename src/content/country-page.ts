@@ -3,6 +3,7 @@ import {
   confidenceOverTime,
   type ConfidenceOverTime,
 } from "../domain/confidence";
+import type { Region } from "../domain/region";
 import { formatDate, REGIME_SUMMARIES } from "./labels";
 import type { CountrySheet, ImportedRule } from "./schema";
 import { formatCost, typeset } from "./typography";
@@ -12,6 +13,7 @@ export type Sheet = z.infer<typeof CountrySheet>;
 export type Country = {
   name: string;
   slug: string;
+  region: Region;
   /** Cities and other names, for the search. */
   synonyms: string[];
   /** The verified sheet when there is one, the imported rule otherwise. */

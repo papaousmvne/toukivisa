@@ -112,7 +112,7 @@ Elles sont appliquées dans [`src/styles/global.css`](../src/styles/global.css).
 | Étiquette | 14 px | 14 px | 1,25 | 600 ou 700 |
 
 - Coder les tailles en `rem`, pour respecter le réglage de l'utilisateur. Le titre d'accueil et le tampon sont aussi limités par la largeur de l'écran, pour ne couper aucun mot.
-- 14 px est réservé aux étiquettes courtes : statut, onglet, sous-titre de filtre. Jamais une phrase.
+- 14 px est réservé aux étiquettes courtes : statut, onglet. Jamais une phrase.
 - Lignes de texte : 70 caractères au maximum.
 - Pas de texte tout en majuscules, pas d'italique pour insister.
 - Le texte paraît haut dans Overpass : ajouter environ 2 px en haut des boutons pour le centrer à l'œil.
@@ -187,9 +187,9 @@ Hauteur minimale de toute zone tactile : **44 px**.
 - Sans JavaScript, ou si le script ne se charge pas, le champ n'apparaît pas et la liste reste complète.
 
 ### Filtre de niveau
-- Forme, nom et sous-titre. Le sous-titre disparaît sur mobile.
-- Au repos : fond blanc et bord de la couleur du niveau. Actif : aplat plein, `aria-pressed="true"`.
-- Un second appui le retire. Sur la carte, les autres niveaux passent à 15 % d'opacité.
+- Forme et nom, au-dessus de la liste. Il sert aussi de légende. Un niveau sans aucun pays n'y figure pas.
+- Au repos : fond de la page et bord de la couleur du niveau. Actif : aplat plein, case cochée pour les lecteurs d'écran.
+- Un second appui le retire. Plusieurs niveaux s'additionnent. Sur la carte, les autres niveaux passent à 15 % d'opacité.
 
 ### Ligne de pays
 - Forme du niveau, nom, règle en une ligne, état de confiance à droite. 60 px au minimum.
@@ -226,10 +226,11 @@ Hauteur minimale de toute zone tactile : **44 px**.
 
 Toujours en encre ou en gris, jamais dans une couleur de niveau. L'état figure aussi dans le bandeau de la fiche, à côté du tampon, pour être lu sans défiler.
 
-### Écran de filtres (mobile)
-- Facilité, région, durée minimale, fiches vérifiées uniquement.
-- Le bouton du bas annonce le résultat : « Voir 4 pays ». « Tout effacer » reste à côté.
-- L'onglet indique le nombre de filtres actifs : « Filtres (2) ».
+### Autres filtres
+- Région, durée minimale, fiches vérifiées uniquement, dans un bloc qui s'ouvre sous la recherche, sur mobile comme sur ordinateur.
+- Son titre indique le nombre de choix actifs, sans les niveaux, toujours visibles : « Filtres (2) ». « Tout effacer » efface aussi la recherche.
+- En bas du bloc, un bouton annonce le résultat : « Voir 4 pays ». Il ferme le bloc et amène à la liste. « Tout effacer » reste à côté.
+- Les onglets « Carte, Liste, Filtres » arrivent avec la carte.
 - Un pays sans durée connue est masqué dès qu'une durée est choisie, et l'écran le dit.
 
 ### Message d'information
@@ -259,7 +260,7 @@ Toujours en encre ou en gris, jamais dans une couleur de niveau. L'état figure 
 | État | Ce que l'on montre |
 |---|---|
 | **Chargement de la carte** | « Chargement de la carte… La recherche fonctionne déjà. » Seulement si l'attente dépasse 300 ms |
-| **Aucun résultat** | « Aucun pays ne correspond à cette recherche. » et « Tout effacer » |
+| **Aucun résultat** | « Aucun pays ne correspond à cette recherche. », le filtre à retirer (« Retirer « 90 jours » : 12 pays ») et « Tout effacer » |
 | **Carte indisponible** | « La carte n'a pas pu s'afficher. Voici la liste des pays. » et « Réessayer » |
 | **Hors ligne** | Les fiches déjà ouvertes, avec la date de leur version |
 | **Envoi échoué** | « Votre message n'est pas parti. » Le texte saisi est conservé, le bouton devient « Réessayer » |
@@ -328,7 +329,7 @@ Vouvoiement, phrases courtes, verbes d'action. On informe, on ne promet pas l'en
 
 ### Reste à dessiner
 1. Les écrans de largeur intermédiaire, de 768 à 1 099 px.
-2. Région, durée et fiches vérifiées dans les filtres de l'ordinateur. Seul le niveau y figure.
+2. Les onglets du bas sur mobile, avec la carte.
 3. Le survol, l'appui et l'envoi en cours des boutons.
 4. L'aperçu d'une fiche partagée sur WhatsApp.
 

@@ -21,13 +21,6 @@ const PAGES = [SHEET, DOUBTFUL, UNVERIFIED];
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false, viewport: PHONE });
 
-  test("an unverified country ships no script", async ({ request }) => {
-    const html = await (await request.get(UNVERIFIED)).text();
-
-    expect(html).toContain("<h1");
-    expect(html).not.toContain("<script");
-  });
-
   for (const path of PAGES) {
     test(`${path} only opens other sites in a new tab`, async ({ page }) => {
       await page.goto(path);
@@ -129,10 +122,12 @@ for (const [path, { verifiedOn }] of [
         expect(violations).toEqual([]);
       });
     }
+  });
+}
 
-    test("ships less than 10 KB of script", async ({ page }) => {
-      expect(await scriptSize(page, path)).toBeLessThan(10_000);
-    });
+for (const path of PAGES) {
+  test(`${path} ships less than 10 KB of script`, async ({ page }) => {
+    expect(await scriptSize(page, path)).toBeLessThan(10_000);
   });
 }
 

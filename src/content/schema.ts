@@ -2,6 +2,7 @@ import { z } from "zod";
 import reference from "../../data/reference.json";
 import { utcToday } from "../domain/confidence";
 import { REGIMES } from "../domain/regime";
+import { REGIONS } from "../domain/region";
 
 const text = z.string().trim().min(1);
 const httpsUrl = z.url({ protocol: /^https$/ });
@@ -77,14 +78,7 @@ export const CountrySheet = z
 export const CountryReference = z.strictObject({
   name: text,
   slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
-  region: z.enum([
-    "africa",
-    "europe",
-    "middle_east",
-    "asia",
-    "americas",
-    "oceania",
-  ]),
+  region: z.enum(REGIONS),
   synonyms: z.array(text),
 });
 

@@ -100,7 +100,7 @@ Un seul paquet. Un monorepo n'a pas d'intérêt pour un site et une API de deux 
 │   ├── domain/            Règles métier pures : niveau, confiance, recherche
 │   ├── content/           Chargement, fusion et validation des données
 │   ├── components/        Composants Astro, sans JavaScript client
-│   ├── islands/           Code du navigateur : fraîcheur, recherche, puis filtres et carte
+│   ├── islands/           Code du navigateur : fraîcheur, recherche et filtres, retour à la liste, puis carte
 │   ├── pages/             Routes
 │   ├── styles/            Variables et styles globaux
 │   └── worker/            API : signalements, clics, purge
@@ -225,7 +225,7 @@ Trois résultats distincts : **accessible**, **introuvable**, **accès refusé a
 
 - **Carte :** le SVG est calculé au build. Celui de la maquette mobile pèse 26 Ko compressé. `d3-geo` n'est jamais envoyé au navigateur.
 - **Recherche :** environ 200 pays tiennent en mémoire. Une comparaison sans accents suffit, sans bibliothèque ni serveur.
-- **Filtres :** leur état vit dans l'URL. Le bouton retour et le partage fonctionnent donc sans code en plus.
+- **Filtres :** leur état vit dans l'URL. Une adresse partagée rouvre donc la même liste. Sur une fiche, un petit script redonne cette adresse aux liens vers la liste.
 - **Turnstile** ne se charge que sur la page de signalement.
 - **Cache :** une heure pour les fichiers dont le nom contient une empreinte, revalidation à chaque visite pour le HTML. Pas un an : `_headers` applique aussi la durée aux erreurs 404, qu'un navigateur garderait après un déploiement. À revoir au lot 3, quand un Worker pourra les exclure.
 - **Images de partage :** une par pays, générée au build.
@@ -409,7 +409,7 @@ Les tickets 1 à 3 se suivent. Ensuite, 4 et 5 d'un côté, 6 de l'autre, puis 7
 |---|---|---|
 | 9 | Accueil : liste des pays avec niveau et état de confiance | Lisible sans JavaScript, une fiche de 91 jours est déclassée aussi dans la liste |
 | 10 | Recherche | « cote » trouve la Côte d'Ivoire, « Dubaï » les Émirats, tout se fait au clavier |
-| 11 | Filtres : niveau, région, durée, fiches vérifiées | Filtres gardés dans l'adresse, aucun résultat jamais sans solution proposée |
+| 11 | Filtres : niveau, région, durée, fiches vérifiées. Lien « Retour à la liste » sur les fiches | Recherche et filtres gardés dans l'adresse, et retrouvés par « Retour à la liste ». Aucun résultat jamais sans solution proposée |
 | 12 | Carte dessinée au build, avec légende | Couleurs et symboles par niveau, territoires contestés conformes à la section 6, liste affichée si la carte manque |
 | 13 | Carte interactive : aperçu d'un pays, liée aux filtres | Utilisable au doigt et au clavier, accueil sous 40 Ko de JavaScript |
 | 14 | Démarches à cocher | Cases gardées sur l'appareil, fiche lisible sans JavaScript |

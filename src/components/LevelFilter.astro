@@ -1,0 +1,31 @@
+---
+import { LEVEL_LABELS } from "../content/labels";
+import { LEVEL_SLUGS } from "../content/list-address";
+import type { Level } from "../domain/level";
+import FilterChip from "./FilterChip.astro";
+import { LEVEL_CHIP_COLORS } from "./level-colors";
+import LevelIcon from "./LevelIcon.astro";
+
+type Props = { levels: readonly Level[] };
+
+const { levels } = Astro.props;
+---
+
+{/* Disabled until islands/country-list.ts is ready: it is then a legend. */}
+<fieldset data-list="levels" class="group min-w-0 pt-5" disabled>
+  <legend class="sr-only">Niveau</legend>
+  <div class="flex flex-wrap gap-2 group-disabled:gap-x-6">
+    {levels.map((level) => (
+      <FilterChip
+        type="checkbox"
+        name="niveau"
+        value={LEVEL_SLUGS[level]}
+        form="list-form"
+        class={`has-checked:text-on-level group-disabled:cursor-auto group-disabled:border-transparent group-disabled:px-0 ${LEVEL_CHIP_COLORS[level]}`}
+      >
+        <LevelIcon level={level} class="size-4" />
+        {LEVEL_LABELS[level]}
+      </FilterChip>
+    ))}
+  </div>
+</fieldset>

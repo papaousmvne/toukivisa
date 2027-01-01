@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { confidenceLabel, REGIME_LABELS } from "./labels";
+import { confidenceLabel, describeFilter, REGIME_LABELS } from "./labels";
 
 describe("REGIME_LABELS", () => {
   it("fits in the stamp: four words at most", () => {
@@ -25,5 +25,23 @@ describe("confidenceLabel", () => {
 
   it("refuses a verified sheet without a date", () => {
     expect(() => confidenceLabel("verified", null)).toThrow("needs a date");
+  });
+});
+
+describe("describeFilter", () => {
+  it.each([
+    ["levels", "Facile, Simple"],
+    ["regions", "Asie"],
+    ["minimumDays", "90\u00a0jours"],
+    ["verifiedOnly", "Fiches vérifiées uniquement"],
+  ] as const)("names what was chosen for %s", (key, text) => {
+    const filters = {
+      levels: ["easy" as const, "simple" as const],
+      regions: ["asia" as const],
+      minimumDays: 90,
+      verifiedOnly: true,
+    };
+
+    expect(describeFilter(filters, key)).toBe(text);
   });
 });
