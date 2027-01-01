@@ -1,0 +1,28 @@
+---
+import BackLink from "../../components/BackLink.astro";
+import Layout from "../../components/Layout.astro";
+import ReportForm from "../../components/ReportForm.astro";
+import type { Country } from "../../content/country-page";
+import { countryPaths } from "../../content/load-countries";
+import { typeset } from "../../content/typography";
+
+export const getStaticPaths = countryPaths;
+
+type Props = { country: Country };
+
+const { code, name, slug } = Astro.props.country;
+const sheet = `/pays/${slug}`;
+---
+
+<Layout title={typeset(`${name} : signaler une erreur | Toukivisa`)} noindex>
+  <div class="px-page pt-2.5 pb-10 md:pt-5">
+    <div class="mx-auto max-w-sheet">
+      <nav aria-label="Retour">
+        <BackLink href={sheet}>{name}</BackLink>
+      </nav>
+      <main class="max-w-text pt-3 md:pt-6">
+        <ReportForm countryCode={code} sheet={sheet} />
+      </main>
+    </div>
+  </div>
+</Layout>

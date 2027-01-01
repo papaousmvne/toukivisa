@@ -24,7 +24,6 @@ export async function receiveReport(
   });
   if (!success) return problem(429, { "Retry-After": "60" });
 
-  if (!env.TURNSTILE_SECRET_KEY) throw new Error("No Turnstile secret");
   if (!(await isHuman(turnstileToken, env.TURNSTILE_SECRET_KEY))) {
     return problem(403);
   }

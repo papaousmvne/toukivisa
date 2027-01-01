@@ -120,7 +120,7 @@ scripts ──────────────────→ content → do
 ```
 - `scripts` tourne dans Node, hors du site. Il n'importe que des types de `src/`.
 - `domain` n'importe rien d'autre : ni Astro, ni Preact, ni Cloudflare. Il se teste en quelques millisecondes.
-- `worker` lit `content` pour valider un signalement avec le même schéma Zod que le formulaire.
+- `worker` lit `content` pour valider un signalement avec Zod. Le formulaire, lui, n'utilise que les contrôles du navigateur : Zod ne tiendrait pas dans ses 15 Ko. La longueur maximale, commune aux deux, est dans `domain`.
 - Une règle ESLint bloque tout import dans le mauvais sens.
 
 ### Langue
@@ -234,7 +234,7 @@ Trois résultats distincts : **accessible**, **introuvable**, **accès refusé a
 - **Gestes de la carte :** `d3-zoom` calcule le déplacement et le zoom, et la carte bouge d'un seul bloc. Les noms ne sont replacés que si le zoom change. Le script de l'accueil pèse environ 22 Ko, limité à 40 Ko par un test.
 - **Recherche :** environ 200 pays tiennent en mémoire. Une comparaison sans accents suffit, sans bibliothèque ni serveur.
 - **Filtres :** leur état vit dans l'URL. Une adresse partagée rouvre donc la même liste. Sur une fiche, un petit script redonne cette adresse aux liens vers la liste.
-- **Turnstile** ne se charge que sur la page de signalement.
+- **Turnstile** ne se charge que sur la page de signalement, quand le visiteur entre dans le champ : environ 29 Ko compressés.
 - **Cache :** une heure pour les fichiers dont le nom contient une empreinte, revalidation à chaque visite pour le HTML. Pas un an : `_headers` applique aussi la durée aux erreurs 404, qu'un navigateur garderait après un déploiement. À revoir au lot 3, quand un Worker pourra les exclure.
 - **Images de partage :** une par pays, dessinée au build par `sharp` avec la police de `src/assets/overpass/`, environ 13 Ko chacune. Une messagerie a besoin de leur adresse complète : elle part du réglage `site` de `astro.config.mjs`, provisoire jusqu'au choix du domaine.
 
@@ -252,7 +252,7 @@ Les tables sont dans [`migrations/`](../migrations/), une migration numérotée 
 
 **Un signalement est refusé** s'il est invalide (`400`), au-delà de 5 envois par minute depuis la même connexion (`429`), si Turnstile y voit un robot (`403`), ou au-delà de 200 par jour en tout (`429`). `503` veut dire que Turnstile ou la base ne répond pas : le visiteur n'y est pour rien.
 
-- Le Worker valide avec les mêmes schémas Zod que le site.
+- Le Worker revérifie tout avec Zod, et retire du message les caractères invisibles.
 - Erreurs au format `application/problem+json`, sans détail interne.
 - Un signalement ne modifie jamais une fiche.
 - Le lead lit les signalements avec `pnpm reports`. Une interface d'administration viendrait avec un vrai volume.
@@ -270,7 +270,7 @@ Les tables sont dans [`migrations/`](../migrations/), une migration numérotée 
 | Actions GitHub détournées | Actions fixées par empreinte, droits en lecture par défaut |
 | Lien officiel remplacé par un site malveillant | HTTPS exigé, domaine affiché, contrôle hebdomadaire |
 
-**En-têtes :** `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` minimale. Ils sont dans [`public/_headers`](../public/_headers). Les tests de navigateur tournent sur `wrangler dev`, qui les applique comme Cloudflare.
+**En-têtes :** `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` minimale. Ils sont dans [`public/_headers`](../public/_headers). Seules les pages `/signaler/` autorisent `challenges.cloudflare.com`, pour Turnstile, et les appels à notre API. Les tests de navigateur tournent sur `wrangler dev`, qui les applique comme Cloudflare.
 
 **Données personnelles :**
 - Aucune donnée personnelle n'est demandée. Un signalement contient un pays, un message et un jour. Il est supprimé après 90 jours, puis disparaît des sauvegardes de Cloudflare 7 jours plus tard.
@@ -278,7 +278,7 @@ Les tables sont dans [`migrations/`](../migrations/), une migration numérotée 
 - L'adresse IP sert à limiter les envois. Elle n'est ni enregistrée ni écrite dans nos journaux. Les journaux de Cloudflare (`observability`) restent coupés, car ils gardent des détails de chaque requête.
 - Les cases cochées restent dans le navigateur, une entrée `localStorage` par pays.
 - La politique de confidentialité cite Cloudflare comme sous-traitant.
-- Le formulaire rappelle de ne pas envoyer de numéro de passeport.
+- Le formulaire rappelle de n'écrire ni nom ni numéro de passeport.
 
 ## 10. Tests
 

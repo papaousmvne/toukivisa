@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
+  backOf,
   accessibilityViolations,
   DESKTOP,
   edgesOf,
@@ -407,8 +408,7 @@ for (const viewport of [PHONE, DESKTOP]) {
       expect(x).toBeLessThan(viewport.width);
     });
 
-    const backLink = (page: Page) =>
-      page.getByRole("link", { name: "Retour à la liste" }).click();
+    const backLink = (page: Page) => backOf(page).click();
     for (const [way, goBack] of [
       ["the link", backLink],
       ["the browser", (page: Page) => page.goBack()],

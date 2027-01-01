@@ -7,6 +7,13 @@
   Permissions-Policy: camera=(), geolocation=(), microphone=()
   X-Robots-Tag: noindex
 
+# The anti-robot check is a script and a frame of Cloudflare, and the message
+# goes to our API. The first line removes the policy above: a browser applies
+# every policy it receives, so the strict one would still win.
+/signaler/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
 # One hour only, although their names contain a hash: this rule also applies to
 # the 404 page, sent when a file is requested in the middle of a deployment.
 /_astro/*

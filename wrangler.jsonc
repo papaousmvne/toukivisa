@@ -32,6 +32,8 @@
       "simple": { "limit": 5, "period": 60 },
     },
   ],
+  // A deployment fails without it. Set once with "wrangler secret put".
+  "secrets": { "required": ["TURNSTILE_SECRET_KEY"] },
   // Deletes the old reports, at 02:15 UTC.
   "triggers": { "crons": ["15 2 * * *"] },
 }

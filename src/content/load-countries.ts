@@ -24,3 +24,12 @@ export async function loadCountries(): Promise<Country[]> {
     })
     .sort((a, b) => a.name.localeCompare(b.name, "fr"));
 }
+
+/** The pages that exist once per country: they link to each other. */
+export async function countryPaths() {
+  const countries = await loadCountries();
+  return countries.map((country) => ({
+    params: { slug: country.slug },
+    props: { country },
+  }));
+}

@@ -255,6 +255,10 @@ Toujours en encre ou en gris, jamais dans une couleur de niveau. L'état figure 
 ### Signalement
 - Un seul champ : ce qui est faux. Libellé et aide toujours visibles au-dessus du champ. Les maquettes montrent encore un e-mail facultatif, abandonné le 1er janvier 2027.
 - Champ : bord `--control` de 1,5 px, 54 px de haut au minimum.
+- Un bouton secondaire « Signaler une erreur », sous les sources de chaque fiche, mène à une page par pays.
+- L'aide demande de n'écrire ni nom ni numéro de passeport.
+- Pendant l'envoi, le bouton dit « Envoi… ». En cas d'échec, il devient « Réessayer », un message explique pourquoi au-dessus du champ, et le texte reste.
+- Le contrôle anti-robot n'apparaît que s'il a un doute, juste au-dessus du bouton.
 
 ### Sources
 - Nom de l'organisme, sujet de la page, domaine du site, puis sa date, ou « page sans date ».

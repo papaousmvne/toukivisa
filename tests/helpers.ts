@@ -10,6 +10,10 @@ export const rowsOf = (page: Page) =>
   page.locator('[data-list="country"]').filter({ visible: true });
 export const namesOf = (page: Page) => rowsOf(page).locator("[data-name]");
 
+/** The way back from a sheet to the list. */
+export const backOf = (page: Page) =>
+  page.getByRole("link", { name: "Retour à la liste" });
+
 /** 200 %, without a style tag: the security policy of the site blocks it. */
 export async function enlargeText(page: Page): Promise<void> {
   await page.evaluate(() => {

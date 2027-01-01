@@ -1,0 +1,123 @@
+---
+import { typeset } from "../content/typography";
+import { MAX_MESSAGE_LENGTH, type ReportFailure } from "../domain/report";
+import ActionLink from "./ActionLink.astro";
+import { BUTTON_CLASSES } from "./button-classes";
+import Icon from "./Icon.astro";
+import Notice from "./Notice.astro";
+
+type Props = {
+  countryCode: string;
+  /** The address of the sheet, to return to it. */
+  sheet: string;
+};
+
+const { countryCode, sheet } = Astro.props;
+
+const FAILURES: Record<ReportFailure, { title: string; advice: string }> = {
+  unsent: {
+    title: "Votre message n'est pas parti.",
+    advice:
+      "Il est conservé ci-dessous. Vérifiez votre connexion, puis réessayez.",
+  },
+  busy: {
+    title: "Nous recevons trop de messages.",
+    advice: "Le vôtre est conservé ci-dessous. Réessayez un peu plus tard.",
+  },
+  robot: {
+    title: "Le contrôle anti-robot n'a pas marché.",
+    advice:
+      "Votre message est conservé ci-dessous. Réessayez, ou désactivez votre bloqueur de publicité sur cette page.",
+  },
+};
+---
+
+{/* The policy of the site forbids a form sent without the script. */}
+<form
+  method="post"
+  data-list="report-form"
+  data-country-code={countryCode}
+  data-empty="Écrivez ce qui est faux."
+  class="flex flex-col gap-6 noscript:hidden"
+>
+  <div>
+    <h1 class="text-home font-extrabold md:text-home-lg">
+      Signaler une erreur
+    </h1>
+    <div role="status">
+      {Object.entries(FAILURES).map(([failure, { title, advice }]) => (
+        <div
+          class="pt-6"
+          data-list="report-failure"
+          data-failure={failure}
+          hidden
+        >
+          <Notice icon="alert" title={typeset(title)}>
+            <p>{typeset(advice)}</p>
+          </Notice>
+        </div>
+      ))}
+    </div>
+  </div>
+  <div>
+    <label for="message" class="text-row font-bold">
+      {typeset("Qu'est-ce qui est faux ?")}
+    </label>
+    <p id="message-help" class="mt-0.5 mb-2 text-secondary text-ink-muted">
+      Ajoutez un lien officiel si vous en avez un. N'écrivez ni votre nom, ni
+      votre numéro de passeport.
+    </p>
+    <textarea
+      id="message"
+      data-list="report-message"
+      aria-describedby="message-help"
+      rows="5"
+      required
+      maxlength={MAX_MESSAGE_LENGTH}
+      class="block min-h-13.5 w-full resize-y rounded border-thin border-control bg-surface px-3.5 py-3 text-lead text-ink"
+    ></textarea>
+  </div>
+  <div data-list="report-check" class="empty:hidden"></div>
+  <button
+    type="submit"
+    data-list="report-send"
+    data-sending="Envoi…"
+    data-retry="Réessayer"
+    class:list={[BUTTON_CLASSES.primary, "w-full md:w-60"]}
+  >
+    Envoyer
+  </button>
+</form>
+<div
+  data-list="report-thanks"
+  class="flex flex-col items-start gap-3.5 pt-6"
+  hidden
+>
+  <Icon name="check" />
+  <h1
+    tabindex="-1"
+    data-list="report-thanks-title"
+    class="text-home font-extrabold md:text-home-lg"
+  >
+    Merci
+  </h1>
+  <p class="text-lead">
+    Nous vérifions cette information. La fiche changera seulement si une source
+    officielle le confirme.
+  </p>
+  <div class="pt-3">
+    <ActionLink href={sheet} variant="primary">
+      Revenir à la fiche
+    </ActionLink>
+  </div>
+</div>
+<noscript>
+  <h1 class="text-home font-extrabold md:text-home-lg">Signaler une erreur</h1>
+  <p class="pt-3.5 text-lead">
+    Ce formulaire a besoin de JavaScript, pour écarter les envois automatiques.
+    Activez-le, puis rechargez la page.
+  </p>
+</noscript>
+<script>
+  import "../islands/report";
+</script>

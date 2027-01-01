@@ -1,16 +1,10 @@
 import type { APIRoute, InferGetStaticPropsType } from "astro";
 import { drawShareImage } from "../../components/share-image";
-import { loadCountries } from "../../content/load-countries";
+import { countryPaths } from "../../content/load-countries";
 import { describeShare } from "../../content/share";
 import { utcToday } from "../../domain/confidence";
 
-export async function getStaticPaths() {
-  const countries = await loadCountries();
-  return countries.map((country) => ({
-    params: { slug: country.slug },
-    props: { country },
-  }));
-}
+export const getStaticPaths = countryPaths;
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
