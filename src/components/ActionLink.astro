@@ -1,21 +1,16 @@
 ---
+import { BUTTON_CLASSES } from "./button-classes";
 import ExternalLink from "./ExternalLink.astro";
 
 type Props = {
   href: string;
-  variant: "primary" | "secondary";
+  variant: keyof typeof BUTTON_CLASSES;
   /** The link leaves the site. */
   external?: boolean;
 };
 
-const VARIANTS = {
-  primary: "min-h-14 bg-ink text-row text-background",
-  secondary: "min-h-12 text-secondary text-ink",
-};
-
 const { href, variant, external = false } = Astro.props;
-// The 2 px at the top center the text, which sits high in Overpass.
-const className = `justify-center gap-2.5 rounded border-thin border-ink px-4.5 pt-0.5 text-center font-bold ${VARIANTS[variant]}`;
+const className = BUTTON_CLASSES[variant];
 ---
 
 {external ? (

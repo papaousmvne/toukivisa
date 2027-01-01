@@ -69,7 +69,7 @@ Versions relevées sur le registre npm le 30 décembre 2026. Le fichier de verro
 | Paquets | pnpm | 12 | Strict sur les dépendances, rapide |
 | Site | Astro, sortie statique | 7.5 | HTML d'abord, JavaScript uniquement où il sert |
 | Langage | TypeScript, mode strict | **6.0** | La version 7 n'est pas encore acceptée par `@astrojs/check` ni `typescript-eslint` |
-| Interactions | Preact | 11 | Même écriture que React, beaucoup plus léger |
+| Interactions | Scripts TypeScript, puis Preact si un écran le demande | 11 | Même écriture que React, beaucoup plus léger. Pas encore installé |
 | Styles | Tailwind CSS et variables CSS | 4.3 | Les variables de DESIGN.md deviennent la seule source |
 | Validation | Zod, installé directement | 4.6, même version majeure que celle d'Astro | Un schéma unique pour le build, l'éditeur et l'API |
 | Carte | d3-geo et world-atlas | 3.1 et 2.0 | SVG calculé au build, aucune clé d'API |
@@ -100,7 +100,7 @@ Un seul paquet. Un monorepo n'a pas d'intérêt pour un site et une API de deux 
 │   ├── domain/            Règles métier pures : niveau, confiance, recherche
 │   ├── content/           Chargement, fusion et validation des données
 │   ├── components/        Composants Astro, sans JavaScript client
-│   ├── islands/           Code du navigateur : script de fraîcheur, puis composants Preact (recherche, filtres, carte)
+│   ├── islands/           Code du navigateur : fraîcheur, recherche, puis filtres et carte
 │   ├── pages/             Routes
 │   ├── styles/            Variables et styles globaux
 │   └── worker/            API : signalements, clics, purge
@@ -360,6 +360,7 @@ Objectif : moins de 8 minutes.
 | 7 | TypeScript 6.0 | Version 7 | `@astrojs/check` et `typescript-eslint` l'acceptent |
 | 8 | Un seul paquet | Monorepo | Un deuxième produit partage le domaine |
 | 9 | Carte SVG au build | Mapbox, MapLibre : clé ou poids | Zoom à l'échelle d'une ville |
+| 10 | Recherche sans Preact : un script masque et trie les lignes déjà dans la page | Composant Preact : deux versions de chaque ligne, CSP à adapter | Ticket 13, aperçu sur la carte |
 
 Chaque décision validée devient un fichier court dans `docs/adr/` : contexte, choix, conséquences.
 
@@ -418,7 +419,7 @@ Les tickets 1 à 3 se suivent. Ensuite, 4 et 5 d'un côté, 6 de l'autre, puis 7
 Les tickets 9 à 13 se suivent, 14 et 15 peuvent être déplacés. Si le temps manque, reporter le 15 en premier.
 
 **À prévoir :**
-- **Ticket 10 :** les composants interactifs d'Astro ajoutent du code dans la page, que la CSP bloque. Régler ce point sans affaiblir la CSP.
+- **Si Preact est utilisé :** les composants interactifs d'Astro ajoutent du code dans la page, que la CSP bloque. Régler ce point sans affaiblir la CSP.
 - **Ticket 16 :** autoriser les adresses e-mail des 5 personnes dans Cloudflare Access.
 
 ## 17. À trancher par le lead

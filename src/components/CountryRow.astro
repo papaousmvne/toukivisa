@@ -13,7 +13,12 @@ const { country } = Astro.props;
 const { level, rule, confidence, expiry } = describeRow(country, utcToday());
 ---
 
-<li class="border-b border-divider" data-verified-on={expiry?.verifiedOn}>
+<li
+  class="border-b border-divider"
+  data-verified-on={expiry?.verifiedOn}
+  data-search="country"
+  data-synonyms={country.synonyms.join("|") || undefined}
+>
   <a
     href={`/pays/${country.slug}`}
     class="flex min-h-15 items-center gap-3 py-2.5"
@@ -22,7 +27,9 @@ const { level, rule, confidence, expiry } = describeRow(country, utcToday());
     {/* The status goes under the rule when large text lacks room. */}
     <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1">
       <div class="min-w-0 grow basis-40 wrap-break-word">
-        <p class="text-row font-bold">{country.name}</p>
+        <p class="text-row font-bold" data-name>
+          {country.name}
+        </p>
         <p class="text-secondary text-ink-muted">
           <span class="sr-only">{LEVEL_LABELS[level]}.</span>
           {rule}

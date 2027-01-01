@@ -15,10 +15,10 @@ export async function loadCountries(): Promise<Country[]> {
   const ruleByCode = new Map(importedRules.map(({ id, data }) => [id, data]));
 
   return reference
-    .flatMap(({ id, data: { name, slug } }) => {
+    .flatMap(({ id, data: { name, slug, synonyms } }) => {
       const sheet = sheetByCode.get(id) ?? null;
       const rule = sheet ?? ruleByCode.get(id);
-      return rule ? [{ name, slug, rule, sheet }] : [];
+      return rule ? [{ name, slug, synonyms, rule, sheet }] : [];
     })
     .sort((a, b) => a.name.localeCompare(b.name, "fr"));
 }

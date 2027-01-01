@@ -1,8 +1,9 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import cv from "../data/countries/cv.json" with { type: "json" };
 import gb from "../data/countries/gb.json" with { type: "json" };
 import {
+  accessibilityViolations,
+  brokenWords,
   dayAfter,
   DESKTOP,
   enlargeText,
@@ -16,24 +17,6 @@ const SHEET = "/pays/royaume-uni";
 const DOUBTFUL = "/pays/cap-vert";
 const UNVERIFIED = "/pays/maroc";
 const PAGES = [SHEET, DOUBTFUL, UNVERIFIED];
-
-/** Words displayed on more than one line. */
-function brokenWords(element: Locator): Promise<string[]> {
-  return element.evaluate((root) => {
-    const broken: string[] = [];
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) {
-      const node = walker.currentNode;
-      for (const match of (node.textContent ?? "").matchAll(/\S+/g)) {
-        const range = document.createRange();
-        range.setStart(node, match.index);
-        range.setEnd(node, match.index + match[0].length);
-        if (range.getClientRects().length > 1) broken.push(match[0]);
-      }
-    }
-    return broken;
-  });
-}
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false, viewport: PHONE });
@@ -130,7 +113,7 @@ for (const [path, { verifiedOn }] of [
         await page.emulateMedia({ colorScheme });
         await page.clock.setFixedTime(dayAfter(verifiedOn, 91));
         await page.goto(path);
-        const { violations } = await new AxeBuilder({ page }).analyze();
+        const violations = await accessibilityViolations(page);
 
         await expect(
           page
@@ -169,7 +152,7 @@ for (const viewport of [PHONE, DESKTOP]) {
         test(`${path} is accessible in ${colorScheme}`, async ({ page }) => {
           await page.emulateMedia({ colorScheme });
           await page.goto(path);
-          const { violations } = await new AxeBuilder({ page }).analyze();
+          const violations = await accessibilityViolations(page);
 
           expect(violations).toEqual([]);
         });

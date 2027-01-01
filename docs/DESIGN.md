@@ -111,7 +111,7 @@ Elles sont appliquées dans [`src/styles/global.css`](../src/styles/global.css).
 | Texte secondaire | 16 px | 16 px | 1,45 | 400 ou 600 |
 | Étiquette | 14 px | 14 px | 1,25 | 600 ou 700 |
 
-- Coder les tailles en `rem`, pour respecter le réglage de l'utilisateur.
+- Coder les tailles en `rem`, pour respecter le réglage de l'utilisateur. Le titre d'accueil et le tampon sont aussi limités par la largeur de l'écran, pour ne couper aucun mot.
 - 14 px est réservé aux étiquettes courtes : statut, onglet, sous-titre de filtre. Jamais une phrase.
 - Lignes de texte : 70 caractères au maximum.
 - Pas de texte tout en majuscules, pas d'italique pour insister.
@@ -172,7 +172,6 @@ Hauteur minimale de toute zone tactile : **44 px**.
 |---|---|---|---|
 | Principal | 48 ou 56 px | Fond `--ink`, texte `--background` | Une seule fois par zone |
 | Secondaire | 48 px | Bord `--ink` de 1,5 px | Signaler une erreur |
-| Raccourci | 44 px | Bord blanc sur bandeau | Exemples de recherche |
 
 États **[Proposé]** : survol, fond légèrement modifié ; appui, réduction à 98 % ; désactivé, à éviter, sinon expliquer pourquoi ; en cours, le libellé change (« Envoi… ») et la largeur reste stable.
 
@@ -182,6 +181,10 @@ Hauteur minimale de toute zone tactile : **44 px**.
 - Résultats dès la première lettre, sans tenir compte des accents.
 - Sur mobile, les résultats remplacent la carte. Le champ reste en place.
 - Hors d'un bandeau coloré, le champ a un bord `--control` de 1,5 px.
+- Quand une ville ou un autre nom a été trouvé, la ligne le montre : « Émirats arabes unis (Dubaï) ».
+- Sous le champ, « Suggestions : » propose un pays et deux villes, en liens soulignés de 44 px de haut. Ils changent à chaque ouverture de la page. Un appui lance la recherche.
+- Pendant la saisie, les suggestions, l'introduction et la légende se masquent, pour garder les résultats au-dessus du clavier.
+- Sans JavaScript, ou si le script ne se charge pas, le champ n'apparaît pas et la liste reste complète.
 
 ### Filtre de niveau
 - Forme, nom et sous-titre. Le sous-titre disparaît sur mobile.

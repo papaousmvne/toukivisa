@@ -1,0 +1,38 @@
+---
+import Icon from "./Icon.astro";
+---
+
+{/* Invisible until islands/search.ts is ready, but its place is reserved. */}
+<div
+  role="search"
+  data-search="form"
+  class="invisible flex max-w-text flex-col gap-3 noscript:hidden"
+>
+  <div class="relative">
+    <div class="pointer-events-none absolute inset-y-0 left-4 flex items-center">
+      <Icon name="search" />
+    </div>
+    <input
+      type="search"
+      data-search="input"
+      aria-label="Rechercher un pays ou une ville"
+      placeholder="Pays ou ville"
+      spellcheck="false"
+      class="min-h-13.5 w-full rounded border-thin border-control bg-surface pt-0.5 pr-4 pl-12.5 text-body text-ink placeholder:text-ink-muted md:min-h-15"
+    />
+  </div>
+  {/* The names are chosen in the browser, to change at each visit. */}
+  <div
+    data-search="suggestions"
+    class="flex flex-wrap items-center gap-x-5 text-secondary"
+  >
+    <p class="basis-full text-ink-muted md:basis-auto">Suggestions&nbsp;:</p>
+    {[1, 2, 3].map(() => (
+      <button
+        type="button"
+        data-search="suggestion"
+        class="text-link min-h-11 cursor-pointer font-semibold"
+      />
+    ))}
+  </div>
+</div>
