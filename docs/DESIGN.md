@@ -253,7 +253,7 @@ Toujours en encre ou en gris, jamais dans une couleur de niveau. L'état figure 
 - L'aperçu dit « Non vérifié » ou « À confirmer », jamais « Vérifié » : une messagerie le garde longtemps, et la fiche peut expirer entre-temps.
 
 ### Signalement
-- Deux champs : le problème, puis l'e-mail facultatif. Libellé et aide toujours visibles au-dessus du champ.
+- Un seul champ : ce qui est faux. Libellé et aide toujours visibles au-dessus du champ. Les maquettes montrent encore un e-mail facultatif, abandonné le 1er janvier 2027.
 - Champ : bord `--control` de 1,5 px, 54 px de haut au minimum.
 
 ### Sources

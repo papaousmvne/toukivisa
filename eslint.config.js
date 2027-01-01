@@ -7,7 +7,7 @@ import tseslint from "typescript-eslint";
 
 // Dependency direction, see docs/ARCHITECTURE.md, section 5:
 //   pages → components, islands → content → domain
-//   worker ─────────────────────────────→ domain
+//   worker ───────────────────→ content → domain
 
 const ZOD_MESSAGE = 'Import Zod from "zod", never from Astro.';
 
@@ -62,7 +62,7 @@ export default defineConfig(
   restrict("components", ["pages", "worker"]),
   restrict("islands", ["pages", "worker"]),
   restrict("content", ["pages", "components", "islands", "worker"]),
-  restrict("worker", ["pages", "components", "islands", "content"]),
+  restrict("worker", ["pages", "components", "islands"]),
   restrict("domain", OUTSIDE_DOMAIN, [
     { regex: "^[^.]", message: PACKAGE_MESSAGE },
   ]),

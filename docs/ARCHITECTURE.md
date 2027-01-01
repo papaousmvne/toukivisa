@@ -120,7 +120,7 @@ scripts ──────────────────→ content → do
 ```
 - `scripts` tourne dans Node, hors du site. Il n'importe que des types de `src/`.
 - `domain` n'importe rien d'autre : ni Astro, ni Preact, ni Cloudflare. Il se teste en quelques millisecondes.
-- `worker` lit `content` pour valider un signalement avec le même schéma Zod que le formulaire. La règle ESLint, encore limitée à `domain`, change au ticket 23a.
+- `worker` lit `content` pour valider un signalement avec le même schéma Zod que le formulaire.
 - Une règle ESLint bloque tout import dans le mauvais sens.
 
 ### Langue
@@ -244,33 +244,18 @@ Le Worker ne répond qu'à `/api/*`. Les pages passent directement par les fichi
 
 | Route | Rôle | Réponse |
 |---|---|---|
-| `POST /api/reports` | Enregistre un problème | `201`, ou `400`, `403`, `429` |
-| `POST /api/outbound-clicks` | Compte un clic vers un site officiel | `204`, toujours |
-| Tâche quotidienne | Supprime les signalements expirés | |
+| `POST /api/reports` | Enregistre un problème | `201`, ou `400`, `403`, `429`, `503` |
+| `POST /api/outbound-clicks` | Compte un clic vers un site officiel, ticket 24 | `204`, toujours |
+| Tâche quotidienne, 02 h 15 UTC | Supprime les signalements de 90 jours | |
 
-```sql
-CREATE TABLE reports (
-  id            TEXT PRIMARY KEY,
-  country_code  TEXT NOT NULL,
-  message       TEXT NOT NULL CHECK (length(message) <= 2000),
-  email         TEXT,
-  received_on   TEXT NOT NULL,
-  expires_on    TEXT NOT NULL
-);
-CREATE INDEX reports_expiration ON reports (expires_on);
+Les tables sont dans [`migrations/`](../migrations/), une migration numérotée par changement. Celle des clics arrive avec le ticket 24. `deploy.yml` applique les migrations avant de déployer.
 
-CREATE TABLE outbound_clicks (
-  day           TEXT NOT NULL,
-  country_code  TEXT NOT NULL,
-  total         INTEGER NOT NULL DEFAULT 0,
-  PRIMARY KEY (day, country_code)
-);
-```
+**Un signalement est refusé** s'il est invalide (`400`), au-delà de 5 envois par minute depuis la même connexion (`429`), si Turnstile y voit un robot (`403`), ou au-delà de 200 par jour en tout (`429`). `503` veut dire que Turnstile ou la base ne répond pas : le visiteur n'y est pour rien.
 
 - Le Worker valide avec les mêmes schémas Zod que le site.
 - Erreurs au format `application/problem+json`, sans détail interne.
 - Un signalement ne modifie jamais une fiche.
-- Au début, le lead lit les signalements avec une commande du projet. Une interface d'administration viendrait avec un vrai volume.
+- Le lead lit les signalements avec `pnpm reports`. Une interface d'administration viendrait avec un vrai volume.
 
 ## 9. Sécurité et vie privée
 
@@ -288,8 +273,10 @@ CREATE TABLE outbound_clicks (
 **En-têtes :** `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` minimale. Ils sont dans [`public/_headers`](../public/_headers). Les tests de navigateur tournent sur `wrangler dev`, qui les applique comme Cloudflare.
 
 **Données personnelles :**
-- Seule donnée collectée : l'e-mail facultatif d'un signalement, supprimé avec le message après 90 jours.
-- Aucune adresse IP n'est enregistrée dans nos tables. Les cases cochées restent dans le navigateur, une entrée `localStorage` par pays.
+- Aucune donnée personnelle n'est demandée. Un signalement contient un pays, un message et un jour. Il est supprimé après 90 jours, puis disparaît des sauvegardes de Cloudflare 7 jours plus tard.
+- La base est dans l'Union européenne : D1 ne propose aucun lieu en Afrique.
+- L'adresse IP sert à limiter les envois. Elle n'est ni enregistrée ni écrite dans nos journaux. Les journaux de Cloudflare (`observability`) restent coupés, car ils gardent des détails de chaque requête.
+- Les cases cochées restent dans le navigateur, une entrée `localStorage` par pays.
 - La politique de confidentialité cite Cloudflare comme sous-traitant.
 - Le formulaire rappelle de ne pas envoyer de numéro de passeport.
 
@@ -300,7 +287,7 @@ CREATE TABLE outbound_clicks (
 | Types et style | TypeScript, ESLint, Prettier | Erreurs évidentes, sens des dépendances |
 | Données | Zod | Chaque fiche, à chaque build |
 | Unitaires | Vitest | Niveau, confiance, recherche, filtres, dates limites |
-| API | Vitest et environnement Workers | Validation, quotas, purge |
+| API | Vitest avec la vraie table dans SQLite, puis Playwright sur le Worker local | Validation, quotas, purge |
 | Parcours | Playwright | Chercher, filtrer, ouvrir une fiche, signaler, hors ligne |
 | Accessibilité | axe, puis test manuel au lecteur d'écran | WCAG, dans les deux thèmes |
 | Performance | Lighthouse et poids des fichiers | Budgets de la section 7 |
@@ -355,7 +342,7 @@ Le détail est dans les tickets 16 et 26 à 29 de la section 17.
 | Fiche de plus de 75 jours | Ticket hebdomadaire | Revérifier la source |
 | Quota gratuit à 70 % | Contrôle mensuel | Optimiser ou changer d'offre |
 
-- Journaux structurés, sans message ni e-mail.
+- Journaux structurés, sans le texte des signalements.
 - **Perte de données :** le contenu est dans Git, donc reconstructible. La perte des signalements est acceptable.
 - Un guide d'une page par incident dans `docs/`, écrit au premier incident ou avant le lancement pour le retour arrière.
 
@@ -455,7 +442,7 @@ Terminé quand chaque règle vient d'une page officielle lue, et que le lead a c
 |---|---|---|
 | 22 | Partage | Partage natif sur mobile, lien copié sur ordinateur, aperçu WhatsApp avec le pays, le niveau et la durée |
 | 23a | API de signalement : Worker, D1, Turnstile | Envois automatiques refusés, message supprimé après 90 jours |
-| 23b | Formulaire de signalement | Accessible depuis chaque fiche, 2 champs au plus, message conservé si l'envoi échoue |
+| 23b | Formulaire de signalement | Accessible depuis chaque fiche, un seul champ, message conservé si l'envoi échoue |
 | 24 | Mesure : clics vers les sites officiels et visites | Comptage par pays et par jour, sans donnée personnelle |
 | 25 | Référencement | Titres, pages `/sans-visa`, `/visa-a-l-arrivee` et `/e-visa`, plan du site, données structurées |
 

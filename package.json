@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "wrangler dev",
+    "preview": "wrangler d1 migrations apply toukivisa --local && wrangler dev",
     "astro": "astro",
     "types": "astro check",
     "lint": "eslint . --max-warnings 0 && prettier --check .",
@@ -17,6 +17,7 @@
     "test": "vitest run --coverage",
     "test:browser": "pnpm build && playwright test",
     "format": "prettier --write .",
+    "reports": "wrangler d1 execute toukivisa --remote --command \"SELECT received_on, country_code, message FROM reports ORDER BY received_on DESC LIMIT 50\"",
     "import:wikipedia": "node scripts/import-wikipedia.ts",
     "verify": "pnpm types && pnpm lint && pnpm dead-code && pnpm test"
   },
