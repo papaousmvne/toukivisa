@@ -101,7 +101,7 @@ Un seul paquet. Un monorepo n'a pas d'intérêt pour un site et une API de deux 
 │   ├── domain/            Règles métier pures : niveau, confiance, recherche
 │   ├── content/           Chargement, fusion et validation des données
 │   ├── components/        Composants Astro, sans JavaScript client
-│   ├── islands/           Code du navigateur : fraîcheur, recherche et filtres, retour à la liste, puis carte
+│   ├── islands/           Code du navigateur : fraîcheur, recherche et filtres, retour à la liste, carte, cases à cocher
 │   ├── pages/             Routes
 │   ├── styles/            Variables et styles globaux
 │   └── worker/            API : signalements, clics, purge
@@ -183,7 +183,7 @@ Le schéma Zod `CountrySheet` est dans [`src/content/schema.ts`](../src/content/
 - Toutes les sources d'une fiche sont lues le jour de `verifiedOn`. Pour changer cette date, il faut donc toutes les relire.
 - `summary` est la phrase du bandeau. Sans fiche, elle est déduite du régime.
 - « Ouvrir le site officiel » mène au lien de la première démarche qui en a un, sinon à la première source officielle.
-- Une démarche ou un document a un `title`, et si besoin un `detail` et un `url`.
+- Une démarche ou un document a un `title`, et si besoin un `detail` et un `url`. Une case cochée est retenue par ce titre, unique dans sa liste : le changer la décoche chez les visiteurs.
 - La durée de validité du passeport s'écrit dans le document « Passeport », pas dans un champ à part.
 - `durationText` reprend la source et s'affiche. `durationDays` ne sert qu'au filtre de durée : un mois y compte pour 30 jours.
 - Le fichier porte le code du pays en minuscules : `gb.json` pour `GB`.
@@ -288,7 +288,7 @@ CREATE TABLE outbound_clicks (
 
 **Données personnelles :**
 - Seule donnée collectée : l'e-mail facultatif d'un signalement, supprimé avec le message après 90 jours.
-- Aucune adresse IP n'est enregistrée dans nos tables. Les cases cochées restent dans le navigateur.
+- Aucune adresse IP n'est enregistrée dans nos tables. Les cases cochées restent dans le navigateur, une entrée `localStorage` par pays.
 - La politique de confidentialité cite Cloudflare comme sous-traitant.
 - Le formulaire rappelle de ne pas envoyer de numéro de passeport.
 

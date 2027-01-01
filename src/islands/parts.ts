@@ -1,4 +1,4 @@
-/** The parts of the home page, marked by "data-list". */
+/** The parts of a page that a script uses, marked by "data-list". */
 export function all<T extends Element = HTMLElement>(part: string): T[] {
   return [...document.querySelectorAll<T>(`[data-list="${part}"]`)];
 }

@@ -193,27 +193,35 @@ test.describe("on a phone", () => {
     await page.goto(SHEET);
     await enlargeText(page);
     await page.evaluate(() => document.fonts.ready);
-    const gaps = await page.locator("main li:has(a + p)").evaluateAll((items) =>
-      items.map((item) => {
-        const link = item.querySelector("a");
-        const detail = item.querySelector("a + p");
-        if (!link || !detail) throw new Error("Nothing to compare");
-        return (
-          detail.getBoundingClientRect().top -
-          link.getBoundingClientRect().bottom
-        );
-      }),
-    );
+    const gaps = await page
+      .locator("main li:has(a):has(p + p)")
+      .evaluateAll((items) =>
+        items.map((item) => {
+          const link = item.querySelector("a");
+          const detail = item.querySelector("p + p");
+          if (!link || !detail) throw new Error("Nothing to compare");
+          // Not its padding, which is only there for the finger.
+          const title = document.createRange();
+          title.selectNodeContents(link);
+          return (
+            detail.getBoundingClientRect().top -
+            title.getBoundingClientRect().bottom
+          );
+        }),
+      );
 
     expect(gaps).not.toHaveLength(0);
     expect(Math.min(...gaps)).toBeGreaterThanOrEqual(0);
   });
 
-  test("the action bar never hides the focused link", async ({ page }) => {
+  test("the action bar never hides the focused element", async ({ page }) => {
     await page.goto(SHEET);
-    const links = await page.getByRole("link").count();
+    const stops = await page
+      .locator("a, button, input")
+      .filter({ visible: true })
+      .count();
 
-    for (let index = 0; index < links; index++) {
+    for (let index = 0; index < stops; index++) {
       await page.keyboard.press("Tab");
       const isHidden = await page.evaluate(() => {
         const bar = document.querySelector('[data-testid="action-bar"]');
@@ -228,5 +236,7 @@ test.describe("on a phone", () => {
 
       expect(isHidden).toBe(false);
     }
+    // The whole page was visited, whatever is added to it.
+    await expect(page.getByRole("link").last()).toBeFocused();
   });
 });

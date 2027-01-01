@@ -75,6 +75,7 @@ describe("a verified sheet", () => {
         { label: "Coût", value: "135\u00a0£" },
         { label: "Réponse", value: null },
       ],
+      checklistSize: 2,
       action: {
         href: "https://example.org/apply",
         label: "Ouvrir le site officiel",
@@ -87,6 +88,16 @@ describe("a verified sheet", () => {
     const { action } = describeSheet({ steps: [{ title: "Préparer" }] });
 
     expect(action.href).toBe("https://example.org/rules");
+  });
+});
+
+describe("the checklist of a sheet", () => {
+  it("counts the steps and the documents", () => {
+    const { checklistSize } = describeSheet({
+      documents: [{ title: "Passeport" }],
+    });
+
+    expect(checklistSize).toBe(3);
   });
 });
 
@@ -147,6 +158,7 @@ describe("an unverified country", () => {
       },
       outdated: null,
       figures: [{ label: "Séjour", value: "90\u00a0jours" }],
+      checklistSize: 0,
       action: { href: "/", label: "Voir les autres pays", external: false },
     });
   });
@@ -158,6 +170,7 @@ describe("a refused entry", () => {
 
     expect(page.kind).toBe("refused");
     expect(page.figures).toEqual([]);
+    expect(page.checklistSize).toBe(0);
     expect(page.action.href).toBe("/");
   });
 });
