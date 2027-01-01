@@ -314,7 +314,7 @@ CREATE TABLE outbound_clicks (
 | Environnement | Déclencheur | Données |
 |---|---|---|
 | Local | `pnpm dev` | D1 locale |
-| Préversion | Chaque pull request, à partir du lot 2 | D1 de test, non indexée par Google |
+| Préversion | Chaque pull request, à partir du ticket 16 | D1 de test, non indexée par Google |
 | Production | Validation manuelle du lead après fusion | D1 de production |
 
 Exception, à partir du lancement : le build quotidien se déploie seul, car il ne change que l'état de confiance. Il repart de la dernière version déjà en production, jamais de `main`, et échoue s'il ne la trouve pas.
@@ -322,7 +322,7 @@ Exception, à partir du lancement : le build quotidien se déploie seul, car il 
 ### Contrôles bloquants
 ```
 installation verrouillée → types, style, tests unitaires → build et données
-→ parcours, accessibilité → budgets → préversion → revue → production
+→ parcours, accessibilité → budgets → préversion (ticket 16) → revue → production
 ```
 Objectif : moins de 8 minutes.
 
@@ -337,6 +337,9 @@ Objectif : moins de 8 minutes.
 
 ### Obligatoire avant le lancement
 - Build quotidien, reporté le 31 décembre 2026 : tant que le site est privé, le script du navigateur suffit.
+- Tickets 15 et 16 du lot 2, reportés le 1er janvier 2027 : mode hors ligne, préversions et test avec 5 personnes.
+- Mesures Lighthouse et vitesse de chargement, sections 7 et 10 : aujourd'hui, seul le poids des fichiers est contrôlé.
+- Essai sur un iPhone et avec un lecteur d'écran : les tests automatiques n'utilisent que Chromium.
 - Nom de domaine et sonde de disponibilité.
 - Retrait de Cloudflare Access et de `X-Robots-Tag: noindex` dans `public/_headers`, en dernier.
 
@@ -412,6 +415,8 @@ Les tickets 1 à 3 se suivent. Ensuite, 4 et 5 d'un côté, 6 de l'autre, puis 7
 
 ## 16. Lot 2 : l'expérience
 
+Validé par le lead le 1er janvier 2027, sans les tickets 15 et 16, reportés avant le lancement (section 11).
+
 | # | Ticket | Terminé quand |
 |---|---|---|
 | 9 | Accueil : liste des pays avec niveau et état de confiance | Lisible sans JavaScript, une fiche de 91 jours est déclassée aussi dans la liste |
@@ -421,10 +426,10 @@ Les tickets 1 à 3 se suivent. Ensuite, 4 et 5 d'un côté, 6 de l'autre, puis 7
 | 13a | Nouvelle mise en page : carte en plein écran, liste en panneau ou en deux colonnes, filtres en fenêtre | Silhouettes sans tracé envoyé deux fois, liste complète sans JavaScript |
 | 13b | Carte interactive : déplacement, zoom, aperçu d'un pays, liée aux filtres | Utilisable au doigt et au clavier, accueil sous 40 Ko de JavaScript |
 | 14 | Démarches à cocher | Cases gardées sur l'appareil, fiche lisible sans JavaScript |
-| 15 | Mode hors ligne | Une fiche déjà ouverte se relit sans réseau, sa fraîcheur reste contrôlée |
-| 16 | Préversion par pull request, puis test avec 5 personnes | Chaque pull request a son adresse privée, les retours sont triés en tickets |
+| 15, reporté | Mode hors ligne | Une fiche déjà ouverte se relit sans réseau, sa fraîcheur reste contrôlée |
+| 16, reporté | Préversion par pull request, puis test avec 5 personnes | Chaque pull request a son adresse privée, les retours sont triés en tickets |
 
-Les tickets 9 à 13 se suivent, 14 et 15 peuvent être déplacés. Si le temps manque, reporter le 15 en premier.
+Si le temps manque avant le lancement, abandonner le 15 en premier.
 
 **À prévoir :**
 - **Si Preact est utilisé :** les composants interactifs d'Astro ajoutent du code dans la page, que la CSP bloque. Régler ce point sans affaiblir la CSP.
