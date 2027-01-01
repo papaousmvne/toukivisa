@@ -101,7 +101,7 @@ Un seul paquet. Un monorepo n'a pas d'intérêt pour un site et une API de deux 
 │   ├── domain/            Règles métier pures : niveau, confiance, recherche
 │   ├── content/           Chargement, fusion et validation des données
 │   ├── components/        Composants Astro, sans JavaScript client
-│   ├── islands/           Code du navigateur : fraîcheur, recherche et filtres, retour à la liste, carte, cases à cocher
+│   ├── islands/           Code du navigateur : fraîcheur, recherche et filtres, retour à la liste, carte, cases à cocher, partage
 │   ├── pages/             Routes
 │   ├── styles/            Variables et styles globaux
 │   └── worker/            API : signalements, clics, purge
@@ -236,7 +236,7 @@ Trois résultats distincts : **accessible**, **introuvable**, **accès refusé a
 - **Filtres :** leur état vit dans l'URL. Une adresse partagée rouvre donc la même liste. Sur une fiche, un petit script redonne cette adresse aux liens vers la liste.
 - **Turnstile** ne se charge que sur la page de signalement.
 - **Cache :** une heure pour les fichiers dont le nom contient une empreinte, revalidation à chaque visite pour le HTML. Pas un an : `_headers` applique aussi la durée aux erreurs 404, qu'un navigateur garderait après un déploiement. À revoir au lot 3, quand un Worker pourra les exclure.
-- **Images de partage :** une par pays, générée au build.
+- **Images de partage :** une par pays, dessinée au build par `sharp` avec la police de `src/assets/overpass/`, environ 13 Ko chacune. Une messagerie a besoin de leur adresse complète : elle part du réglage `site` de `astro.config.mjs`, provisoire jusqu'au choix du domaine.
 
 ## 8. L'API
 
@@ -467,20 +467,26 @@ Terminé quand chaque règle vient d'une page officielle lue, et que le lead a c
 | 28 | Exploitation : build quotidien, sonde, contrôle hebdomadaire des sources | Chaque alerte a été testée une fois |
 | 16 | Préversions et test avec 5 personnes | Retours triés en tickets |
 | 15 | Mode hors ligne, facultatif | Une fiche déjà ouverte se relit sans réseau |
-| 29 | Ouverture publique | Domaine branché, puis Access et `noindex` retirés |
+| 29 | Ouverture publique | Domaine branché et inscrit dans `site`, aperçu vérifié dans WhatsApp, puis Access et `noindex` retirés |
 
-**Ordre :** 17, 22, 18, 23a, 23b, 19, 24, 20, 25, 21, 26, 27, 28, 16, 29. Les fiches alternent avec les fonctions, pour ne pas relire 23 fiches d'affilée.
+**Ordre**, revu par le lead le 1er janvier 2027 :
+1. Application : 22, 23a, 23b, 24, 25.
+2. Préparation : 26, 27, 28.
+3. Contenu : 17 à 21, d'un bloc et le plus tard possible, car une fiche expire au bout de 90 jours.
+4. Lancement : 16, puis 29. Le 15 reste facultatif.
 
 **À prévoir :**
-- **Domaine :** à choisir avant le ticket 22. L'aperçu de partage et le référencement ont besoin de l'adresse définitive.
-- **90 jours :** une fiche vérifiée début janvier passe « À confirmer » début avril. Relire les plus anciennes juste avant le lancement.
+- **Domaine :** à choisir avant le ticket 25. Jusque-là, l'adresse du site tient dans un seul réglage.
+- **Maroc, à vérifier en premier :** l'import de Wikipédia dit « sans visa », mais la presse signale une autorisation électronique pour les Sénégalais depuis septembre 2025. À trancher avec une page officielle.
+- **Turquie :** visa en ambassade, mais e-visa possible avec un visa ou un titre de séjour Schengen, américain, britannique ou irlandais. Un bon essai pour le modèle de fiche.
+- **Sites officiels fermés aux programmes :** le lead ouvre la page et en copie le texte. C'est le cas du Maroc et de France-Visas.
 
 ## 18. À trancher par le lead
 
 1. **Dépôt public ou privé :** tranché le 31 décembre 2026, dépôt public. La protection des branches est donc gratuite.
 2. **Compte Cloudflare :** à créer par toi, avec un jeton limité à ce projet.
 3. **Territoires contestés :** tranché le 31 décembre 2026, voir la section 6.
-4. **Nom de domaine :** à choisir avant le ticket 22, après vérification de la marque à l'INPI et à l'OAPI.
+4. **Nom de domaine :** à choisir avant le ticket 25, après vérification de la marque à l'INPI et à l'OAPI.
 
 ## Sources
 

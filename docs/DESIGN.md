@@ -246,6 +246,12 @@ Toujours en encre ou en gris, jamais dans une couleur de niveau. L'état figure 
 - Fond `--sea` en clair, `--surface` en sombre. Icône à gauche, texte en encre.
 - Dit ce qui se passe, puis ce que l'on peut faire. Un seul bouton au maximum.
 
+### Partage
+- « Partager », en haut à droite du bandeau d'une fiche, en face de « Retour à la liste ». Absent sans JavaScript.
+- Sur téléphone, le menu du système. Sur ordinateur, le lien est copié et le libellé devient « Lien copié » pendant 3 secondes. Si la copie échoue, le lien s'affiche, déjà sélectionné.
+- Aperçu dans une messagerie : 1 200 × 630 px, couleur du niveau, nom du pays, symbole et niveau, règle et durée.
+- L'aperçu dit « Non vérifié » ou « À confirmer », jamais « Vérifié » : une messagerie le garde longtemps, et la fiche peut expirer entre-temps.
+
 ### Signalement
 - Deux champs : le problème, puis l'e-mail facultatif. Libellé et aide toujours visibles au-dessus du champ.
 - Champ : bord `--control` de 1,5 px, 54 px de haut au minimum.
@@ -344,7 +350,6 @@ Vouvoiement, phrases courtes, verbes d'action. On informe, on ne promet pas l'en
 
 ### Reste à dessiner
 1. Le survol, l'appui et l'envoi en cours des boutons.
-2. L'aperçu d'une fiche partagée sur WhatsApp.
 
 ### Particularité des maquettes
 Les symboles de la carte y suivent la taille de l'écran. Dans le code, appliquer la règle de la section 8 : taille fixe, 12 px au minimum.

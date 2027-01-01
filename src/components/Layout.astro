@@ -2,15 +2,24 @@
 import "@fontsource-variable/overpass";
 import latinFont from "@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2?url";
 import "../styles/global.css";
+import { SHARE_IMAGE_SIZE } from "../content/share";
 
 type Props = {
   title: string;
   description?: string;
   /** Asks search engines to ignore the page. */
   noindex?: boolean;
+  /** What a messaging app shows when the page is shared. */
+  preview?: {
+    title: string;
+    description: string;
+    /** Addresses inside the site. */
+    path: string;
+    image: string;
+  };
 };
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, preview } = Astro.props;
 // The scroll padding keeps the focus above the action bar of small screens.
 ---
 
@@ -32,6 +41,30 @@ const { title, description, noindex = false } = Astro.props;
     <link rel="icon" href="/favicon.ico" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
+    {preview && (
+      <>
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Toukivisa" />
+        <meta property="og:locale" content="fr_FR" />
+        <meta property="og:title" content={preview.title} />
+        <meta property="og:description" content={preview.description} />
+        <meta property="og:url" content={new URL(preview.path, Astro.site)} />
+        <meta
+          property="og:image"
+          content={new URL(preview.image, Astro.site)}
+        />
+        <meta
+          property="og:image:width"
+          content={String(SHARE_IMAGE_SIZE.width)}
+        />
+        <meta
+          property="og:image:height"
+          content={String(SHARE_IMAGE_SIZE.height)}
+        />
+        <meta property="og:image:alt" content={preview.title} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
   </head>
   <body class="bg-background font-sans text-body text-ink">
     <slot />

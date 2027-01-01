@@ -1,0 +1,45 @@
+---
+import type { Share } from "../content/share";
+import Icon from "./Icon.astro";
+
+type Props = {
+  share: Share;
+  /** The day of the verification, when there is a sheet. */
+  verifiedOn: string | undefined;
+};
+
+const { share, verifiedOn } = Astro.props;
+---
+
+{/* Hidden until islands/share.ts is ready. */}
+<button
+  type="button"
+  data-list="share"
+  data-title={share.title}
+  data-message={share.message}
+  data-outdated-message={share.outdatedMessage}
+  data-verified={verifiedOn}
+  class="inline-flex min-h-11 cursor-pointer items-center gap-2.5 text-secondary font-bold"
+  hidden
+>
+  <Icon name="share" />
+  <span data-list="share-label">Partager</span>
+</button>
+<p role="status" data-list="share-status" class="sr-only"></p>
+{/* Only when the browser refuses to copy. */}
+<label
+  data-list="share-link"
+  class="basis-full pt-2 text-secondary font-bold"
+  hidden
+>
+  Copiez ce lien&nbsp;:
+  <input
+    type="text"
+    data-list="share-address"
+    readonly
+    class="mt-1 block min-h-11 w-full max-w-text rounded border-thin border-current bg-transparent px-3 font-normal"
+  />
+</label>
+<script>
+  import "../islands/share";
+</script>
