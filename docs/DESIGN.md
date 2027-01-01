@@ -100,7 +100,7 @@ Elles sont appliquées dans [`src/styles/global.css`](../src/styles/global.css).
 | Style | Mobile | Ordinateur | Interligne | Graisse |
 |---|---|---|---|---|
 | Nom du pays | 46 px | 44 à 92 px, fluide | 1 à 1,05 | 800 |
-| Titre d'accueil | 31 px | 46 px | 1,1 | 800 |
+| Titre d'accueil | 24 px | 31 px | 1,1 | 800 |
 | Chiffre clé | 22 px | 40 px | 1,15 | 800 |
 | Titre de section | 24 px | 24 px | 1,2 | 800 |
 | Phrase du bandeau | 18 px | 20 px | 1,45 | 400 |
@@ -125,7 +125,7 @@ Elles sont appliquées dans [`src/styles/global.css`](../src/styles/global.css).
 - **Marges de page :** 20 px sur mobile, 32 px sur ordinateur.
 - **Entre deux sections :** 36 px sur mobile, 40 px sur ordinateur.
 - **Largeur maximale d'une fiche :** 1 120 px.
-- **Rayon :** 12 px pour les boutons, champs et cartes. 7 px pour le cadre intérieur du tampon seulement.
+- **Rayon :** 12 px pour les boutons et cartes, 22 px pour le panneau de liste, la carte du monde et la fenêtre des filtres. Le champ de recherche, les choix et le bouton « Carte » sont en pilule. 7 px pour le cadre intérieur du tampon seulement.
 - **Bordures :** 1 px pour séparer, 1,5 px pour un contrôle, 2 px sous un titre de section.
 - **Ombres :** aucune. Une carte posée sur la carte du monde se détache par une bordure encre de 1,5 px.
 
@@ -136,9 +136,9 @@ Validées le 31 décembre 2026. Le grand tampon apparaît à partir de 1 100 px,
 
 | Largeur | Accueil | Fiche |
 |---|---|---|
-| Moins de 768 px | Une colonne, carte ou liste, onglets en bas | Une colonne, action fixe en bas |
-| 768 à 1 099 px | Recherche et filtres, puis carte, puis liste | Une colonne centrée |
-| 1 100 px et plus | Recherche et liste à gauche, carte fixe à droite | Démarches à gauche, action et sources à droite |
+| Moins de 768 px | Carte en plein écran, liste en panneau qui défile par-dessus | Une colonne, action fixe en bas |
+| 768 à 1 099 px | Comme sur mobile, avec des pays sur deux colonnes | Une colonne centrée |
+| 1 100 px et plus | Recherche et pays sur deux colonnes à gauche (46 %), carte fixe à droite | Démarches à gauche, action et sources à droite |
 
 ## 5. Les deux signatures
 
@@ -176,25 +176,32 @@ Hauteur minimale de toute zone tactile : **44 px**.
 États **[Proposé]** : survol, fond légèrement modifié ; appui, réduction à 98 % ; désactivé, à éviter, sinon expliquer pourquoi ; en cours, le libellé change (« Envoi… ») et la largeur reste stable.
 
 ### Recherche
-- 54 px de haut sur mobile, 60 px sur ordinateur, loupe à gauche.
+- 54 px de haut, loupe à gauche, bouton des filtres à droite. Sous 1 100 px, il flotte sur la carte avec les niveaux.
 - Texte d'exemple : « Pays ou ville ». Nom accessible : « Rechercher un pays ou une ville ».
 - Résultats dès la première lettre, sans tenir compte des accents.
-- Sur mobile, les résultats remplacent la carte. Le champ reste en place.
-- Hors d'un bandeau coloré, le champ a un bord `--control` de 1,5 px.
+- Sous 1 100 px, le panneau de liste remonte sous le champ dès qu'on écrit, et redescend quand le champ est vidé.
+- Le champ a un bord encre de 1,5 px, pour se détacher de la carte sans ombre.
 - Quand une ville ou un autre nom a été trouvé, la ligne le montre : « Émirats arabes unis (Dubaï) ».
-- Sous le champ, « Suggestions : » propose un pays et deux villes, en liens soulignés de 44 px de haut. Ils changent à chaque ouverture de la page. Un appui lance la recherche.
-- Pendant la saisie, les suggestions, l'introduction et la légende se masquent, pour garder les résultats au-dessus du clavier. À partir de 1 100 px, la légende reste, puisque la carte reste aussi.
+- Quand le champ est actif et vide, « Suggestions : » propose dessous un pays et deux villes, en liens soulignés de 44 px de haut. Ils changent à chaque ouverture de la page. Un appui lance la recherche.
+- Pendant la saisie, les suggestions et l'introduction se masquent, pour garder les résultats au-dessus du clavier. Les niveaux restent en place.
 - Sans JavaScript, ou si le script ne se charge pas, le champ n'apparaît pas et la liste reste complète.
 
 ### Filtre de niveau
-- Forme et nom, au-dessus de la liste. Il sert aussi de légende. Un niveau sans aucun pays n'y figure pas.
+- Forme et nom, sous la recherche. Sous 1 100 px, ils défilent sur une seule ligne. Il sert aussi de légende. Un niveau sans aucun pays n'y figure pas.
 - Au repos : fond de la page et bord de la couleur du niveau. Actif : aplat plein, case cochée pour les lecteurs d'écran.
 - Un second appui le retire. Plusieurs niveaux s'additionnent. Sur la carte, les autres niveaux passent à 15 % d'opacité.
 
 ### Ligne de pays
-- Forme du niveau, nom, règle en une ligne, état de confiance à droite. 60 px au minimum.
+- Silhouette du pays, nom, règle en une ligne, puis niveau (forme et nom) et état de confiance. 76 px de silhouette en ligne, 148 px de haut en carte à partir de 768 px.
+- La silhouette est dans la couleur du niveau, sur la même couleur à 14 %. Elle réutilise le tracé de la carte, sans l'envoyer deux fois. Un pays trop petit pour la carte montre la forme de son niveau.
 - Toute la ligne est cliquable.
 - L'état y est une étiquette courte : « Vérifié », sans la date, qui figure sur la fiche. Une durée inconnue n'y est pas écrite.
+
+### Panneau de liste
+- Sous 1 100 px, il laisse voir la carte et montre le titre et le nombre de pays. C'est le défilement normal de la page : rien à apprendre, rien à bloquer.
+- Un lien vers une recherche ouvre le panneau sur ses résultats. Un niveau choisi plus bas dans la liste ramène à son début.
+- Quand il couvre la carte, un bouton « Carte » en bas de l'écran y ramène.
+- Sans JavaScript, la carte est en haut et la liste complète dessous.
 
 ### Aperçu sur la carte
 - Nom, niveau, une phrase, bouton « Voir les conditions ».
@@ -227,10 +234,9 @@ Hauteur minimale de toute zone tactile : **44 px**.
 Toujours en encre ou en gris, jamais dans une couleur de niveau. L'état figure aussi dans le bandeau de la fiche, à côté du tampon, pour être lu sans défiler.
 
 ### Autres filtres
-- Région, durée minimale, fiches vérifiées uniquement, dans un bloc qui s'ouvre sous la recherche, sur mobile comme sur ordinateur.
-- Son titre indique le nombre de choix actifs, sans les niveaux, toujours visibles : « Filtres (2) ». « Tout effacer » efface aussi la recherche.
-- En bas du bloc, un bouton annonce le résultat : « Voir 4 pays ». Il ferme le bloc et amène à la liste. « Tout effacer » reste à côté.
-- Les onglets « Carte, Liste, Filtres » arrivent avec la carte.
+- Région, durée minimale, fiches vérifiées uniquement, dans une fenêtre ouverte par le bouton du champ. En bas de l'écran sur mobile, au centre au-delà. Échap ou un appui à côté la ferme.
+- Le bouton indique le nombre de choix actifs, sans les niveaux, toujours visibles : « (2) ». « Tout effacer » efface aussi la recherche.
+- En bas de la fenêtre, un bouton annonce le résultat : « Voir 4 pays ». Il ferme la fenêtre et amène à la liste. « Tout effacer » reste à côté.
 - Un pays sans durée connue est masqué dès qu'une durée est choisie, et l'écran le dit.
 
 ### Message d'information
@@ -247,12 +253,11 @@ Toujours en encre ou en gris, jamais dans une couleur de niveau. L'état figure 
 
 ## 8. Carte
 
-- Pays colorés par niveau, contour blanc. Le Sénégal est en encre, avec son nom.
+- Pays colorés par niveau, contour de la couleur de la mer. La couleur est à 52 % sur `--land`, pour laisser ressortir les symboles et les noms. Le Sénégal est en encre, avec son nom.
 - Pays sélectionné : contour encre de 3 px et nom affiché.
 - **Les symboles gardent la même taille à l'écran** quel que soit le zoom : 12 px au minimum. Sans la place nécessaire, on les masque et la liste prend le relais.
 - Petits pays : la forme du niveau dans sa couleur, entourée de blanc (d'encre en thème sombre), avec une zone tactile de 44 px.
-- **Cadrage :** sur mobile, l'Afrique, l'Europe et le Moyen-Orient. À partir de 768 px, le monde entier. À partir de 1 100 px, la carte occupe la moitié droite et ne défile pas.
-- Pendant une recherche sur mobile, la carte se masque pour laisser la place aux résultats.
+- **Cadrage :** l'Afrique au centre, assez grande pour lire les pays. La carte dépasse de l'écran : tant qu'elle ne se déplace pas (ticket 13b), les autres pays se trouvent par la liste.
 - Les noms ne recouvrent ni un autre nom, ni un symbole.
 - La carte n'est jamais le seul accès à une information. Si elle ne charge pas, la liste s'affiche.
 - **Frontières :** le fond représente à part des territoires dont le statut est contesté, comme le Sahara occidental et le Kosovo. Le Sahara occidental reste neutre, avec la mention « Statut contesté ». Le Kosovo s'affiche comme les autres pays. Voir [ARCHITECTURE.md](ARCHITECTURE.md), section 6.
@@ -330,10 +335,8 @@ Vouvoiement, phrases courtes, verbes d'action. On informe, on ne promet pas l'en
 ## 15. Écarts connus et décisions
 
 ### Reste à dessiner
-1. Les écrans de largeur intermédiaire, de 768 à 1 099 px.
-2. Les onglets du bas sur mobile, avec la carte.
-3. Le survol, l'appui et l'envoi en cours des boutons.
-4. L'aperçu d'une fiche partagée sur WhatsApp.
+1. Le survol, l'appui et l'envoi en cours des boutons.
+2. L'aperçu d'une fiche partagée sur WhatsApp.
 
 ### Particularité des maquettes
 Les symboles de la carte y suivent la taille de l'écran. Dans le code, appliquer la règle de la section 8 : taille fixe, 12 px au minimum.

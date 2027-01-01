@@ -28,11 +28,13 @@ function one<T extends HTMLElement>(part: string): T {
   return element;
 }
 
+const page = one("page");
+const bar = one("bar");
 const form = one<HTMLFormElement>("form");
 const input = one<HTMLInputElement>("input");
 const levels = one<HTMLFieldSetElement>("levels");
-const filters = one<HTMLDetailsElement>("filters");
-const filterSummary = one("filter-summary");
+const filters = one<HTMLDialogElement>("filters");
+const openFilters = one("open-filters");
 const filterCount = one("filter-count");
 const suggestions = one("suggestions");
 const introduction = one("introduction");
@@ -114,9 +116,9 @@ function show(criteria: Criteria): void {
     Number(criteria.verifiedOnly);
   filterCount.textContent = active > 0 ? ` (${active})` : "";
 
-  introduction.hidden = criteria.query !== "";
-  // On a wide screen, the map is beside the list.
-  map.classList.toggle("max-lg:hidden", criteria.query !== "");
+  const isSearching = criteria.query !== "";
+  introduction.hidden = isSearching;
+  suggestions.hidden = isSearching;
 
   const relaxation =
     shown.size === 0
@@ -132,7 +134,7 @@ function show(criteria: Criteria): void {
       fillForm({ ...relaxation.filters, query: criteria.query });
       update();
       // This button is now hidden. The field would open the keyboard.
-      filterSummary.focus();
+      openFilters.focus();
     };
   }
 }
@@ -144,34 +146,44 @@ function update(): void {
   history.replaceState(null, "", addressOf(criteria));
 }
 
-/**
- * Brings the results closer to the field, above the keyboard of a phone.
- * Only when the text changes: a control just pressed must not disappear.
- */
-function makeRoom(): void {
-  const isSearching = input.value !== "";
-  suggestions.hidden = isSearching;
-  // Beside the map of a wide screen, the levels are its legend.
-  levels.classList.toggle(
-    "max-lg:hidden",
-    isSearching && !levels.querySelector(":checked"),
-  );
+/** From the bar to the list: zero when the list covers the map. */
+const gap = () => results.getBoundingClientRect().top - bar.offsetHeight;
+
+const toListStart = () => gap() + window.scrollY;
+
+/** Moves the list of a small screen over the map, or back under it. */
+function moveList(open: boolean): void {
+  const isCalm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({
+    top: open ? toListStart() : 0,
+    behavior: isCalm ? "auto" : "smooth",
+  });
+}
+
+/** When the text changes: the results must be above the keyboard of a phone. */
+function followText(): void {
+  moveList(input.value !== "");
 }
 
 const suggested = pickSuggestions(Math.random);
 for (const [index, button] of all("suggestion").entries()) {
   const name = suggested[index] ?? "";
   button.textContent = name;
+  // Safari gives no focus to a pressed button: the field must keep it.
+  button.addEventListener("mousedown", (event) => {
+    event.preventDefault();
+  });
   button.addEventListener("click", () => {
     input.value = name;
     update();
+    followText();
+    input.focus();
   });
 }
 
 for (const button of all("clear")) {
   button.addEventListener("click", () => {
     form.reset();
-    makeRoom();
     update();
     if (!button.checkVisibility()) input.focus();
   });
@@ -179,29 +191,68 @@ for (const button of all("clear")) {
 
 // The levels belong to the form, but are not inside it in the page.
 form.addEventListener("input", update);
-levels.addEventListener("input", update);
-input.addEventListener("input", makeRoom);
+levels.addEventListener("input", () => {
+  update();
+  // Chosen far down a longer list: back to the first of the countries left.
+  if (gap() < 0) window.scrollTo({ top: toListStart() });
+});
+input.addEventListener("input", followText);
 one("show-results").addEventListener("click", () => {
-  filters.open = false;
-  results.scrollIntoView();
+  filters.close();
+  moveList(true);
   results.focus({ preventScroll: true });
 });
+openFilters.addEventListener("click", () => {
+  filters.showModal();
+});
+filters.addEventListener("click", ({ target }) => {
+  // Its content fills it: a click on the dialog itself is outside of it.
+  if (target === filters) filters.close();
+});
+one("show-map").addEventListener("click", () => {
+  moveList(false);
+  map.focus({ preventScroll: true });
+});
+
+const followScroll = () => page.toggleAttribute("data-open", gap() <= 1);
+window.addEventListener("scroll", followScroll, { passive: true });
+window.addEventListener("resize", followScroll);
 form.addEventListener("submit", (event) => {
   event.preventDefault();
 });
 
+/** On a small screen, the levels scroll sideways. */
+function showChosenLevel(): void {
+  const chip = levels.querySelector(":checked")?.closest("label");
+  const line = chip?.parentElement;
+  if (!chip || !line) return;
+  line.scrollLeft +=
+    chip.getBoundingClientRect().left - line.getBoundingClientRect().left;
+}
+
 function showAddress(): void {
   const criteria = parseCriteria(new URLSearchParams(location.search));
   fillForm(criteria);
-  makeRoom();
   show(criteria);
+  showChosenLevel();
 }
 
+levels.disabled = false;
+form.classList.remove("invisible");
+page.toggleAttribute("data-ready", true);
 showAddress();
+
+// A link to a search shows its results. The browser itself restores the place
+// of a visitor who comes back.
+const [visit] = performance.getEntriesByType("navigation");
+const isNew =
+  visit instanceof PerformanceNavigationTiming && visit.type === "navigate";
+if (isNew && input.value !== "" && location.hash === "") {
+  window.scrollTo({ top: toListStart() });
+}
+followScroll();
+
 // The browser may change the controls when the visitor returns.
 window.addEventListener("pageshow", showAddress);
 // Going back can also stay in the page, after a link such as "#sources".
 window.addEventListener("popstate", showAddress);
-
-levels.disabled = false;
-form.classList.remove("invisible");

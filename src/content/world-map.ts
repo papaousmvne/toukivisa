@@ -6,40 +6,27 @@ import {
   type Point,
 } from "./country-outlines";
 
-export const MAP_WIDTH = 1000;
-export const MAP_HEIGHT = 432;
+// Fine enough for the map to be enlarged, in whole numbers to stay light.
+export const MAP_WIDTH = 4000;
+export const MAP_HEIGHT = 1728;
 
-// The scale is in pixels per map unit, on the narrowest screen of each view.
-const WIDE_VIEW = {
-  x: 0,
-  y: 0,
-  width: MAP_WIDTH,
-  height: MAP_HEIGHT,
-  scale: 550 / MAP_WIDTH,
-};
-/** The part shown on a phone. WorldMap.astro repeats it in its classes. */
-const PHONE_VIEW = { x: 400, y: 70, width: 250, height: 280, scale: 360 / 250 };
-
+// Pixels per map unit on the smallest map, see its width in WorldMap.astro.
+const SMALLEST_SCALE = 1440 / MAP_WIDTH;
 // In pixels: a symbol of 12 px and a thin margin around it.
 const SYMBOL_RADIUS = 7;
 const SYMBOL_GAP = 16;
 
-type MapSymbol = {
-  x: number;
-  y: number;
-  /** Where there is enough room for it. */
-  onPhone: boolean;
-  onWide: boolean;
-};
-
-type MapCountry<T> = {
+export type MapCountry<T> = {
   country: T;
   /** Null when it is too small for this map: its symbol stands for it. */
   path: string | null;
-  symbol: MapSymbol;
+  /** The viewBox of its main land, to show the country alone. */
+  frame: string | null;
+  symbol: { x: number; y: number; hasRoom: boolean };
 };
 
-type WorldMap<T> = {
+export type WorldMap<T> = {
+  /** In the order of the given countries. */
   countries: MapCountry<T>[];
   /** Places without any rule, drawn without a level. */
   neutral: string;
@@ -53,7 +40,7 @@ const ANTARCTICA = "010";
 export const projection = geoNaturalEarth1().fitWidth(MAP_WIDTH, {
   type: "Sphere",
 });
-projection.translate([MAP_WIDTH / 2, 252]);
+projection.translate([MAP_WIDTH / 2, MAP_WIDTH * 0.252]);
 const pathOf = geoPath(projection);
 
 const isSame = (a: Point, b: Point) => a[0] === b[0] && a[1] === b[1];
@@ -143,18 +130,21 @@ function widestPoint(shape: GeoPermissibleObjects) {
   return best;
 }
 
-/** The symbol must not be cut by the edge of the view. */
-function isInView([x, y]: Point, view: typeof WIDE_VIEW): boolean {
-  const margin = SYMBOL_RADIUS / view.scale;
-  return (
-    x >= view.x + margin &&
-    x <= view.x + view.width - margin &&
-    y >= view.y + margin &&
-    y <= view.y + view.height - margin
+/** Around the largest land only: some islands are at the end of the world. */
+function frameOf(shape: GeoPermissibleObjects): string {
+  const boxes = ringsOf(shape, projection).map((ring) => {
+    const [[x, y], [right, bottom]] = geoPath().bounds({
+      type: "LineString",
+      coordinates: ring,
+    });
+    return { x, y, width: right - x, height: bottom - y };
+  });
+  const [main] = boxes.toSorted(
+    (a, b) => b.width * b.height - a.width * a.height,
   );
+  if (!main) throw new Error("A country of the map has no outline");
+  return [main.x, main.y, main.width, main.height].map(Math.round).join(" ");
 }
-
-const round = (value: number) => Math.round(value * 10) / 10;
 
 /** Places on the map the countries found by their outlineId. */
 export function buildWorldMap<T extends { outlineId: string }>(
@@ -163,51 +153,45 @@ export function buildWorldMap<T extends { outlineId: string }>(
   const outlines = readOutlines();
   const mainIsland = readMainIslands();
 
-  const drawn: MapCountry<T>[] = [];
-  const small: { country: T; point: Point }[] = [];
-  for (const country of countries) {
-    const { outlineId } = country;
-    const outline = outlines.get(outlineId);
-    outlines.delete(outlineId);
+  const placed = countries.map((country): MapCountry<T> => {
+    const outline = outlines.get(country.outlineId);
+    outlines.delete(country.outlineId);
     if (outline) {
       const { point, room } = widestPoint(outline);
-      const [x, y] = point;
-      const symbol = {
-        x: round(x),
-        y: round(y),
-        onPhone:
-          room * PHONE_VIEW.scale >= SYMBOL_RADIUS &&
-          isInView(point, PHONE_VIEW),
-        onWide: room * WIDE_VIEW.scale >= SYMBOL_RADIUS,
+      return {
+        country,
+        path: draw(outline),
+        frame: frameOf(outline),
+        symbol: {
+          x: Math.round(point[0]),
+          y: Math.round(point[1]),
+          hasRoom: room * SMALLEST_SCALE >= SYMBOL_RADIUS,
+        },
       };
-      drawn.push({ country, path: draw(outline), symbol });
-      continue;
     }
-    const island = mainIsland(outlineId);
-    if (!island) throw new Error(`The map has no place for ${outlineId}`);
-    small.push({ country, point: pathOf.centroid(island) });
-  }
+    const island = mainIsland(country.outlineId);
+    if (!island) {
+      throw new Error(`The map has no place for ${country.outlineId}`);
+    }
+    const [x, y] = pathOf.centroid(island).map(Math.round) as Point;
+    return {
+      country,
+      path: null,
+      frame: null,
+      symbol: { x, y, hasRoom: false },
+    };
+  });
 
   // The small countries take the room that is left, in a fixed order.
-  const placed = drawn.map(({ symbol }) => symbol);
-  const placedSmall = small.map(({ country, point }): MapCountry<T> => {
-    const [x, y] = point;
-    const isFree = (view: "onPhone" | "onWide", scale: number) =>
-      placed.every(
-        (other) =>
-          !other[view] ||
-          Math.hypot(other.x - x, other.y - y) * scale >= SYMBOL_GAP,
-      );
-    const symbol: MapSymbol = {
-      x: round(x),
-      y: round(y),
-      onPhone:
-        isInView(point, PHONE_VIEW) && isFree("onPhone", PHONE_VIEW.scale),
-      onWide: isInView(point, WIDE_VIEW) && isFree("onWide", WIDE_VIEW.scale),
-    };
-    placed.push(symbol);
-    return { country, path: null, symbol };
-  });
+  for (const { path, symbol } of placed) {
+    if (path !== null) continue;
+    symbol.hasRoom = placed.every(
+      ({ symbol: other }) =>
+        !other.hasRoom ||
+        Math.hypot(other.x - symbol.x, other.y - symbol.y) * SMALLEST_SCALE >=
+          SYMBOL_GAP,
+    );
+  }
 
   const senegal = outlines.get(SENEGAL);
   if (!senegal) throw new Error("The map has no Senegal");
@@ -216,12 +200,12 @@ export function buildWorldMap<T extends { outlineId: string }>(
   outlines.delete(ANTARCTICA);
 
   return {
-    countries: [...drawn, ...placedSmall],
+    countries: placed,
     neutral: [...outlines.values()].map(draw).join(""),
     senegal: {
       path: draw(senegal),
-      labelX: round(left),
-      labelY: round(bottom),
+      labelX: Math.round(left),
+      labelY: Math.round(bottom),
     },
   };
 }

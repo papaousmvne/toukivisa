@@ -31,6 +31,8 @@
   --banner-difficult: #b01f35;
   --banner-impossible: #5d5468;
   --on-banner: #ffffff;
+  /* Darkens the page behind a dialog, in both themes. */
+  --veil: #14121a99;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -81,6 +83,7 @@
   --color-banner-difficult: var(--banner-difficult);
   --color-banner-impossible: var(--banner-impossible);
   --color-on-banner: var(--on-banner);
+  --color-veil: var(--veil);
 
   --font-sans: "Overpass Variable", "Helvetica Neue", Arial, sans-serif;
   --font-weight-normal: 400;
@@ -138,6 +141,12 @@
   --container-text: 32em;
 
   --radius: 12px;
+  /* What a small screen shows of the list under the map. */
+  --spacing-peek: min(12rem, 30svh);
+  /* The width of the list beside the map. */
+  --spacing-list: 46%;
+
+  --radius-panel: 22px;
   --radius-stamp: 7px;
   --border-width-thin: 1.5px;
 }

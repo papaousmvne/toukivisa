@@ -4,70 +4,73 @@ import { MINIMUM_STAYS, REGION_SLUGS } from "../content/list-address";
 import { REGIONS } from "../domain/region";
 import { BUTTON_CLASSES } from "./button-classes";
 import FilterChip from "./FilterChip.astro";
-import Icon from "./Icon.astro";
 ---
 
-<details data-list="filters">
-  <summary
-    data-list="filter-summary"
-    class="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded text-secondary font-bold [&::-webkit-details-marker]:hidden"
-  >
-    <Icon name="filters" />
-    <span>
-      Filtres<span data-list="filter-count"></span>
-    </span>
-  </summary>
-  <div class="flex flex-col gap-5 pt-3 pb-2">
-    <fieldset class="min-w-0">
-      <legend class="pb-2 font-bold">Région</legend>
-      <div class="flex flex-wrap gap-2">
-        {REGIONS.map((region) => (
-          <FilterChip
-            type="checkbox"
-            name="region"
-            value={REGION_SLUGS[region]}
-          >
-            {REGION_LABELS[region]}
+<dialog
+  data-list="filters"
+  aria-labelledby="filters-title"
+  class="m-auto max-h-[90svh] w-full max-w-text overflow-y-auto rounded-panel border-thin border-ink bg-background text-ink backdrop:bg-veil max-md:mb-0 max-md:max-w-none max-md:rounded-b-none"
+>
+  <div class="p-5 md:p-7">
+    <h2 id="filters-title" class="text-section font-extrabold">
+      Filtres
+    </h2>
+    <div class="flex flex-col gap-5 pt-4">
+      <fieldset class="min-w-0">
+        <legend class="pb-2 font-bold">Région</legend>
+        <div class="flex flex-wrap gap-2">
+          {REGIONS.map((region) => (
+            <FilterChip
+              type="checkbox"
+              name="region"
+              value={REGION_SLUGS[region]}
+            >
+              {REGION_LABELS[region]}
+            </FilterChip>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset class="min-w-0" aria-describedby="stay-help">
+        <legend class="pb-2 font-bold">Durée minimale du séjour</legend>
+        <div class="flex flex-wrap gap-2">
+          <FilterChip type="radio" name="duree" value="" checked>
+            Toutes
           </FilterChip>
-        ))}
-      </div>
-    </fieldset>
-    <fieldset class="min-w-0" aria-describedby="stay-help">
-      <legend class="pb-2 font-bold">Durée minimale du séjour</legend>
+          {MINIMUM_STAYS.map((days) => (
+            <FilterChip type="radio" name="duree" value={String(days)}>
+              {days}&nbsp;jours
+            </FilterChip>
+          ))}
+        </div>
+        <p id="stay-help" class="pt-2 text-secondary text-ink-muted">
+          Un pays sans durée connue est masqué dès que vous choisissez une
+          durée. C'est le cas de la plupart des pays.
+        </p>
+      </fieldset>
       <div class="flex flex-wrap gap-2">
-        <FilterChip type="radio" name="duree" value="" checked>
-          Toutes
+        <FilterChip type="checkbox" name="verifie" value="oui">
+          {VERIFIED_ONLY_LABEL}
         </FilterChip>
-        {MINIMUM_STAYS.map((days) => (
-          <FilterChip type="radio" name="duree" value={String(days)}>
-            {days}&nbsp;jours
-          </FilterChip>
-        ))}
       </div>
-      <p id="stay-help" class="pt-2 text-secondary text-ink-muted">
-        Un pays sans durée connue est masqué dès que vous choisissez une durée.
-        C'est le cas de la plupart des pays.
-      </p>
-    </fieldset>
-    <div class="flex flex-wrap gap-2">
-      <FilterChip type="checkbox" name="verifie" value="oui">
-        {VERIFIED_ONLY_LABEL}
-      </FilterChip>
-    </div>
-    <div class="flex flex-wrap items-center gap-3">
-      <button
-        type="button"
-        data-list="show-results"
-        class={BUTTON_CLASSES.primary}
-      >
-        <span>
-          Voir <span data-list="count" />
-          &nbsp;pays
-        </span>
-      </button>
-      <button type="button" data-list="clear" class={BUTTON_CLASSES.secondary}>
-        Tout effacer
-      </button>
+      <div class="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          data-list="show-results"
+          class={BUTTON_CLASSES.primary}
+        >
+          <span>
+            Voir <span data-list="count" />
+            &nbsp;pays
+          </span>
+        </button>
+        <button
+          type="button"
+          data-list="clear"
+          class={BUTTON_CLASSES.secondary}
+        >
+          Tout effacer
+        </button>
+      </div>
     </div>
   </div>
-</details>
+</dialog>
