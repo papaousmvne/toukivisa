@@ -36,7 +36,7 @@ test.describe("without JavaScript", () => {
 
     await expect(
       page.getByRole("link", {
-        name: /^Maroc Facile\. Sans visa.* Non vérifié$/,
+        name: /^Maroc Sans visa.* Facile Non vérifié$/,
       }),
     ).toBeVisible();
   });

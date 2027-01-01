@@ -13,7 +13,8 @@ import {
 
 const countOf = async (page: Page) =>
   Number.parseInt((await page.getByRole("status").textContent()) ?? "");
-const summaryOf = (page: Page) => page.locator("summary");
+const openFilters = (page: Page) =>
+  page.getByRole("button", { name: /^Filtres/ });
 const chip = (page: Page, name: string) =>
   page.locator("label").filter({ hasText: name });
 const backOf = (page: Page) =>
@@ -30,7 +31,7 @@ test("levels add up, and combine with a region", async ({ page }) => {
   const easy = await countOf(page);
   await chip(page, "Simple").click();
   const easyOrSimple = await countOf(page);
-  await summaryOf(page).click();
+  await openFilters(page).click();
   await chip(page, "Afrique").click();
   const inAfrica = await countOf(page);
 
@@ -39,7 +40,7 @@ test("levels add up, and combine with a region", async ({ page }) => {
   expect(inAfrica).toBeLessThan(easyOrSimple);
   expect(inAfrica).toBeGreaterThan(0);
   await expect(rowsOf(page)).toHaveCount(inAfrica);
-  await expect(summaryOf(page)).toHaveText("Filtres (1)");
+  await expect(openFilters(page)).toHaveText("Filtres (1)");
   await expect(page).toHaveURL("/?niveau=facile,simple&region=afrique");
 
   await clear(page).click();
@@ -90,7 +91,7 @@ test("no result proposes the best filter to remove", async ({ page }) => {
 
   await expect(namesOf(page)).toHaveText(["Maroc"]);
   await expect(page).toHaveURL("/?q=maroc&niveau=facile");
-  await expect(summaryOf(page)).toBeFocused();
+  await expect(openFilters(page)).toBeFocused();
 });
 
 test("a country leads back to the same list", async ({ page }) => {
@@ -155,15 +156,11 @@ test("the levels stay in place when the last one is removed", async ({
   await expect(page).toHaveURL("/?q=guinee");
   await expect(easy).toBeFocused();
   await expect(chip(page, "Simple")).toBeVisible();
-
-  // Typing makes room for the results again.
-  await page.getByRole("searchbox").fill("guin");
-  await expect(chip(page, "Simple")).toBeHidden();
 });
 
 test("a button gives the result and leads to the list", async ({ page }) => {
   await page.goto("/");
-  await summaryOf(page).click();
+  await openFilters(page).click();
   await chip(page, "Afrique").click();
   const count = await countOf(page);
   await page.getByRole("button", { name: `Voir ${count} pays` }).click();
@@ -175,11 +172,34 @@ test("a button gives the result and leads to the list", async ({ page }) => {
   ).toBeFocused();
 });
 
+test("the filters close and give the focus back", async ({ page }) => {
+  const dialog = page.getByRole("dialog", { name: "Filtres" });
+  await page.goto("/");
+  for (const close of [
+    () => page.keyboard.press("Escape"),
+    () => page.mouse.click(5, 5),
+  ]) {
+    await openFilters(page).click();
+    await expect(dialog).toBeVisible();
+    await close();
+    await expect(dialog).toBeHidden();
+    await expect(openFilters(page)).toBeFocused();
+  }
+});
+
+test("a tap between the filters keeps them open", async ({ page }) => {
+  const dialog = page.getByRole("dialog", { name: "Filtres" });
+  await page.goto("/");
+  await openFilters(page).click();
+  await dialog.click({ position: { x: 8, y: 80 } });
+
+  await expect(dialog).toBeVisible();
+});
+
 test("the filters work with the keyboard", async ({ page }) => {
   await page.goto("/");
-  await summaryOf(page).focus();
+  await openFilters(page).focus();
   await page.keyboard.press("Enter");
-  await page.keyboard.press("Tab");
   await page.keyboard.press("Space");
   await expect(page).toHaveURL("/?region=afrique");
 
@@ -207,7 +227,7 @@ for (const viewport of [PHONE, DESKTOP]) {
       await page.setViewportSize(viewport);
       await page.emulateMedia({ colorScheme });
       await page.goto("/?niveau=facile,difficile&region=asie&duree=90");
-      await summaryOf(page).click();
+      await openFilters(page).click();
 
       expect(await accessibilityViolations(page)).toEqual([]);
       expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
@@ -218,7 +238,7 @@ for (const viewport of [PHONE, DESKTOP]) {
 test("large text does not scroll sideways", async ({ page }) => {
   await page.goto("/?niveau=facile&region=asie&q=maroc");
   await enlargeText(page);
-  await summaryOf(page).click();
+  await openFilters(page).click();
 
   expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
 });
@@ -231,6 +251,6 @@ test.describe("without JavaScript", () => {
 
     await expect(chip(page, "Facile")).toBeVisible();
     await expect(page.getByRole("checkbox", { name: "Facile" })).toBeDisabled();
-    await expect(summaryOf(page)).toBeHidden();
+    await expect(openFilters(page)).toBeHidden();
   });
 });

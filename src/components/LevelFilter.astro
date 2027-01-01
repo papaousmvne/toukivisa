@@ -12,16 +12,16 @@ const { levels } = Astro.props;
 ---
 
 {/* Disabled until islands/country-list.ts is ready: it is then a legend. */}
-<fieldset data-list="levels" class="group min-w-0 pt-5" disabled>
+<fieldset data-list="levels" class="group min-w-0" disabled>
   <legend class="sr-only">Niveau</legend>
-  <div class="flex flex-wrap gap-2 group-disabled:gap-x-6">
+  <div class="pointer-events-auto flex flex-wrap gap-2 max-lg:px-3.5 max-lg:py-1.5 max-lg:group-enabled:flex-nowrap max-lg:group-enabled:overflow-x-auto max-lg:group-enabled:[scrollbar-width:none]">
     {levels.map((level) => (
       <FilterChip
         type="checkbox"
         name="niveau"
         value={LEVEL_SLUGS[level]}
         form="list-form"
-        class={`has-checked:text-on-level group-disabled:cursor-auto group-disabled:border-transparent group-disabled:px-0 ${LEVEL_CHIP_COLORS[level]}`}
+        class={`shrink-0 has-checked:text-on-level group-disabled:cursor-auto group-disabled:border-transparent ${LEVEL_CHIP_COLORS[level]}`}
       >
         <LevelIcon level={level} class="size-4" />
         {LEVEL_LABELS[level]}

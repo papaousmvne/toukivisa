@@ -29,7 +29,7 @@ export type Point = [number, number];
 
 const require = createRequire(import.meta.url);
 const OUTLINES = require.resolve("world-atlas/countries-110m.json");
-/** Much heavier: only for the place of the small countries. */
+/** Much heavier: only for Gaza and the place of the small countries. */
 const DETAILS = require.resolve("world-atlas/countries-10m.json");
 
 const MOROCCO = "504";
@@ -45,6 +45,22 @@ const MOVED: { name: string; at: Point; from: string; to: string }[] = [
   { name: "Guiana", at: [-53, 4], from: "250", to: "French Guiana" },
 ];
 
+const ISRAEL = "376";
+const SYRIA = "760";
+const PALESTINE = "275";
+const GAZA: Point = [34.4, 31.45];
+
+// The Golan is drawn in Israel. The border goes from its eastern side to its
+// western side, along the Jordan river.
+const GOLAN_EAST: [Point, Point] = [
+  [35.82, 33.28],
+  [35.84, 32.87],
+];
+const GOLAN_WEST: [Point, Point] = [
+  [35.63, 33.27],
+  [35.64, 32.87],
+];
+
 /** By ISO number, or by name for a place that has none. */
 function readShapes(path: string) {
   const atlas = JSON.parse(readFileSync(path, "utf8")) as Atlas;
@@ -56,6 +72,10 @@ function readShapes(path: string) {
   );
   return { atlas, shapes };
 }
+
+let details: ReturnType<typeof readShapes> | undefined;
+/** Heavy to parse, and needed twice. */
+const readDetails = () => (details ??= readShapes(DETAILS));
 
 export function readOutlines(): Map<string, Outline> {
   const { atlas, shapes } = readShapes(OUTLINES);
@@ -84,12 +104,63 @@ export function readOutlines(): Map<string, Outline> {
   );
   outlines.set(MOROCCO, clip(both, WESTERN_SAHARA_NORTH, 90));
   outlines.set(WESTERN_SAHARA, clip(both, -90, WESTERN_SAHARA_NORTH));
+
+  const [north, south] = GOLAN_EAST;
+  const [northWest, southWest] = GOLAN_WEST;
+  const israel = outlines.get(ISRAEL);
+  const syria = outlines.get(SYRIA);
+  const palestine = outlines.get(PALESTINE);
+  const gaza = pieceAt(readDetails(), PALESTINE, GAZA);
+  if (!israel || !syria || !palestine || !gaza) {
+    throw new Error("The map has changed: Middle East");
+  }
+  outlines.set(ISRAEL, redraw(israel, GOLAN_EAST, GOLAN_WEST));
+  outlines.set(
+    SYRIA,
+    redraw(syria, [south, north], [southWest, northWest, north]),
+  );
+  // Too small for the outlines, it only exists in the details.
+  outlines.set(PALESTINE, {
+    type: "MultiPolygon",
+    coordinates: [...palestine.coordinates, gaza.coordinates as Point[][]],
+  });
   return outlines;
+}
+
+/** Replaces two points of a border that follow each other. */
+function redraw(outline: Outline, from: [Point, Point], to: Point[]): Outline {
+  const isAt = (point: number[] | undefined, [x, y]: Point) =>
+    point !== undefined &&
+    Math.hypot((point[0] ?? 0) - x, (point[1] ?? 0) - y) < 0.02;
+  let count = 0;
+  const coordinates = outline.coordinates.map((polygon) =>
+    polygon.map((ring) => {
+      const index = ring.findIndex(
+        (point, i) => isAt(point, from[0]) && isAt(ring[i + 1], from[1]),
+      );
+      if (index < 0) return ring;
+      count++;
+      return ring.toSpliced(index, 2, ...to);
+    }),
+  );
+  if (count !== 1) throw new Error("The map has changed: a border has moved");
+  return { type: "MultiPolygon", coordinates };
+}
+
+function pieceAt(
+  { atlas, shapes }: ReturnType<typeof readShapes>,
+  id: string,
+  point: Point,
+) {
+  return piecesOf(shapes.get(id))
+    .map((piece) => feature(atlas, piece).geometry)
+    .find((piece) => geoContains(piece, point));
 }
 
 type Piece = { type: "Polygon"; arcs: number[][] };
 
-function piecesOf(shape: Shape): Piece[] {
+function piecesOf(shape: Shape | undefined): Piece[] {
+  if (!shape) return [];
   const polygons = shape.type === "MultiPolygon" ? shape.arcs : [shape.arcs];
   return (polygons as number[][][]).map((arcs) => ({ type: "Polygon", arcs }));
 }
@@ -132,10 +203,9 @@ export function ringsOf(
 export function readMainIslands(): (
   id: string,
 ) => GeoPermissibleObjects | null {
-  const { atlas, shapes } = readShapes(DETAILS);
+  const { atlas, shapes } = readDetails();
   return (id) => {
-    const shape = shapes.get(id);
-    const islands = (shape ? piecesOf(shape) : [])
+    const islands = piecesOf(shapes.get(id))
       .map((piece) => feature(atlas, piece))
       .map((island) => ({ island, area: geoArea(island) }))
       // Some tiny islands are drawn inside out: they cover the whole globe.

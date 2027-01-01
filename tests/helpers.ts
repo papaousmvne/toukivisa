@@ -65,3 +65,14 @@ export async function accessibilityViolations(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
   return violations;
 }
+
+/** Moves the keyboard focus forward to an element, as a visitor would. */
+export async function tabTo(target: Locator): Promise<void> {
+  const isFocused = () =>
+    target.evaluate((element) => element === document.activeElement);
+  for (let presses = 0; presses < 12; presses++) {
+    if (await isFocused()) return;
+    await target.page().keyboard.press("Tab");
+  }
+  throw new Error("The keyboard does not reach this element");
+}

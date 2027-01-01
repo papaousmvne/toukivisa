@@ -1,5 +1,5 @@
 import { gzipSync } from "node:zlib";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
   accessibilityViolations,
   DESKTOP,
@@ -7,6 +7,7 @@ import {
   PHONE,
   rowsOf,
   sidewaysOverflow,
+  tabTo,
 } from "./helpers";
 
 const TABLET = { width: 768, height: 1024 };
@@ -15,26 +16,37 @@ const mapOf = (page: Page) => page.getByRole("figure");
 const nameOf = (page: Page) =>
   mapOf(page).locator("text").filter({ hasText: "Sénégal" });
 
-/** Symbols shown but cut by the edge of the map. */
-const cutSymbols = (page: Page) =>
-  mapOf(page)
-    .locator("use")
-    .evaluateAll((symbols) => {
-      const frame = symbols[0]?.closest(".overflow-hidden");
-      const edge = frame?.getBoundingClientRect();
-      if (!edge) return ["no map"];
-      return symbols
-        .filter((symbol) => symbol.getClientRects().length > 0)
-        .map((symbol) => symbol.getBoundingClientRect())
-        .filter(
-          (box) =>
-            box.left < edge.left ||
-            box.right > edge.right ||
-            box.top < edge.top ||
-            box.bottom > edge.bottom,
-        )
-        .map((box) => `${box.left},${box.top}`);
-    });
+const barOf = (page: Page) => page.locator('[data-list="bar"]');
+const panelOf = (page: Page) =>
+  page.getByRole("region", { name: "Liste des pays" });
+const mapButton = (page: Page) => page.getByRole("button", { name: "Carte" });
+
+async function edgesOf(element: Locator) {
+  const box = await element.boundingBox();
+  if (!box) throw new Error("The element is not displayed");
+  return {
+    top: box.y,
+    bottom: box.y + box.height,
+    left: box.x,
+    right: box.x + box.width,
+  };
+}
+
+test("the silhouettes reuse the outlines of the map", async ({ page }) => {
+  await page.goto("/");
+  const broken = await rowsOf(page)
+    .locator("svg[viewBox] use[href^='#map-']")
+    .evaluateAll((uses) =>
+      uses
+        .map((use) => use.getAttribute("href") ?? "")
+        .filter((href) => !document.querySelector(`figure path${href}`)),
+    );
+
+  expect(broken).toEqual([]);
+  await expect(
+    rowsOf(page).filter({ hasText: "Algérie" }).locator("use"),
+  ).toHaveAttribute("href", "#map-DZ");
+});
 
 test("the home page stays light", async ({ request }) => {
   const html = await (await request.get("/")).body();
@@ -65,48 +77,140 @@ for (const viewport of [PHONE, TABLET, DESKTOP]) {
             .evaluate((label) => getComputedStyle(label).color);
           await expect(
             mapOf(page).locator(`[data-map-level="${level}"]`),
-          ).toHaveCSS("fill", color);
+          ).toHaveCSS("color", color);
         }
         expect(await accessibilityViolations(page)).toEqual([]);
       });
     }
 
     for (const size of ["normal", "large"] as const) {
-      test(`nothing is cut on the map, in ${size} text`, async ({ page }) => {
+      test(`Senegal is in sight, in ${size} text`, async ({ page }) => {
         await page.goto("/");
         if (size === "large") await enlargeText(page);
-        await nameOf(page).scrollIntoViewIfNeeded();
 
         await expect(nameOf(page)).toBeInViewport({ ratio: 1 });
-        expect(await cutSymbols(page)).toEqual([]);
         expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
       });
     }
   });
 }
 
-test("a search replaces the map on a phone", async ({ page }) => {
+for (const viewport of [PHONE, TABLET]) {
+  test.describe(`the panel at ${viewport.width} px`, () => {
+    test.use({ viewport });
+
+    test("the map is free between the bar and the list", async ({ page }) => {
+      await page.goto("/");
+      const name = await edgesOf(nameOf(page));
+
+      expect(name.top).toBeGreaterThan((await edgesOf(barOf(page))).bottom);
+      expect(name.bottom).toBeLessThan((await edgesOf(panelOf(page))).top);
+      await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+      await expect(mapButton(page)).toBeHidden();
+    });
+
+    test("the list scrolls over the map, and a button goes back", async ({
+      page,
+    }) => {
+      await page.goto("/");
+      await page.mouse.wheel(0, 1500);
+      await expect(mapButton(page)).toBeVisible();
+      await mapButton(page).click();
+
+      await expect(mapButton(page)).toBeHidden();
+      await expect(mapOf(page)).toBeFocused();
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    });
+
+    test("a search shows its results right under the field", async ({
+      page,
+    }) => {
+      await page.goto("/");
+      await page.getByRole("searchbox").fill("maroc");
+      await expect(mapButton(page)).toBeVisible();
+
+      await expect(rowsOf(page)).toBeInViewport({ ratio: 1 });
+      await expect(page.getByRole("searchbox")).toBeInViewport({ ratio: 1 });
+
+      await page.getByRole("searchbox").fill("");
+      await expect(mapButton(page)).toBeHidden();
+    });
+
+    test("a link to a search shows its results", async ({ page }) => {
+      await page.goto("/?q=maroc");
+      await expect(rowsOf(page)).toBeInViewport({ ratio: 1 });
+
+      // Coming back to a place in the list does not move it.
+      await page.goto("/?q=a");
+      await page.mouse.wheel(0, 1500);
+      await expect
+        .poll(() => page.evaluate(() => window.scrollY))
+        .toBeGreaterThan(1400);
+      const before = await page.evaluate(() => window.scrollY);
+      await page.reload();
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
+    });
+  });
+}
+
+for (const viewport of [PHONE, TABLET, { width: 1100, height: 800 }]) {
+  test(`the bar never covers a focused country at ${viewport.width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    const links = rowsOf(page).getByRole("link");
+    await links.nth(40).focus();
+    for (let presses = 0; presses < 12; presses++) {
+      await page.keyboard.press("Shift+Tab");
+    }
+    await expect(links.nth(28)).toBeFocused();
+
+    const bar = await edgesOf(barOf(page));
+    expect((await edgesOf(links.nth(28))).top).toBeGreaterThanOrEqual(
+      bar.bottom,
+    );
+  });
+}
+
+for (const viewport of [PHONE, DESKTOP]) {
+  test(`a level chosen far down shows its first country at ${viewport.width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    await rowsOf(page).nth(150).scrollIntoViewIfNeeded();
+    await page.locator("label").filter({ hasText: "Facile" }).click();
+
+    await expect(rowsOf(page).first()).toBeInViewport({ ratio: 1 });
+  });
+}
+
+test("the chosen level is in sight on a phone", async ({ page }) => {
   await page.setViewportSize(PHONE);
-  await page.goto("/");
-  await expect(mapOf(page)).toBeVisible();
-  await page.getByRole("searchbox").fill("maroc");
-  await expect(mapOf(page)).toBeHidden();
-  await page.getByRole("searchbox").fill("");
-  await expect(mapOf(page)).toBeVisible();
+  await page.goto("/?niveau=difficile");
+
+  await expect(
+    page.locator("label").filter({ hasText: "Difficile" }),
+  ).toBeInViewport({ ratio: 1 });
 });
 
-test("a search keeps the legend where the map stays", async ({ page }) => {
-  const legend = page.getByRole("group", { name: "Niveau" });
-  await page.setViewportSize(DESKTOP);
+test("turning a tablet shows the map again", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 1024 });
   await page.goto("/");
-  await page.getByRole("searchbox").fill("maroc");
-  await expect(rowsOf(page)).toHaveCount(1);
-  await expect(mapOf(page)).toBeVisible();
-  await expect(legend).toBeVisible();
+  await page.setViewportSize({ width: 1024, height: 1366 });
 
-  await page.setViewportSize(PHONE);
-  await expect(mapOf(page)).toBeHidden();
-  await expect(legend).toBeHidden();
+  await expect(mapOf(page)).toBeInViewport();
+  await expect(mapButton(page)).toBeHidden();
+});
+
+test("the keyboard goes from the field to the countries", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("searchbox").focus();
+  await page.keyboard.type("cap");
+  await expect(rowsOf(page).first()).toContainText("Cap-Vert");
+
+  await tabTo(rowsOf(page).first().getByRole("link"));
 });
 
 test("the map stays beside the list on a computer", async ({ page }) => {
@@ -115,16 +219,21 @@ test("the map stays beside the list on a computer", async ({ page }) => {
   await rowsOf(page).last().scrollIntoViewIfNeeded();
 
   await expect(mapOf(page)).toBeInViewport({ ratio: 1 });
-  const row = await rowsOf(page).last().boundingBox();
-  const map = await mapOf(page).boundingBox();
-  expect((row?.x ?? 0) + (row?.width ?? 0)).toBeLessThanOrEqual(map?.x ?? 0);
+  const row = await edgesOf(rowsOf(page).last());
+  const map = await edgesOf(mapOf(page));
+  expect(row.right).toBeLessThanOrEqual(map.left);
 });
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
   test("the map is in the page", async ({ page }) => {
+    await page.setViewportSize(PHONE);
     await page.goto("/");
+    expect((await edgesOf(nameOf(page))).top).toBeGreaterThan(
+      (await edgesOf(barOf(page))).bottom,
+    );
+    expect(await rowsOf(page).count()).toBeGreaterThan(190);
 
     await expect(
       page.getByRole("img", { name: /^Carte du monde/ }),

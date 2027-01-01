@@ -168,6 +168,8 @@ La page Wikipédia sert à remplir la carte, jamais à vérifier une règle.
 | Palestine, Kosovo, Taïwan | Des entrées comme les autres, sans commentaire sur leur statut |
 | Sahara occidental | Zone neutre sur la carte, « Statut contesté », sans page ni règle |
 | Crimée | Dessinée en Ukraine, comme pour l'ONU |
+| Golan | Dessiné en Syrie, comme pour l'ONU |
+| Gaza | Dessinée avec la Palestine : elle manque aux tracés d'origine |
 | Abkhazie, Ossétie du Sud, Transnistrie, Somaliland, Chypre du Nord | Aucune entrée. Sur la carte, rattachés à la Géorgie, à la Moldavie, à la Somalie et à Chypre |
 | Territoires dépendants, comme Hong Kong ou La Réunion | Hors du MVP, listés dans les anomalies de l'import. Ceux que le fond dessine à part sont neutres, comme le Groenland, la Nouvelle-Calédonie et la Guyane |
 
@@ -226,7 +228,7 @@ Trois résultats distincts : **accessible**, **introuvable**, **accès refusé a
 | Pages thématiques | HTML complet | 10 Ko |
 | Signalement | HTML, puis envoi | 15 Ko, hors Turnstile |
 
-- **Carte :** le SVG est calculé au build. Il ajoute environ 13 Ko compressés à l'accueil, limité à 45 Ko en tout par un test. Chaque point y est écrit par rapport au précédent : les mêmes tracés pèsent plus du double avec les coordonnées de `d3-geo`. `d3-geo` n'est jamais envoyé au navigateur.
+- **Carte :** le SVG est calculé au build. Il ajoute environ 20 Ko compressés à l'accueil, limité à 45 Ko en tout par un test. Chaque point y est écrit par rapport au précédent : les mêmes tracés pèsent plus du double avec les coordonnées de `d3-geo`. `d3-geo` n'est jamais envoyé au navigateur. Les silhouettes de la liste réutilisent ces tracés par `<use>`.
 - **Recherche :** environ 200 pays tiennent en mémoire. Une comparaison sans accents suffit, sans bibliothèque ni serveur.
 - **Filtres :** leur état vit dans l'URL. Une adresse partagée rouvre donc la même liste. Sur une fiche, un petit script redonne cette adresse aux liens vers la liste.
 - **Turnstile** ne se charge que sur la page de signalement.
@@ -414,7 +416,8 @@ Les tickets 1 à 3 se suivent. Ensuite, 4 et 5 d'un côté, 6 de l'autre, puis 7
 | 10 | Recherche | « cote » trouve la Côte d'Ivoire, « Dubaï » les Émirats, tout se fait au clavier |
 | 11 | Filtres : niveau, région, durée, fiches vérifiées. Lien « Retour à la liste » sur les fiches | Recherche et filtres gardés dans l'adresse, et retrouvés par « Retour à la liste ». Aucun résultat jamais sans solution proposée |
 | 12 | Carte dessinée au build, avec légende | Couleurs et symboles par niveau, territoires contestés conformes à la section 6, liste affichée si la carte manque |
-| 13 | Carte interactive : aperçu d'un pays, liée aux filtres | Utilisable au doigt et au clavier, accueil sous 40 Ko de JavaScript |
+| 13a | Nouvelle mise en page : carte en plein écran, liste en panneau ou en deux colonnes, filtres en fenêtre | Silhouettes sans tracé envoyé deux fois, liste complète sans JavaScript |
+| 13b | Carte interactive : déplacement, zoom, aperçu d'un pays, liée aux filtres | Utilisable au doigt et au clavier, accueil sous 40 Ko de JavaScript |
 | 14 | Démarches à cocher | Cases gardées sur l'appareil, fiche lisible sans JavaScript |
 | 15 | Mode hors ligne | Une fiche déjà ouverte se relit sans réseau, sa fraîcheur reste contrôlée |
 | 16 | Préversion par pull request, puis test avec 5 personnes | Chaque pull request a son adresse privée, les retours sont triés en tickets |

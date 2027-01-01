@@ -11,9 +11,9 @@ const find = (code: string) =>
   map.countries.find(({ country }) => country.code === code);
 
 describe("the world map", () => {
-  it("has every country of the reference once, in the picture", () => {
-    expect(map.countries.map(({ country }) => country.code).toSorted()).toEqual(
-      Object.keys(reference).toSorted(),
+  it("has every country of the reference, in the same order", () => {
+    expect(map.countries.map(({ country }) => country.code)).toEqual(
+      Object.keys(reference),
     );
     for (const { symbol } of map.countries) {
       expect(symbol.x).toBeGreaterThan(0);
@@ -39,29 +39,35 @@ describe("the world map", () => {
     expect(buildWorldMap(withoutAlgeria).neutral).toContain(algeria);
   });
 
+  it("frames the main land of a country", () => {
+    const [x = 0, , width = 0] =
+      find("FR")?.frame?.split(" ").map(Number) ?? [];
+    const symbol = find("FR")?.symbol;
+
+    expect(width).toBeGreaterThan(50);
+    expect(width).toBeLessThan(200);
+    expect(symbol?.x).toBeGreaterThan(x);
+    expect(symbol?.x).toBeLessThan(x + width);
+    expect(find("CV")).toMatchObject({ frame: null, path: null });
+  });
+
   it("gives a symbol to a large country, and to a small one at sea", () => {
-    expect(find("DZ")?.symbol).toMatchObject({ onPhone: true, onWide: true });
-    expect(find("CV")?.symbol).toMatchObject({ onPhone: true, onWide: true });
-    expect(find("CV")?.path).toBeNull();
+    expect(find("DZ")?.symbol.hasRoom).toBe(true);
+    expect(find("CV")?.symbol.hasRoom).toBe(true);
+    expect(find("LU")?.symbol.hasRoom).toBe(false);
   });
 
-  it("hides the symbols without enough room", () => {
-    expect(find("LU")?.symbol).toMatchObject({ onPhone: false, onWide: false });
-    expect(find("US")?.symbol).toMatchObject({ onPhone: false, onWide: true });
-  });
-
-  it.each([
-    ["onPhone", 360 / 250],
-    ["onWide", 550 / 1000],
-  ] as const)("keeps the symbols apart: %s", (view, scale) => {
-    const shown = map.countries.filter(({ symbol }) => symbol[view]);
+  it("keeps the symbols apart", () => {
+    const shown = map.countries.filter(({ symbol }) => symbol.hasRoom);
     const close = shown.flatMap((a, index) =>
       shown
         .slice(index + 1)
         .filter(
           (b) =>
-            Math.hypot(a.symbol.x - b.symbol.x, a.symbol.y - b.symbol.y) *
-              scale <
+            // 12 px on a map of 1440 px.
+            (Math.hypot(a.symbol.x - b.symbol.x, a.symbol.y - b.symbol.y) *
+              1440) /
+              MAP_WIDTH <
             12,
         )
         .map((b) => `${a.country.code} ${b.country.code}`),
@@ -123,6 +129,6 @@ describe("the place of the small countries", () => {
     const symbol = find(code)?.symbol ?? { x: NaN, y: NaN };
 
     // In map units: about 4 degrees.
-    expect(Math.hypot(symbol.x - x, symbol.y - y)).toBeLessThan(12);
+    expect(Math.hypot(symbol.x - x, symbol.y - y)).toBeLessThan(48);
   });
 });

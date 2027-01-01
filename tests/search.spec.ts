@@ -7,6 +7,7 @@ import {
   PHONE,
   rowsOf,
   sidewaysOverflow,
+  tabTo,
 } from "./helpers";
 
 const TOTAL = Object.keys(reference).length;
@@ -57,6 +58,8 @@ test("an empty field gives the whole list back, in order", async ({ page }) => {
 });
 
 test("a suggestion fills the field", async ({ page }) => {
+  await expect(suggestionsOf(page)).toHaveCount(0);
+  await fieldOf(page).focus();
   const suggestion = suggestionsOf(page).last();
   const city = (await suggestion.textContent()) ?? "";
   await suggestion.click();
@@ -64,7 +67,18 @@ test("a suggestion fills the field", async ({ page }) => {
   expect(city).not.toBe("");
   await expect(fieldOf(page)).toHaveValue(city);
   await expect(namesOf(page).first()).toContainText(`(${city})`);
-  await expect(suggestion).toBeFocused();
+  await expect(fieldOf(page)).toBeFocused();
+  await expect(suggestionsOf(page)).toHaveCount(0);
+});
+
+test("a suggestion is reached with the keyboard", async ({ page }) => {
+  await fieldOf(page).focus();
+  await page.keyboard.press("Tab");
+  await expect(suggestionsOf(page).first()).toBeFocused();
+  await page.keyboard.press("Enter");
+
+  await expect(fieldOf(page)).not.toHaveValue("");
+  await expect(fieldOf(page)).toBeFocused();
 });
 
 test("the suggestions change from one visit to another", async ({ page }) => {
@@ -73,17 +87,21 @@ test("the suggestions change from one visit to another", async ({ page }) => {
     Math.random = () => 0;
   });
   await page.reload();
+  await fieldOf(page).focus();
+  await expect(suggestions).toHaveCount(3);
   const before = await suggestions.allTextContents();
 
   await page.addInitScript(() => {
     Math.random = () => 0.999;
   });
   await page.reload();
+  await fieldOf(page).focus();
   await expect(suggestions).toHaveCount(3);
   await expect(suggestions).not.toHaveText(before);
 });
 
 test("the suggestions fit on one line", async ({ page }) => {
+  await fieldOf(page).focus();
   // The widest names: this must hold whatever the draw.
   const tops = await suggestionsOf(page).evaluateAll((buttons) => {
     for (const [index, name] of ["Tunisie", "New York", "Le Caire"].entries()) {
@@ -99,18 +117,14 @@ test("the suggestions fit on one line", async ({ page }) => {
 test("everything works with the keyboard", async ({ page }) => {
   await fieldOf(page).focus();
   await page.keyboard.type("atlantide");
-  // The filters are between the field and the results.
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
-  const clear = page.getByRole("button", { name: "Tout effacer" });
-  await expect(clear).toBeFocused();
+  await tabTo(page.getByRole("button", { name: "Tout effacer" }));
   await page.keyboard.press("Enter");
   await expect(rowsOf(page)).toHaveCount(TOTAL);
   await expect(fieldOf(page)).toBeFocused();
 
   await page.keyboard.type("maroc");
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
+  await expect(rowsOf(page)).toHaveCount(1);
+  await tabTo(rowsOf(page).getByRole("link"));
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/pays\/maroc$/);
 });
