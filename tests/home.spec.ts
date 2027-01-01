@@ -91,11 +91,17 @@ test("the home page ships less than 10 KB of script", async ({ page }) => {
   expect(await scriptSize(page, "/")).toBeLessThan(10_000);
 });
 
-for (const size of ["normal", "large"] as const) {
-  test(`${size} text is neither cut nor covered on a phone`, async ({
+// The narrowest phone leaves some room for fonts drawn wider elsewhere.
+for (const [size, width] of [
+  ["normal", 360],
+  ["large", 360],
+  ["normal", 320],
+  ["large", 320],
+] as const) {
+  test(`${size} text is neither cut nor covered at ${width} px`, async ({
     page,
   }) => {
-    await page.setViewportSize(PHONE);
+    await page.setViewportSize({ ...PHONE, width });
     await page.goto("/");
     if (size === "large") await enlargeText(page);
     await page.evaluate(() => document.fonts.ready);
