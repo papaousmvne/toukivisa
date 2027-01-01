@@ -10,13 +10,18 @@ import LevelIcon from "./LevelIcon.astro";
 
 type Props = { place: MapCountry<Country> };
 
-const { country, frame } = Astro.props.place;
+const { country, frame, symbol } = Astro.props.place;
+const viewBox = frame && `${frame.x} ${frame.y} ${frame.width} ${frame.height}`;
 const { level, rule, confidence, expiry } = describeRow(country, utcToday());
 ---
 
 <li
   data-verified-on={expiry?.verifiedOn}
   data-list="country"
+  data-code={country.code}
+  data-x={symbol.x}
+  data-y={symbol.y}
+  data-room={symbol.room}
   data-level={level}
   data-region={country.region}
   data-days={country.rule.durationDays}
@@ -27,15 +32,18 @@ const { level, rule, confidence, expiry } = describeRow(country, utcToday());
     href={`/pays/${country.slug}`}
     class="group/card flex flex-wrap items-center gap-3.5 border-b border-divider py-3 md:block md:border-0 md:py-0"
   >
-    {/* The shape of the country, drawn once in WorldMap.astro. */}
+    {/*
+      The shape of the country, drawn once in WorldMap.astro. islands/map.ts
+      reads its viewBox to know where the country is.
+    */}
     <div
       class:list={[
         "flex size-19 shrink-0 items-center justify-center rounded bg-current/14 md:mb-2.5 md:h-37 md:w-full",
         LEVEL_TEXT_COLORS[level],
       ]}
     >
-      {frame ? (
-        <svg class="size-4/5 fill-current" viewBox={frame} aria-hidden="true">
+      {viewBox ? (
+        <svg class="size-4/5 fill-current" viewBox={viewBox} aria-hidden="true">
           <use href={`#map-${country.code}`} />
         </svg>
       ) : (
@@ -43,10 +51,10 @@ const { level, rule, confidence, expiry } = describeRow(country, utcToday());
       )}
     </div>
     {/* Goes under the shape when the text is enlarged. */}
-    <div class="min-w-0 flex-1 basis-44 wrap-break-word">
+    <div class="min-w-0 flex-1 basis-44 wrap-break-word" data-summary>
       <p
-        class="text-row font-bold underline-offset-4 group-hover/card:underline"
-        data-name
+        class="text-row font-bold underline-offset-4 group-hover/card:underline in-data-active:underline"
+        data-name={country.name}
       >
         {country.name}
       </p>

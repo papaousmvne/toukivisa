@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import type { Country } from "../content/country-page";
 import { MAP_HEIGHT, MAP_WIDTH, type WorldMap } from "../content/world-map";
 import { levelOf, LEVELS } from "../domain/level";
+import Icon from "./Icon.astro";
 import { LEVEL_TEXT_COLORS } from "./level-colors";
 import { LEVEL_SHAPES } from "./level-shapes";
 
@@ -17,6 +18,12 @@ const groups = LEVELS.map((level) => ({
   ),
 })).filter(({ places }) => places.length > 0);
 
+const CONTROLS = [
+  { part: "zoom-in", icon: "plus", label: "Zoomer" },
+  { part: "zoom-out", icon: "minus", label: "Dézoomer" },
+  { part: "show-world", icon: "world", label: "Voir le monde entier" },
+] as const;
+
 const percent = (value: number, size: number) =>
   `${((value / size) * 100).toFixed(2)}%`;
 ---
@@ -27,80 +34,146 @@ const percent = (value: number, size: number) =>
   tabindex="-1"
   class="fixed inset-0 overflow-hidden bg-sea outline-none lg:inset-y-3.5 lg:right-3.5 lg:left-list lg:rounded-panel"
 >
-  {/*
+  <div
+    data-list="map-surface"
+    class="absolute inset-0 group-data-map-ready/page:cursor-grab group-data-map-ready/page:touch-none group-data-map-ready/page:select-none active:cursor-grabbing"
+  >
+    {/*
     Much wider than the screen, so that a country can be read. The point at
     52.5 % and 54 % of the map, in Africa, is in the middle of the free space.
   */}
-  <div class="absolute top-[45%] left-1/2 w-[400vw] min-w-[1440px] -translate-x-[52.5%] -translate-y-[54%] md:w-[200vw] lg:top-1/2 lg:w-[135vw]">
-    <svg
-      class="block h-auto w-full [&_path]:[vector-effect:non-scaling-stroke]"
-      viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
-      role="img"
-      aria-label="Carte du monde. Chaque pays a la couleur de son niveau, aussi indiqué dans la liste."
+    <div
+      data-list="map-layer"
+      class="absolute top-[45%] left-1/2 w-[400vw] min-w-[1440px] -translate-x-[52.5%] -translate-y-[54%] md:w-[200vw] lg:top-1/2 lg:w-[135vw]"
     >
-      <path class="fill-land stroke-coast" d={map.neutral} />
-      {groups.map(({ level, places }) => (
-        <g
-          class:list={[
-            "fill-[color-mix(in_srgb,currentColor_52%,var(--land))] stroke-sea",
-            LEVEL_TEXT_COLORS[level],
-          ]}
-          data-map-level={level}
-        >
-          {places.map(
-            ({ country, path }) =>
-              path && <path id={`map-${country.code}`} d={path} />,
-          )}
-        </g>
-      ))}
-      <path class="fill-ink" d={map.senegal.path} />
-    </svg>
-    {/* Without a viewBox: the symbols keep their size on every screen. */}
-    <svg class="absolute inset-0 size-full" aria-hidden="true">
-      <defs>
-        {groups.map(({ level }) => (
-          <path
-            id={`symbol-${level}`}
-            d={LEVEL_SHAPES[level]}
-            transform="scale(0.75) translate(-8 -8)"
-          />
-        ))}
-      </defs>
-      {groups.map(({ level, places }) => (
-        <g
-          class:list={[
-            "fill-current stroke-surface stroke-4 [paint-order:stroke]",
-            LEVEL_TEXT_COLORS[level],
-          ]}
-        >
-          {places
-            .filter(({ symbol }) => symbol.hasRoom)
-            .map(({ symbol }) => (
-              <use
-                href={`#symbol-${level}`}
-                x={percent(symbol.x, MAP_WIDTH)}
-                y={percent(symbol.y, MAP_HEIGHT)}
-              />
-            ))}
-        </g>
-      ))}
-      <text
-        x={percent(map.senegal.labelX, MAP_WIDTH)}
-        y={percent(map.senegal.labelY, MAP_HEIGHT)}
-        dy="0.9em"
-        text-anchor="end"
-        class="fill-ink text-map font-bold"
+      <svg
+        data-list="map-drawing"
+        class="block h-auto w-full [&_path]:transition-opacity [&_path]:duration-200 [&_path]:[vector-effect:non-scaling-stroke] motion-reduce:[&_path]:transition-none [&_path[data-off]]:opacity-15"
+        viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+        role="img"
+        aria-label="Carte du monde. Chaque pays a la couleur de son niveau, aussi indiqué dans la liste."
       >
-        Sénégal
-      </text>
-    </svg>
+        <path class="fill-land stroke-coast" d={map.neutral} />
+        {groups.map(({ level, places }) => (
+          <g
+            class:list={[
+              "fill-[color-mix(in_srgb,currentColor_52%,var(--land))] stroke-sea",
+              LEVEL_TEXT_COLORS[level],
+            ]}
+            data-map-level={level}
+          >
+            {places.map(
+              ({ country, path }) =>
+                path && <path id={`map-${country.code}`} d={path} />,
+            )}
+          </g>
+        ))}
+        <path class="fill-ink" d={map.senegal.path} />
+        <path
+          data-list="map-hovered"
+          class="pointer-events-none fill-none stroke-ink stroke-2"
+        />
+        <path
+          data-list="map-chosen"
+          class="pointer-events-none fill-none stroke-ink stroke-3"
+        />
+      </svg>
+      {/* Without a viewBox: the symbols keep their size on every screen. */}
+      <svg
+        class="pointer-events-none absolute inset-0 size-full"
+        aria-hidden="true"
+      >
+        <defs>
+          {groups.map(({ level }) => (
+            <path
+              id={`symbol-${level}`}
+              d={LEVEL_SHAPES[level]}
+              transform="scale(0.75) translate(-8 -8)"
+            />
+          ))}
+        </defs>
+        {groups.map(({ level, places }) => (
+          <g
+            class:list={[
+              "fill-current stroke-surface stroke-4 [paint-order:stroke] group-data-map-ready/page:hidden",
+              LEVEL_TEXT_COLORS[level],
+            ]}
+          >
+            {places
+              .filter(({ symbol }) => symbol.hasRoom)
+              .map(({ symbol }) => (
+                <use
+                  href={`#symbol-${level}`}
+                  x={percent(symbol.x, MAP_WIDTH)}
+                  y={percent(symbol.y, MAP_HEIGHT)}
+                />
+              ))}
+          </g>
+        ))}
+        <text
+          data-list="map-senegal"
+          data-x={map.senegal.labelX}
+          data-y={map.senegal.labelY}
+          x={percent(map.senegal.labelX, MAP_WIDTH)}
+          y={percent(map.senegal.labelY, MAP_HEIGHT)}
+          dy="0.9em"
+          text-anchor="end"
+          class="fill-ink text-map font-bold"
+        >
+          Sénégal
+        </text>
+      </svg>
+      {/* One for each country, made by islands/map.ts from these models. */}
+      <div
+        data-list="map-pins"
+        class="hidden group-data-map-ready/page:block"
+        aria-hidden="true"
+      >
+        {groups.map(({ level }) => (
+          <template data-list="pin" data-level={level}>
+            <div
+              class:list={[
+                "absolute flex -translate-1/2 items-center gap-1.5 rounded-full text-map font-bold whitespace-nowrap data-active:z-1 data-active:border-ink data-active:bg-ink data-active:text-background data-label:h-7 data-label:border-thin data-label:px-2.5 data-label:not-data-active:border-current/45 data-label:not-data-active:bg-surface data-small:before:absolute data-small:before:-inset-4",
+                LEVEL_TEXT_COLORS[level],
+              ]}
+            >
+              <svg
+                class="size-3 overflow-visible fill-current stroke-surface stroke-4 [paint-order:stroke] in-data-active:stroke-ink"
+                viewBox="-6 -6 12 12"
+              >
+                <use href={`#symbol-${level}`} />
+              </svg>
+              <span class="hidden pt-0.5 text-ink in-data-active:text-background in-data-label:inline" />
+            </div>
+          </template>
+        ))}
+      </div>
+    </div>
   </div>
   {/* Just above the panel of a small screen. */}
-  <figcaption class="absolute bottom-[calc(var(--spacing-peek)+--spacing(2))] left-3.5 rounded bg-surface px-2.5 pt-1 pb-0.5 text-label text-ink-muted lg:bottom-3.5">
-    {territories.map(({ data }) => (
-      <p>
-        {data.name}&nbsp;: {data.notice.toLowerCase()}.
-      </p>
-    ))}
-  </figcaption>
+  <div class="pointer-events-none absolute inset-x-3.5 bottom-[calc(var(--spacing-peek)+--spacing(2))] flex items-end justify-between gap-3 *:pointer-events-auto lg:bottom-3.5">
+    <figcaption class="rounded bg-surface px-2.5 pt-1 pb-0.5 text-label text-ink-muted">
+      {territories.map(({ data }) => (
+        <p>
+          {data.name}&nbsp;: {data.notice.toLowerCase()}.
+        </p>
+      ))}
+    </figcaption>
+    {/* 44 px at any text size: the map would have no room left. */}
+    <div
+      data-list="map-controls"
+      class="hidden data-covered:invisible flex-col overflow-hidden rounded border-thin border-ink bg-surface group-data-map-ready/page:flex max-lg:group-data-open/page:invisible"
+    >
+      {CONTROLS.map(({ part, icon, label }) => (
+        <button
+          type="button"
+          data-list={part}
+          aria-label={label}
+          class="flex size-[44px] cursor-pointer items-center justify-center overflow-hidden -outline-offset-3 not-first:border-t not-first:border-divider"
+        >
+          <Icon name={icon} />
+        </button>
+      ))}
+    </div>
+  </div>
 </figure>

@@ -40,8 +40,7 @@ describe("the world map", () => {
   });
 
   it("frames the main land of a country", () => {
-    const [x = 0, , width = 0] =
-      find("FR")?.frame?.split(" ").map(Number) ?? [];
+    const { x = 0, width = 0 } = find("FR")?.frame ?? {};
     const symbol = find("FR")?.symbol;
 
     expect(width).toBeGreaterThan(50);
@@ -49,6 +48,21 @@ describe("the world map", () => {
     expect(symbol?.x).toBeGreaterThan(x);
     expect(symbol?.x).toBeLessThan(x + width);
     expect(find("CV")).toMatchObject({ frame: null, path: null });
+  });
+
+  it("puts each symbol on the land that its frame shows", () => {
+    const outside = map.countries
+      .filter(
+        ({ frame, symbol: { x, y } }) =>
+          frame &&
+          (x < frame.x ||
+            x > frame.x + frame.width ||
+            y < frame.y ||
+            y > frame.y + frame.height),
+      )
+      .map(({ country }) => country.code);
+
+    expect(outside).toEqual([]);
   });
 
   it("gives a symbol to a large country, and to a small one at sea", () => {

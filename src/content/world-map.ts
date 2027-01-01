@@ -5,6 +5,8 @@ import {
   ringsOf,
   type Point,
 } from "./country-outlines";
+import type { Frame } from "./map-camera";
+import { placePins } from "./map-pins";
 
 // Fine enough for the map to be enlarged, in whole numbers to stay light.
 export const MAP_WIDTH = 4000;
@@ -12,17 +14,14 @@ export const MAP_HEIGHT = 1728;
 
 // Pixels per map unit on the smallest map, see its width in WorldMap.astro.
 const SMALLEST_SCALE = 1440 / MAP_WIDTH;
-// In pixels: a symbol of 12 px and a thin margin around it.
-const SYMBOL_RADIUS = 7;
-const SYMBOL_GAP = 16;
-
 export type MapCountry<T> = {
   country: T;
   /** Null when it is too small for this map: its symbol stands for it. */
   path: string | null;
-  /** The viewBox of its main land, to show the country alone. */
-  frame: string | null;
-  symbol: { x: number; y: number; hasRoom: boolean };
+  /** Around its main land, to show the country alone. */
+  frame: Frame | null;
+  /** Its room is the distance to the closest border, zero without an outline. */
+  symbol: { x: number; y: number; room: number; hasRoom: boolean };
 };
 
 export type WorldMap<T> = {
@@ -112,16 +111,16 @@ function roomAt([x, y]: Point, rings: Point[][]): number {
 
 const GRID = 24;
 
-/** The point of a country with the most room around it. */
-function widestPoint(shape: GeoPermissibleObjects) {
+/** The point with the most room around it, on the main land of a country. */
+function widestPoint(shape: GeoPermissibleObjects, frame: Frame) {
   const rings = ringsOf(shape, projection);
-  const [[left, top], [right, bottom]] = pathOf.bounds(shape);
+  const { x: left, y: top, width, height } = frame;
   let best = { point: [left, top] as Point, room: -Infinity };
   for (let column = 0; column <= GRID; column++) {
     for (let row = 0; row <= GRID; row++) {
       const point: Point = [
-        left + ((right - left) * column) / GRID,
-        top + ((bottom - top) * row) / GRID,
+        left + (width * column) / GRID,
+        top + (height * row) / GRID,
       ];
       const room = roomAt(point, rings);
       if (room > best.room) best = { point, room };
@@ -131,7 +130,7 @@ function widestPoint(shape: GeoPermissibleObjects) {
 }
 
 /** Around the largest land only: some islands are at the end of the world. */
-function frameOf(shape: GeoPermissibleObjects): string {
+function frameOf(shape: GeoPermissibleObjects): Frame {
   const boxes = ringsOf(shape, projection).map((ring) => {
     const [[x, y], [right, bottom]] = geoPath().bounds({
       type: "LineString",
@@ -143,7 +142,12 @@ function frameOf(shape: GeoPermissibleObjects): string {
     (a, b) => b.width * b.height - a.width * a.height,
   );
   if (!main) throw new Error("A country of the map has no outline");
-  return [main.x, main.y, main.width, main.height].map(Math.round).join(" ");
+  return {
+    x: Math.round(main.x),
+    y: Math.round(main.y),
+    width: Math.round(main.width),
+    height: Math.round(main.height),
+  };
 }
 
 /** Places on the map the countries found by their outlineId. */
@@ -157,15 +161,17 @@ export function buildWorldMap<T extends { outlineId: string }>(
     const outline = outlines.get(country.outlineId);
     outlines.delete(country.outlineId);
     if (outline) {
-      const { point, room } = widestPoint(outline);
+      const frame = frameOf(outline);
+      const { point, room } = widestPoint(outline, frame);
       return {
         country,
         path: draw(outline),
-        frame: frameOf(outline),
+        frame,
         symbol: {
           x: Math.round(point[0]),
           y: Math.round(point[1]),
-          hasRoom: room * SMALLEST_SCALE >= SYMBOL_RADIUS,
+          room: Math.round(room),
+          hasRoom: false,
         },
       };
     }
@@ -178,19 +184,20 @@ export function buildWorldMap<T extends { outlineId: string }>(
       country,
       path: null,
       frame: null,
-      symbol: { x, y, hasRoom: false },
+      symbol: { x, y, room: 0, hasRoom: false },
     };
   });
 
-  // The small countries take the room that is left, in a fixed order.
-  for (const { path, symbol } of placed) {
-    if (path !== null) continue;
-    symbol.hasRoom = placed.every(
-      ({ symbol: other }) =>
-        !other.hasRoom ||
-        Math.hypot(other.x - symbol.x, other.y - symbol.y) * SMALLEST_SCALE >=
-          SYMBOL_GAP,
-    );
+  // Without the script, the map has its first size and no name.
+  const pins = placed.map(({ symbol, frame }) => ({
+    ...symbol,
+    symbol,
+    span: frame?.width ?? 0,
+    labelWidth: Infinity,
+    labelHeight: 0,
+  }));
+  for (const { symbol } of placePins(pins, SMALLEST_SCALE).keys()) {
+    symbol.hasRoom = true;
   }
 
   const senegal = outlines.get(SENEGAL);

@@ -1,11 +1,13 @@
 import { gzipSync } from "node:zlib";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import {
   accessibilityViolations,
   DESKTOP,
+  edgesOf,
   enlargeText,
   PHONE,
   rowsOf,
+  senegalOf,
   sidewaysOverflow,
   tabTo,
 } from "./helpers";
@@ -13,24 +15,11 @@ import {
 const TABLET = { width: 768, height: 1024 };
 
 const mapOf = (page: Page) => page.getByRole("figure");
-const nameOf = (page: Page) =>
-  mapOf(page).locator("text").filter({ hasText: "Sénégal" });
 
 const barOf = (page: Page) => page.locator('[data-list="bar"]');
 const panelOf = (page: Page) =>
   page.getByRole("region", { name: "Liste des pays" });
 const mapButton = (page: Page) => page.getByRole("button", { name: "Carte" });
-
-async function edgesOf(element: Locator) {
-  const box = await element.boundingBox();
-  if (!box) throw new Error("The element is not displayed");
-  return {
-    top: box.y,
-    bottom: box.y + box.height,
-    left: box.x,
-    right: box.x + box.width,
-  };
-}
 
 test("the silhouettes reuse the outlines of the map", async ({ page }) => {
   await page.goto("/");
@@ -88,7 +77,7 @@ for (const viewport of [PHONE, TABLET, DESKTOP]) {
         await page.goto("/");
         if (size === "large") await enlargeText(page);
 
-        await expect(nameOf(page)).toBeInViewport({ ratio: 1 });
+        await expect(senegalOf(page)).toBeInViewport({ ratio: 1 });
         expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
       });
     }
@@ -101,7 +90,7 @@ for (const viewport of [PHONE, TABLET]) {
 
     test("the map is free between the bar and the list", async ({ page }) => {
       await page.goto("/");
-      const name = await edgesOf(nameOf(page));
+      const name = await edgesOf(senegalOf(page));
 
       expect(name.top).toBeGreaterThan((await edgesOf(barOf(page))).bottom);
       expect(name.bottom).toBeLessThan((await edgesOf(panelOf(page))).top);
@@ -113,6 +102,8 @@ for (const viewport of [PHONE, TABLET]) {
       page,
     }) => {
       await page.goto("/");
+      // Over the map, the wheel zooms.
+      await page.mouse.move(100, viewport.height - 40);
       await page.mouse.wheel(0, 1500);
       await expect(mapButton(page)).toBeVisible();
       await mapButton(page).click();
@@ -186,6 +177,20 @@ for (const viewport of [PHONE, DESKTOP]) {
   });
 }
 
+test("the bar over the list does not move the hidden map", async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await page.goto("/?q=a");
+  await expect(mapButton(page)).toBeVisible();
+  const before = await page.evaluate(() => window.scrollY);
+  // Between the field and the edge of the screen.
+  await page.mouse.move(4, 40);
+  await page.mouse.wheel(0, 300);
+
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBeGreaterThan(before + 200);
+});
+
 test("the chosen level is in sight on a phone", async ({ page }) => {
   await page.setViewportSize(PHONE);
   await page.goto("/?niveau=difficile");
@@ -230,7 +235,7 @@ test.describe("without JavaScript", () => {
   test("the map is in the page", async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto("/");
-    expect((await edgesOf(nameOf(page))).top).toBeGreaterThan(
+    expect((await edgesOf(senegalOf(page))).top).toBeGreaterThan(
       (await edgesOf(barOf(page))).bottom,
     );
     expect(await rowsOf(page).count()).toBeGreaterThan(190);

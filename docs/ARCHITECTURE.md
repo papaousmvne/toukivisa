@@ -73,6 +73,7 @@ Versions relevées sur le registre npm le 30 décembre 2026. Le fichier de verro
 | Styles | Tailwind CSS et variables CSS | 4.3 | Les variables de DESIGN.md deviennent la seule source |
 | Validation | Zod, installé directement | 4.6, même version majeure que celle d'Astro | Un schéma unique pour le build, l'éditeur et l'API |
 | Carte | d3-geo, topojson-client et world-atlas | 3.1, 3.1 et 2.0 | SVG calculé au build, aucune clé d'API. topojson-client lit et fusionne les tracés de world-atlas |
+| Gestes de la carte | d3-zoom, d3-selection et d3-transition | 3.0 | Doigts, souris et molette sans moteur de carte |
 | Police | Overpass, hébergée sur le site | 6 (Fontsource) | Aucun appel à Google |
 | Hors ligne | `@vite-pwa/astro` | 2.0 | Fiches déjà ouvertes consultables |
 | Tests | Vitest, Playwright, axe | 5.1, 1.66, 4.14 | Règles, parcours, accessibilité |
@@ -229,6 +230,7 @@ Trois résultats distincts : **accessible**, **introuvable**, **accès refusé a
 | Signalement | HTML, puis envoi | 15 Ko, hors Turnstile |
 
 - **Carte :** le SVG est calculé au build. Il ajoute environ 20 Ko compressés à l'accueil, limité à 45 Ko en tout par un test. Chaque point y est écrit par rapport au précédent : les mêmes tracés pèsent plus du double avec les coordonnées de `d3-geo`. `d3-geo` n'est jamais envoyé au navigateur. Les silhouettes de la liste réutilisent ces tracés par `<use>`.
+- **Gestes de la carte :** `d3-zoom` calcule le déplacement et le zoom, et la carte bouge d'un seul bloc. Les noms ne sont replacés que si le zoom change. Le script de l'accueil pèse environ 22 Ko, limité à 40 Ko par un test.
 - **Recherche :** environ 200 pays tiennent en mémoire. Une comparaison sans accents suffit, sans bibliothèque ni serveur.
 - **Filtres :** leur état vit dans l'URL. Une adresse partagée rouvre donc la même liste. Sur une fiche, un petit script redonne cette adresse aux liens vers la liste.
 - **Turnstile** ne se charge que sur la page de signalement.

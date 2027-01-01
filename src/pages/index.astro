@@ -4,6 +4,7 @@ import CountryRow from "../components/CountryRow.astro";
 import ImportedSource from "../components/ImportedSource.astro";
 import Layout from "../components/Layout.astro";
 import LevelFilter from "../components/LevelFilter.astro";
+import MapPreview from "../components/MapPreview.astro";
 import Notice from "../components/Notice.astro";
 import OutdatedSheetScript from "../components/OutdatedSheetScript.astro";
 import SearchField from "../components/SearchField.astro";
@@ -32,14 +33,15 @@ const levels = LEVELS.filter((level) =>
     script is ready, or without it, the bar stays at the top of the page.
   */}
   <main data-list="page" class="group/page relative flow-root lg:w-list">
-    <WorldMap map={map} />
     <div
       data-list="bar"
-      class="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-1 pt-3 pb-1 max-lg:group-data-open/page:border-b max-lg:group-data-open/page:border-divider max-lg:group-data-open/page:bg-background max-lg:group-data-ready/page:fixed lg:sticky lg:gap-3 lg:bg-background lg:px-7 lg:pt-5 lg:pb-3"
+      class="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-1 pt-3 pb-1 max-lg:group-data-open/page:border-b max-lg:group-data-open/page:border-divider max-lg:group-data-open/page:bg-background max-lg:group-data-open/page:pointer-events-auto max-lg:group-data-ready/page:fixed lg:sticky lg:gap-3 lg:bg-background lg:px-7 lg:pt-5 lg:pb-3"
     >
       <SearchField />
       <LevelFilter levels={levels} />
     </div>
+    <WorldMap map={map} />
+    <MapPreview />
     <section
       data-list="results"
       aria-label="Liste des pays"
@@ -121,5 +123,6 @@ const levels = LEVELS.filter((level) =>
   <OutdatedSheetScript />
   <script>
     import "../islands/country-list";
+    import "../islands/map";
   </script>
 </Layout>
