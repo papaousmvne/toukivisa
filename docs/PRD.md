@@ -316,8 +316,8 @@ Lire la source, mettre à jour la fiche, valider en revue, publier. Une alerte h
 | **0. Cadrage** | Début janvier | Valider le PRD ; vérifier la marque et réserver le domaine ; maquettes | Design validé |
 | **1. Socle** | Janvier | Projet, tests et déploiement ; design system ; schéma et validation ; import de la base | Tous les pays en ligne, version privée |
 | **2. Expérience** | Février | Recherche ; carte ; liste et filtres ; fiche | Parcours complet, validé le 1er janvier 2027 |
-| **3. Contenu** | Février-mars | 25 fiches par groupes de 5 ; signalement ; partage ; SEO ; test avec 5 personnes | **Lancement public fin mars** |
-| **4. Croissance** | Avril-septembre | Suivi des sources ; nouvelles fiches selon les recherches ; bilan fin avril | Décision de poursuivre |
+| **3. Contenu** | Février-mars | 25 fiches par groupes de 5 ; signalement ; partage ; SEO ; suivi des sources ; test avec 5 personnes | **Lancement public fin mars** |
+| **4. Croissance** | Avril-septembre | Nouvelles fiches selon les recherches ; bilan fin avril | Décision de poursuivre |
 | **5. Option** | Après le bilan | Titre de séjour ou visa déjà obtenu | Reprise du prototype existant |
 
 **Premier ticket conseillé :** maquettes de l'accueil et de la fiche. Le design conditionne tout le reste.
