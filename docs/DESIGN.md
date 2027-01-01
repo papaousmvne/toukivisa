@@ -219,10 +219,12 @@ Hauteur minimale de toute zone tactile : **44 px**.
 - Un lien qui quitte le site s'ouvre dans un nouvel onglet, montre une flèche et l'annonce aux lecteurs d'écran : « (nouvel onglet) ». Un lien interne reste dans le même onglet.
 
 ### Liste à cocher
-- Lot 2. En attendant, les démarches sont numérotées : une case qui oublie tout au rechargement serait trompeuse.
-- Case de 26 px. Toute la ligne coche la case.
+- Démarches et documents, sur les fiches complètes. Les démarches gardent leur numéro.
+- Case de 26 px, en encre : le violet désigne un niveau. Toute la ligne coche la case, sauf son lien.
 - Titre court, puis une phrase d'explication.
-- Avancement au format « 3 sur 9 prêts ».
+- Avancement au format « 3 sur 9 prêts », à droite de « Les démarches ». Il compte aussi les documents.
+- Sous la liste : « Cochez aussi ce qui ne vous concerne pas. Vos cases restent sur cet appareil. » et « Tout décocher ».
+- Sans JavaScript, ou si le navigateur refuse de mémoriser, il n'y a pas de case : une case qui oublie tout serait trompeuse.
 
 ### État de confiance
 

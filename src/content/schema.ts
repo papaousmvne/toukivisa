@@ -18,6 +18,14 @@ const Item = z.strictObject({
   url: httpsUrl.optional(),
 });
 
+/** A checked box is remembered by its title, which must be the only one. */
+const ItemList = z
+  .array(Item)
+  .refine(
+    (items) => new Set(items.map(({ title }) => title)).size === items.length,
+    { error: "Two items of a list cannot have the same title" },
+  );
+
 const Source = z.strictObject({
   title: text,
   publisher: text,
@@ -54,8 +62,8 @@ export const CountrySheet = z
       })
       .nullable(),
     processingTime: text.nullable(),
-    steps: z.array(Item),
-    documents: z.array(Item),
+    steps: ItemList,
+    documents: ItemList,
     health: z.array(text),
     // The reason for the doubt, displayed as is.
     toConfirm: text.nullable(),

@@ -60,6 +60,11 @@ describe("CountrySheet", () => {
       { steps: [{ title: "Payer", url: "http://example.org" }] },
       "steps.0.url",
     ],
+    [
+      "two steps with the same title",
+      { steps: [{ title: "Payer" }, { title: "Payer" }] },
+      "steps",
+    ],
     ["an unknown regime", { regime: "unknown" }, "regime"],
     ["a malformed code", { code: "gbr" }, "code"],
     ["an unknown code", { code: "ZZ" }, "code"],

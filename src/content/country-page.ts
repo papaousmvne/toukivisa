@@ -44,6 +44,8 @@ type CountryPage = {
       })
     | null;
   figures: { label: string; value: string | null }[];
+  /** Steps and documents to check. Zero when there is no checklist. */
+  checklistSize: number;
   action: { href: string; label: string; external: boolean };
 };
 
@@ -67,6 +69,10 @@ export function describeCountry(
     notice: noticeOf(sheet, expiry !== null),
     outdated: expiry && { ...expiry, notice: noticeOf(sheet, false) },
     figures: figuresOf(rule, sheet),
+    checklistSize:
+      sheet && kind === "complete"
+        ? sheet.steps.length + sheet.documents.length
+        : 0,
     action:
       (sheet && kind === "complete" && officialAction(sheet)) ||
       OTHER_COUNTRIES,

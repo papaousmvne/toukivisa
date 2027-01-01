@@ -1,5 +1,6 @@
 ---
 import ActionLink from "../../components/ActionLink.astro";
+import ChecklistControls from "../../components/ChecklistControls.astro";
 import ImportedSource from "../../components/ImportedSource.astro";
 import ItemList from "../../components/ItemList.astro";
 import KeyFigures from "../../components/KeyFigures.astro";
@@ -9,6 +10,7 @@ import Notice from "../../components/Notice.astro";
 import OutdatedSheetScript from "../../components/OutdatedSheetScript.astro";
 import SectionHeading from "../../components/SectionHeading.astro";
 import SourceList from "../../components/SourceList.astro";
+import { describeProgress } from "../../content/checklist";
 import { describeCountry, type Country } from "../../content/country-page";
 import { loadCountries } from "../../content/load-countries";
 import { typeset } from "../../content/typography";
@@ -27,7 +29,8 @@ type Props = { country: Country };
 const { country } = Astro.props;
 const { name, rule, sheet } = country;
 const page = describeCountry(country, utcToday());
-const { kind, confidence, summary, figures, action, outdated } = page;
+const { kind, confidence, summary, figures, action, outdated, checklistSize } =
+  page;
 const notices = [
   { notice: page.notice, when: "fresh" },
   { notice: outdated?.notice, when: "outdated" },
@@ -94,12 +97,25 @@ const notices = [
             {sheet && kind === "complete" && (
               <>
                 <section>
-                  <SectionHeading title="Les démarches" />
-                  <ItemList items={sheet.steps} ordered />
+                  <SectionHeading title="Les démarches">
+                    {checklistSize > 0 && (
+                      <p
+                        role="status"
+                        data-list="check-progress"
+                        class="invisible shrink-0 text-secondary font-bold noscript:hidden"
+                      >
+                        {describeProgress(0, checklistSize)}
+                      </p>
+                    )}
+                  </SectionHeading>
+                  <ItemList kind="steps" items={sheet.steps} />
                 </section>
                 <section>
                   <SectionHeading title="Les documents" />
-                  <ItemList items={sheet.documents} />
+                  <ItemList kind="documents" items={sheet.documents} />
+                  {checklistSize > 0 && (
+                    <ChecklistControls code={country.code} />
+                  )}
                 </section>
                 <section class="flex flex-col gap-3">
                   <SectionHeading title="Santé" />
