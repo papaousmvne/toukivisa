@@ -183,7 +183,7 @@ Hauteur minimale de toute zone tactile : **44 px**.
 - Hors d'un bandeau coloré, le champ a un bord `--control` de 1,5 px.
 - Quand une ville ou un autre nom a été trouvé, la ligne le montre : « Émirats arabes unis (Dubaï) ».
 - Sous le champ, « Suggestions : » propose un pays et deux villes, en liens soulignés de 44 px de haut. Ils changent à chaque ouverture de la page. Un appui lance la recherche.
-- Pendant la saisie, les suggestions, l'introduction et la légende se masquent, pour garder les résultats au-dessus du clavier.
+- Pendant la saisie, les suggestions, l'introduction et la légende se masquent, pour garder les résultats au-dessus du clavier. À partir de 1 100 px, la légende reste, puisque la carte reste aussi.
 - Sans JavaScript, ou si le script ne se charge pas, le champ n'apparaît pas et la liste reste complète.
 
 ### Filtre de niveau
@@ -251,6 +251,8 @@ Toujours en encre ou en gris, jamais dans une couleur de niveau. L'état figure 
 - Pays sélectionné : contour encre de 3 px et nom affiché.
 - **Les symboles gardent la même taille à l'écran** quel que soit le zoom : 12 px au minimum. Sans la place nécessaire, on les masque et la liste prend le relais.
 - Petits pays : la forme du niveau dans sa couleur, entourée de blanc (d'encre en thème sombre), avec une zone tactile de 44 px.
+- **Cadrage :** sur mobile, l'Afrique, l'Europe et le Moyen-Orient. À partir de 768 px, le monde entier. À partir de 1 100 px, la carte occupe la moitié droite et ne défile pas.
+- Pendant une recherche sur mobile, la carte se masque pour laisser la place aux résultats.
 - Les noms ne recouvrent ni un autre nom, ni un symbole.
 - La carte n'est jamais le seul accès à une information. Si elle ne charge pas, la liste s'affiche.
 - **Frontières :** le fond représente à part des territoires dont le statut est contesté, comme le Sahara occidental et le Kosovo. Le Sahara occidental reste neutre, avec la mention « Statut contesté ». Le Kosovo s'affiche comme les autres pays. Voir [ARCHITECTURE.md](ARCHITECTURE.md), section 6.

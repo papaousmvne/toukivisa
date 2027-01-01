@@ -36,6 +36,7 @@ const filterSummary = one("filter-summary");
 const filterCount = one("filter-count");
 const suggestions = one("suggestions");
 const introduction = one("introduction");
+const map = one("map");
 const rows = one("rows");
 const results = one("results");
 const noResult = one("no-result");
@@ -114,6 +115,8 @@ function show(criteria: Criteria): void {
   filterCount.textContent = active > 0 ? ` (${active})` : "";
 
   introduction.hidden = criteria.query !== "";
+  // On a wide screen, the map is beside the list.
+  map.classList.toggle("max-lg:hidden", criteria.query !== "");
 
   const relaxation =
     shown.size === 0
@@ -148,7 +151,11 @@ function update(): void {
 function makeRoom(): void {
   const isSearching = input.value !== "";
   suggestions.hidden = isSearching;
-  levels.hidden = isSearching && !levels.querySelector(":checked");
+  // Beside the map of a wide screen, the levels are its legend.
+  levels.classList.toggle(
+    "max-lg:hidden",
+    isSearching && !levels.querySelector(":checked"),
+  );
 }
 
 const suggested = pickSuggestions(Math.random);
