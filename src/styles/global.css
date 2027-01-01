@@ -117,6 +117,9 @@
   --text-secondary--line-height: 1.45;
   --text-label: 0.875rem;
   --text-label--line-height: 1.25;
+  /* Capped by the screen width: the name must stay on the map. */
+  --text-map: min(0.875rem, 5vw);
+  --text-map--line-height: 1.25;
   /* Capped by the screen width: large text must not cut the stamp. */
   --text-stamp: min(1.625rem, 8vw);
   --text-stamp--line-height: 1.1;

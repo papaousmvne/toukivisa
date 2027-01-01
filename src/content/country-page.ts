@@ -11,6 +11,10 @@ import { formatCost, typeset } from "./typography";
 export type Sheet = z.infer<typeof CountrySheet>;
 
 export type Country = {
+  /** ISO code, such as "MA". */
+  code: string;
+  /** Finds its outline on the map. */
+  outlineId: string;
   name: string;
   slug: string;
   region: Region;

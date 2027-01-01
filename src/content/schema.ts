@@ -79,6 +79,8 @@ export const CountryReference = z.strictObject({
   name: text,
   slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
   region: z.enum(REGIONS),
+  /** Its outline on the map: the ISO number, which Kosovo does not have. */
+  outlineId: z.union([z.string().regex(/^\d{3}$/), z.literal("Kosovo")]),
   synonyms: z.array(text),
 });
 

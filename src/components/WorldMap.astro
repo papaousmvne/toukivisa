@@ -1,0 +1,106 @@
+---
+import { getCollection } from "astro:content";
+import type { Country } from "../content/country-page";
+import { buildWorldMap, MAP_HEIGHT, MAP_WIDTH } from "../content/world-map";
+import { levelOf, LEVELS } from "../domain/level";
+import { LEVEL_TEXT_COLORS } from "./level-colors";
+import { LEVEL_SHAPES } from "./level-shapes";
+
+type Props = { countries: Country[] };
+
+const territories = await getCollection("territories");
+// A place without any country given here, or without any rule, stays neutral.
+const map = buildWorldMap(Astro.props.countries);
+const groups = LEVELS.map((level) => ({
+  level,
+  countries: map.countries.filter(
+    ({ country }) => levelOf(country.rule.regime) === level,
+  ),
+})).filter(({ countries }) => countries.length > 0);
+
+const percent = (value: number, size: number) =>
+  `${((value / size) * 100).toFixed(2)}%`;
+---
+
+{/* Like the list, it is in the page: nothing to load, nothing to fail. */}
+<figure
+  data-list="map"
+  class="-mx-5 flex flex-col justify-center bg-sea md:-mx-8 lg:fixed lg:inset-y-0 lg:right-0 lg:mx-0 lg:w-1/2"
+>
+  {/*
+    A phone shows PHONE_VIEW of world-map.ts: a quarter of the width of the
+    map (400 %), from x = 400 (-160 %) and y = 70 (-25 %).
+  */}
+  <div class="relative aspect-250/280 overflow-hidden md:aspect-1000/432">
+    <div class="absolute top-[-25%] left-[-160%] aspect-1000/432 w-[400%] md:top-0 md:left-0 md:w-full">
+      <svg
+        class="absolute inset-0 size-full [&_path]:[vector-effect:non-scaling-stroke]"
+        viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+        role="img"
+        aria-label="Carte du monde. Chaque pays a la couleur de son niveau, aussi indiqué dans la liste."
+      >
+        <path class="fill-land stroke-coast" d={map.neutral} />
+        {groups.map(({ level, countries }) => (
+          <g
+            class:list={[
+              "fill-current stroke-background",
+              LEVEL_TEXT_COLORS[level],
+            ]}
+            data-map-level={level}
+          >
+            {countries.map(({ path }) => path && <path d={path} />)}
+          </g>
+        ))}
+        <path class="fill-ink" d={map.senegal.path} />
+      </svg>
+      {/* Without a viewBox: the symbols keep their size on every screen. */}
+      <svg class="absolute inset-0 size-full" aria-hidden="true">
+        <defs>
+          {groups.map(({ level }) => (
+            <path
+              id={`map-${level}`}
+              d={LEVEL_SHAPES[level]}
+              transform="scale(0.75) translate(-8 -8)"
+            />
+          ))}
+        </defs>
+        {groups.map(({ level, countries }) => (
+          <g class:list={["fill-current", LEVEL_TEXT_COLORS[level]]}>
+            {countries
+              .filter(({ symbol }) => symbol.onPhone || symbol.onWide)
+              .map(({ path, symbol }) => (
+                <use
+                  href={`#map-${level}`}
+                  x={percent(symbol.x, MAP_WIDTH)}
+                  y={percent(symbol.y, MAP_HEIGHT)}
+                  class:list={[
+                    path === null
+                      ? "stroke-background stroke-4 [paint-order:stroke]"
+                      : "fill-on-level",
+                    !symbol.onPhone && "max-md:hidden",
+                    !symbol.onWide && "md:hidden",
+                  ]}
+                />
+              ))}
+          </g>
+        ))}
+        <text
+          x={percent(map.senegal.labelX, MAP_WIDTH)}
+          y={percent(map.senegal.labelY, MAP_HEIGHT)}
+          dy="0.9em"
+          text-anchor="end"
+          class="fill-ink text-map font-bold"
+        >
+          Sénégal
+        </text>
+      </svg>
+    </div>
+  </div>
+  <figcaption class="px-page py-3 text-secondary text-ink-muted">
+    {territories.map(({ data }) => (
+      <p>
+        {data.name}&nbsp;: {data.notice.toLowerCase()}.
+      </p>
+    ))}
+  </figcaption>
+</figure>
