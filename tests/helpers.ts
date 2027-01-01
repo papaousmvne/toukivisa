@@ -5,6 +5,11 @@ import type { Locator, Page } from "@playwright/test";
 export const PHONE = { width: 360, height: 640 };
 export const DESKTOP = { width: 1440, height: 900 };
 
+/** The countries shown in the list. */
+export const rowsOf = (page: Page) =>
+  page.locator('[data-list="country"]').filter({ visible: true });
+export const namesOf = (page: Page) => rowsOf(page).locator("[data-name]");
+
 /** 200 %, without a style tag: the security policy of the site blocks it. */
 export async function enlargeText(page: Page): Promise<void> {
   await page.evaluate(() => {

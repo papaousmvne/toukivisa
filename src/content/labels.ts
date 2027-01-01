@@ -1,6 +1,8 @@
 import type { Confidence } from "../domain/confidence";
+import type { Filters } from "../domain/filters";
 import type { Level } from "../domain/level";
 import type { Regime } from "../domain/regime";
+import type { Region } from "../domain/region";
 
 export const LEVEL_LABELS: Record<Level, string> = {
   easy: "Facile",
@@ -31,6 +33,31 @@ export const REGIME_SUMMARIES: Record<Regime, string> = {
     "Vous demandez le visa avant de partir, auprès d'une ambassade ou d'un consulat.",
   entry_refused: "L'entrée est refusée aux passeports sénégalais ordinaires.",
 };
+
+export const REGION_LABELS: Record<Region, string> = {
+  africa: "Afrique",
+  europe: "Europe",
+  middle_east: "Moyen-Orient",
+  asia: "Asie",
+  americas: "Amériques",
+  oceania: "Océanie",
+};
+
+export const VERIFIED_ONLY_LABEL = "Fiches vérifiées uniquement";
+
+/** What was chosen for one filter: "Facile, Simple" or "90 jours". */
+export function describeFilter(filters: Filters, key: keyof Filters): string {
+  switch (key) {
+    case "levels":
+      return filters.levels.map((level) => LEVEL_LABELS[level]).join(", ");
+    case "regions":
+      return filters.regions.map((region) => REGION_LABELS[region]).join(", ");
+    case "minimumDays":
+      return `${filters.minimumDays}\u00a0jours`;
+    case "verifiedOnly":
+      return VERIFIED_ONLY_LABEL;
+  }
+}
 
 export const CONFIDENCE_LABELS: Record<Confidence, string> = {
   verified: "Vérifié",

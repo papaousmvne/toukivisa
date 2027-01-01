@@ -1,11 +1,13 @@
 ---
 import Icon from "./Icon.astro";
+import ListFilters from "./ListFilters.astro";
 ---
 
-{/* Invisible until islands/search.ts is ready, but its place is reserved. */}
-<div
+{/* Invisible until islands/country-list.ts is ready, but its place is reserved. */}
+<form
+  id="list-form"
   role="search"
-  data-search="form"
+  data-list="form"
   class="invisible flex max-w-text flex-col gap-3 noscript:hidden"
 >
   <div class="relative">
@@ -14,7 +16,9 @@ import Icon from "./Icon.astro";
     </div>
     <input
       type="search"
-      data-search="input"
+      name="q"
+      autocomplete="off"
+      data-list="input"
       aria-label="Rechercher un pays ou une ville"
       placeholder="Pays ou ville"
       spellcheck="false"
@@ -23,16 +27,17 @@ import Icon from "./Icon.astro";
   </div>
   {/* The names are chosen in the browser, to change at each visit. */}
   <div
-    data-search="suggestions"
+    data-list="suggestions"
     class="flex flex-wrap items-center gap-x-5 text-secondary"
   >
     <p class="basis-full text-ink-muted md:basis-auto">Suggestions&nbsp;:</p>
     {[1, 2, 3].map(() => (
       <button
         type="button"
-        data-search="suggestion"
+        data-list="suggestion"
         class="text-link min-h-11 cursor-pointer font-semibold"
       />
     ))}
   </div>
-</div>
+  <ListFilters />
+</form>

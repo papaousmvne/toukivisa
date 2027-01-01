@@ -16,7 +16,11 @@ const { level, rule, confidence, expiry } = describeRow(country, utcToday());
 <li
   class="border-b border-divider"
   data-verified-on={expiry?.verifiedOn}
-  data-search="country"
+  data-list="country"
+  data-level={level}
+  data-region={country.region}
+  data-days={country.rule.durationDays}
+  data-confidence={confidence}
   data-synonyms={country.synonyms.join("|") || undefined}
 >
   <a

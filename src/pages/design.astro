@@ -3,9 +3,10 @@ import ActionLink from "../components/ActionLink.astro";
 import KeyFigures from "../components/KeyFigures.astro";
 import Layout from "../components/Layout.astro";
 import LevelBanner from "../components/LevelBanner.astro";
-import LevelLegend from "../components/LevelLegend.astro";
+import LevelFilter from "../components/LevelFilter.astro";
 import Notice from "../components/Notice.astro";
 import SectionHeading from "../components/SectionHeading.astro";
+import { LEVELS } from "../domain/level";
 
 // Fictional countries: this page must not look like a real visa rule.
 const banners = [
@@ -106,7 +107,7 @@ const banners = [
         <SectionHeading title="Niveaux">
           <span class="text-secondary font-bold">5 niveaux</span>
         </SectionHeading>
-        <LevelLegend />
+        <LevelFilter levels={LEVELS} />
       </section>
 
       <section class="flex flex-col gap-4">

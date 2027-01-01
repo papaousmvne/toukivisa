@@ -30,6 +30,16 @@ export function confidence(
     : "to_confirm";
 }
 
+/** The confidence written when the page was built, as it is today. */
+export function currentConfidence(
+  built: Confidence,
+  verifiedOn: string | null,
+  today: string,
+): Confidence {
+  const isOutdated = verifiedOn === null || !isFresh(verifiedOn, today);
+  return built === "verified" && isOutdated ? "to_confirm" : built;
+}
+
 export type ConfidenceOverTime = {
   confidence: Confidence;
   /** What a fresh sheet becomes after 90 days. Null when nothing expires. */

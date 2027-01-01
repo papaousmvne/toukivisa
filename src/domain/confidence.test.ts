@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { confidence, confidenceOverTime, utcToday } from "./confidence";
+import {
+  confidence,
+  confidenceOverTime,
+  currentConfidence,
+  utcToday,
+} from "./confidence";
 
 const sheet = { verifiedOn: "2026-01-01", toConfirm: null };
 
@@ -63,5 +68,21 @@ describe("confidenceOverTime", () => {
   it("announces nothing after 91 days, nor without a sheet", () => {
     expect(confidenceOverTime(sheet, "2026-04-02").expiry).toBeNull();
     expect(confidenceOverTime(null, "2026-04-01").expiry).toBeNull();
+  });
+});
+
+describe("currentConfidence", () => {
+  it.each([
+    ["verified", "2026-04-01", "verified"],
+    ["verified", "2026-04-02", "to_confirm"],
+    ["to_confirm", "2026-04-01", "to_confirm"],
+  ] as const)("turns %s on %s into %s", (built, today, expected) => {
+    expect(currentConfidence(built, "2026-01-01", today)).toBe(expected);
+  });
+
+  it("does not change a country without a sheet", () => {
+    expect(currentConfidence("unverified", null, "2026-04-02")).toBe(
+      "unverified",
+    );
   });
 });

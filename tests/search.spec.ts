@@ -3,7 +3,9 @@ import reference from "../data/reference.json" with { type: "json" };
 import {
   accessibilityViolations,
   enlargeText,
+  namesOf,
   PHONE,
+  rowsOf,
   sidewaysOverflow,
 } from "./helpers";
 
@@ -11,12 +13,9 @@ const TOTAL = Object.keys(reference).length;
 
 const fieldOf = (page: Page) =>
   page.getByRole("searchbox", { name: "Rechercher un pays ou une ville" });
-const rowsOf = (page: Page) =>
-  page.locator("li:has(a[href^='/pays/'])").filter({ visible: true });
-const namesOf = (page: Page) => rowsOf(page).locator("[data-name]");
 
 const suggestionsOf = (page: Page) =>
-  page.getByRole("search").getByRole("button");
+  page.locator('[data-list="suggestion"]').filter({ visible: true });
 
 test.use({ viewport: PHONE });
 
@@ -100,6 +99,8 @@ test("the suggestions fit on one line", async ({ page }) => {
 test("everything works with the keyboard", async ({ page }) => {
   await fieldOf(page).focus();
   await page.keyboard.type("atlantide");
+  // The filters are between the field and the results.
+  await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   const clear = page.getByRole("button", { name: "Tout effacer" });
   await expect(clear).toBeFocused();
@@ -108,6 +109,7 @@ test("everything works with the keyboard", async ({ page }) => {
   await expect(fieldOf(page)).toBeFocused();
 
   await page.keyboard.type("maroc");
+  await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/pays\/maroc$/);
@@ -130,7 +132,7 @@ test("nothing useless is shown when the script does not load", async ({
   await page.route("**/_astro/*.js", (route) => route.abort());
   await page.reload();
 
-  await expect(page.locator("input")).toBeHidden();
+  await expect(page.getByRole("searchbox")).toBeHidden();
   await expect(page.getByText("Suggestions")).toBeHidden();
   await expect(rowsOf(page)).toHaveCount(TOTAL);
   expect(await accessibilityViolations(page)).toEqual([]);
@@ -161,7 +163,7 @@ test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
   test("the field is not shown", async ({ page }) => {
-    await expect(page.locator("input")).toBeHidden();
+    await expect(page.getByRole("searchbox")).toBeHidden();
     await expect(rowsOf(page)).toHaveCount(TOTAL);
   });
 });

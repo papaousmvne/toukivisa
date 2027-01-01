@@ -1,0 +1,29 @@
+---
+type Props = {
+  type: "checkbox" | "radio";
+  name: string;
+  value: string;
+  checked?: boolean;
+  /** For a control outside of its form. */
+  form?: string;
+  class?: string;
+};
+
+const {
+  class:
+    className = "border-control has-checked:border-ink has-checked:bg-ink has-checked:text-background",
+  ...control
+} = Astro.props;
+---
+
+<label
+  class:list={[
+    "relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded border-thin px-3.5 pt-0.5 text-secondary font-bold",
+    // The control is invisible: its label shows the focus.
+    "has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--focus)",
+    className,
+  ]}
+>
+  <input class="sr-only" autocomplete="off" {...control} />
+  <slot />
+</label>
