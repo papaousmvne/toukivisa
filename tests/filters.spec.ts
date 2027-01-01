@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import gb from "../data/countries/gb.json" with { type: "json" };
 import {
+  backOf,
   accessibilityViolations,
   dayAfter,
   DESKTOP,
@@ -17,8 +18,6 @@ const openFilters = (page: Page) =>
   page.getByRole("button", { name: /^Filtres/ });
 const chip = (page: Page, name: string) =>
   page.locator("label").filter({ hasText: name });
-const backOf = (page: Page) =>
-  page.getByRole("link", { name: "Retour à la liste" });
 const clear = (page: Page) =>
   page.getByRole("button", { name: "Tout effacer" }).first();
 
@@ -98,6 +97,7 @@ test("a country leads back to the same list", async ({ page }) => {
   const address = "/?q=guinee&niveau=facile";
   await page.goto(address);
   await rowsOf(page).first().getByRole("link").click();
+  await expect(backOf(page)).toHaveAttribute("href", address);
   await backOf(page).click();
 
   await expect(page).toHaveURL(address);

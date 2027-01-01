@@ -28,6 +28,12 @@ La page `/design` montre tous les composants. Elle n'est ni indexée ni liée de
 
 Un travail n'est terminé que si `pnpm verify` passe. La CI lance aussi `pnpm test:browser`, qui demande une fois `pnpm exec playwright install chromium`.
 
+`pnpm preview` sert aussi l'API. Pour y envoyer un signalement, créer une fois un fichier `.dev.vars` avec la clé de test publique de Cloudflare, qui accepte tout :
+
+```sh
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+```
+
 ## Mise en ligne
 
 Le site est privé jusqu'au lancement. Dans GitHub, onglet Actions, lancer « Deploy » :

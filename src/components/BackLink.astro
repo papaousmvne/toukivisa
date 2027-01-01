@@ -1,0 +1,15 @@
+---
+import Icon from "./Icon.astro";
+
+type Props = { href: string };
+
+const { href } = Astro.props;
+---
+
+<a
+  href={href}
+  class="inline-flex min-h-11 items-center gap-2.5 text-secondary font-bold"
+>
+  <Icon name="back" />
+  <slot />
+</a>

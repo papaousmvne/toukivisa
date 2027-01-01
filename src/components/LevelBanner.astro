@@ -2,8 +2,8 @@
 import type { Confidence } from "../domain/confidence";
 import { levelOf, type Level } from "../domain/level";
 import type { Regime } from "../domain/regime";
+import BackLink from "./BackLink.astro";
 import ConfidenceStatus from "./ConfidenceStatus.astro";
-import Icon from "./Icon.astro";
 import SecurityLines from "./SecurityLines.astro";
 import Stamp from "./Stamp.astro";
 
@@ -38,13 +38,7 @@ const { name, summary, regime, confidence, outdatedConfidence, verifiedOn } =
   <div class="relative px-page pt-2.5 pb-7 md:pt-5 md:pb-12">
     <div class="mx-auto max-w-sheet">
       <div class="flex flex-wrap items-center justify-between gap-x-4">
-        <a
-          href="/"
-          class="inline-flex min-h-11 items-center gap-2.5 text-secondary font-bold"
-        >
-          <Icon name="back" />
-          Retour à la liste
-        </a>
+        <BackLink href="/">Retour à la liste</BackLink>
         <slot name="action" />
       </div>
       {/* The stamp goes under the status when a narrow screen lacks room. */}

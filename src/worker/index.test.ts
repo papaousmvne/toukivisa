@@ -103,12 +103,24 @@ describe("a report", () => {
     ]);
   });
 
-  it.each(["one\ntwo", "one\r\ntwo", "one\ttwo", "سعر التأشيرة 👍🏾"])(
+  it.each(["one\ntwo", "one\ttwo", "سعر التأشيرة 👍🏾"])(
     "can contain %j",
     async (message) => {
       expect((await send({ ...report, message })).status).toBe(201);
     },
   );
+
+  // The lead reads the messages in a terminal.
+  it.each([
+    ["a\u001b[2Jb", "a[2Jb"],
+    ["true\rfalse", "truefalse"],
+    ["a\u202eb", "ab"],
+    ["a\u2066b", "ab"],
+    ["one\r\ntwo", "one\ntwo"],
+  ])("is saved without invisible characters: %j", async (message, saved) => {
+    expect((await send({ ...report, message })).status).toBe(201);
+    expect(savedReports()).toMatchObject([{ message: saved }]);
+  });
 
   it("can be long, in any alphabet", async () => {
     const message = "语".repeat(2000);
@@ -120,10 +132,7 @@ describe("a report", () => {
     ["an unknown country", { ...report, countryCode: "ZZ" }],
     ["a blank message", { ...report, message: " \n " }],
     ["a long message", { ...report, message: "a".repeat(2001) }],
-    ["a control sequence", { ...report, message: "a\u001b[2Jb" }],
-    ["a line written over", { ...report, message: "true\rfalse" }],
-    ["a reversed text", { ...report, message: "a\u202eb" }],
-    ["an isolated text", { ...report, message: "a\u2066b" }],
+    ["only invisible characters", { ...report, message: "\u001b\u202e" }],
     ["a missing token", { ...report, turnstileToken: undefined }],
     ["an unexpected field", { ...report, email: "a@example.org" }],
     ["a broken document", "{"],
