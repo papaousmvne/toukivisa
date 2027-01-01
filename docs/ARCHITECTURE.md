@@ -115,11 +115,12 @@ Un seul paquet. Un monorepo n'a pas d'intérêt pour un site et une API de deux 
 ### Sens des dépendances
 ```
 pages → components, islands → content → domain
-worker ─────────────────────────────→ domain
+worker ───────────────────→ content → domain
 scripts ──────────────────→ content → domain
 ```
 - `scripts` tourne dans Node, hors du site. Il n'importe que des types de `src/`.
 - `domain` n'importe rien d'autre : ni Astro, ni Preact, ni Cloudflare. Il se teste en quelques millisecondes.
+- `worker` lit `content` pour valider un signalement avec le même schéma Zod que le formulaire. La règle ESLint, encore limitée à `domain`, change au ticket 23a.
 - Une règle ESLint bloque tout import dans le mauvais sens.
 
 ### Langue
@@ -336,8 +337,9 @@ Objectif : moins de 8 minutes.
 > Les branches protégées exigent GitHub Pro sur un dépôt privé. Avec un compte gratuit : dépôt public, ou protection remplacée par la discipline et l'approbation manuelle du déploiement.
 
 ### Obligatoire avant le lancement
+Le détail est dans les tickets 16 et 26 à 29 de la section 17.
 - Build quotidien, reporté le 31 décembre 2026 : tant que le site est privé, le script du navigateur suffit.
-- Tickets 15 et 16 du lot 2, reportés le 1er janvier 2027 : mode hors ligne, préversions et test avec 5 personnes.
+- Préversions et test avec 5 personnes, reportés du lot 2 le 1er janvier 2027. Le mode hors ligne, reporté aussi, reste facultatif.
 - Mesures Lighthouse et vitesse de chargement, sections 7 et 10 : aujourd'hui, seul le poids des fichiers est contrôlé.
 - Essai sur un iPhone et avec un lecteur d'écran : les tests automatiques n'utilisent que Chromium.
 - Nom de domaine et sonde de disponibilité.
@@ -429,17 +431,56 @@ Validé par le lead le 1er janvier 2027, sans les tickets 15 et 16, reportés av
 | 15, reporté | Mode hors ligne | Une fiche déjà ouverte se relit sans réseau, sa fraîcheur reste contrôlée |
 | 16, reporté | Préversion par pull request, puis test avec 5 personnes | Chaque pull request a son adresse privée, les retours sont triés en tickets |
 
-Si le temps manque avant le lancement, abandonner le 15 en premier.
+La suite de ces deux tickets est dans la section 17.
 
 **À prévoir :**
 - **Si Preact est utilisé :** les composants interactifs d'Astro ajoutent du code dans la page, que la CSP bloque. Régler ce point sans affaiblir la CSP.
 - **Ticket 16 :** autoriser les adresses e-mail des 5 personnes dans Cloudflare Access.
 
-## 17. À trancher par le lead
+## 17. Lot 3 : contenu et lancement
+
+### Les fiches
+| # | Pays |
+|---|---|
+| 17 | Turquie, Émirats arabes unis, Maroc, France, Côte d'Ivoire |
+| 18 | Espagne, Italie, États-Unis, Canada, Arabie saoudite |
+| 19 | Gambie, Mauritanie, Mali, Guinée, Guinée-Bissau |
+| 20 | Ghana, Tunisie, Égypte, Rwanda, Kenya |
+| 21 | Afrique du Sud, Brésil, Chine |
+
+Terminé quand chaque règle vient d'une page officielle lue, et que le lead a comparé chaque fiche à sa source. Si un site est inaccessible, la fiche reste « À confirmer » ou « Non vérifié ».
+
+### Les fonctions
+| # | Ticket | Terminé quand |
+|---|---|---|
+| 22 | Partage | Partage natif sur mobile, lien copié sur ordinateur, aperçu WhatsApp avec le pays, le niveau et la durée |
+| 23a | API de signalement : Worker, D1, Turnstile | Envois automatiques refusés, message supprimé après 90 jours |
+| 23b | Formulaire de signalement | Accessible depuis chaque fiche, 2 champs au plus, message conservé si l'envoi échoue |
+| 24 | Mesure : clics vers les sites officiels et visites | Comptage par pays et par jour, sans donnée personnelle |
+| 25 | Référencement | Titres, pages `/sans-visa`, `/visa-a-l-arrivee` et `/e-visa`, plan du site, données structurées |
+
+### Le lancement
+| # | Ticket | Terminé quand |
+|---|---|---|
+| 26 | Mentions légales, confidentialité, avertissement | Textes validés par le lead |
+| 27 | Qualité : Lighthouse, vitesse, iPhone, lecteur d'écran | Objectifs du PRD atteints et contrôlés en CI |
+| 28 | Exploitation : build quotidien, sonde, contrôle hebdomadaire des sources | Chaque alerte a été testée une fois |
+| 16 | Préversions et test avec 5 personnes | Retours triés en tickets |
+| 15 | Mode hors ligne, facultatif | Une fiche déjà ouverte se relit sans réseau |
+| 29 | Ouverture publique | Domaine branché, puis Access et `noindex` retirés |
+
+**Ordre :** 17, 22, 18, 23a, 23b, 19, 24, 20, 25, 21, 26, 27, 28, 16, 29. Les fiches alternent avec les fonctions, pour ne pas relire 23 fiches d'affilée.
+
+**À prévoir :**
+- **Domaine :** à choisir avant le ticket 22. L'aperçu de partage et le référencement ont besoin de l'adresse définitive.
+- **90 jours :** une fiche vérifiée début janvier passe « À confirmer » début avril. Relire les plus anciennes juste avant le lancement.
+
+## 18. À trancher par le lead
 
 1. **Dépôt public ou privé :** tranché le 31 décembre 2026, dépôt public. La protection des branches est donc gratuite.
 2. **Compte Cloudflare :** à créer par toi, avec un jeton limité à ce projet.
 3. **Territoires contestés :** tranché le 31 décembre 2026, voir la section 6.
+4. **Nom de domaine :** à choisir avant le ticket 22, après vérification de la marque à l'INPI et à l'OAPI.
 
 ## Sources
 
