@@ -18,6 +18,7 @@
     "test:browser": "pnpm build && playwright test",
     "format": "prettier --write .",
     "reports": "wrangler d1 execute toukivisa --remote --command \"SELECT received_on, country_code, message FROM reports ORDER BY received_on DESC LIMIT 50\"",
+    "stats": "wrangler d1 execute toukivisa --remote --command \"$(cat scripts/stats.sql)\"",
     "import:wikipedia": "node scripts/import-wikipedia.ts",
     "verify": "pnpm types && pnpm lint && pnpm dead-code && pnpm test"
   },

@@ -40,7 +40,7 @@ const List = isOrdered ? "ol" : "ul";
           <p class="text-row font-bold">
             {isOrdered && <span aria-hidden="true">{index + 1}.</span>}{" "}
             {url ? (
-              <TextLink href={url} text={typeset(title)} />
+              <TextLink href={url} text={typeset(title)} official />
             ) : (
               typeset(title)
             )}

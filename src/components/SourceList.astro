@@ -15,10 +15,11 @@ const domainOf = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 
 <p class="font-bold">Sources lues le {formatDate(readOn)}</p>
 <ul role="list" class="flex flex-col gap-2">
-  {sources.map(({ title, publisher, url, pageDate }) => (
+  {sources.map(({ title, publisher, url, official, pageDate }) => (
     <li class="text-secondary text-ink-muted">
       <ExternalLink
         href={url}
+        official={official}
         class="min-h-11 text-link font-semibold text-ink"
       >
         {typeset(`${publisher} : ${title}`)}

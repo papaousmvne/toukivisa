@@ -6,11 +6,14 @@ type Statement = {
   run: () => Promise<{ meta: { changes: number } }>;
 };
 
+type Limiter = {
+  limit: (options: { key: string }) => Promise<{ success: boolean }>;
+};
+
 /** Declared in wrangler.jsonc, except the secret. */
 export type Environment = {
   DB: { prepare: (query: string) => Statement };
-  REPORT_LIMITER: {
-    limit: (options: { key: string }) => Promise<{ success: boolean }>;
-  };
+  REPORT_LIMITER: Limiter;
+  EVENT_LIMITER: Limiter;
   TURNSTILE_SECRET_KEY: string;
 };

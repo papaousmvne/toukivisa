@@ -29,6 +29,6 @@ export function problem(
   });
 }
 
-export function created(): Response {
-  return new Response(null, { status: 201, headers: HEADERS });
+export function empty(status: 201 | 204): Response {
+  return new Response(null, { status, headers: HEADERS });
 }

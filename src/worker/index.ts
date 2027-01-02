@@ -1,16 +1,25 @@
 import type { Environment } from "./environment";
-import { problem } from "./problem";
+import { receiveEvent } from "./events";
+import { logFailure } from "./log";
 import { deleteOldReports, receiveReport } from "./reports";
+import { problem } from "./responses";
+
+const ROUTES = new Map([
+  ["/api/reports", receiveReport],
+  ["/api/events", receiveEvent],
+]);
 
 // Only receives /api/*, see wrangler.jsonc: the pages are static files.
 export default {
   async fetch(request: Request, env: Environment): Promise<Response> {
-    if (new URL(request.url).pathname !== "/api/reports") return problem(404);
+    const route = new URL(request.url).pathname;
+    const receive = ROUTES.get(route);
+    if (!receive) return problem(404);
     if (request.method !== "POST") return problem(405, { Allow: "POST" });
     try {
-      return await receiveReport(request, env);
+      return await receive(request, env);
     } catch (error) {
-      logFailure(error);
+      logFailure(route, error);
       return problem(503);
     }
   },
@@ -20,9 +29,3 @@ export default {
     await deleteOldReports(env);
   },
 };
-
-/** Never the message of the visitor, nor their address. */
-function logFailure(error: unknown): void {
-  const reason = error instanceof Error ? error.message : "unknown";
-  console.error(JSON.stringify({ task: "report", reason }));
-}

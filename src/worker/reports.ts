@@ -1,15 +1,14 @@
 import { Report } from "../content/report";
 import { utcToday } from "../domain/confidence";
+import { readJson } from "./body";
 import type { Environment } from "./environment";
-import { created, problem } from "./problem";
+import { empty, problem } from "./responses";
 import { senderOf } from "./sender";
 import { isHuman } from "./turnstile";
 
 const KEPT_DAYS = 90;
 /** Far above what is expected: it protects the free quota of the database. */
 const MAX_PER_DAY = 200;
-/** 2,000 characters, whatever the alphabet, and the token. */
-const MAX_BODY_BYTES = 20_000;
 
 export async function receiveReport(
   request: Request,
@@ -37,7 +36,7 @@ export async function receiveReport(
   )
     .bind(countryCode, message, today)
     .run();
-  return meta.changes > 0 ? created() : problem(429);
+  return meta.changes > 0 ? empty(201) : problem(429);
 }
 
 export async function deleteOldReports(env: Environment): Promise<void> {
@@ -46,18 +45,4 @@ export async function deleteOldReports(env: Environment): Promise<void> {
   )
     .bind(utcToday())
     .run();
-}
-
-/** Undefined when the body is not a small JSON document. */
-async function readJson(request: Request): Promise<unknown> {
-  const type = request.headers.get("Content-Type") ?? "";
-  const size = Number(request.headers.get("Content-Length") ?? Infinity);
-  if (!type.startsWith("application/json") || !(size <= MAX_BODY_BYTES)) {
-    return undefined;
-  }
-  try {
-    return await request.json();
-  } catch {
-    return undefined;
-  }
 }

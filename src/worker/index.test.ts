@@ -1,44 +1,15 @@
-import { readFileSync } from "node:fs";
-import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fakeEnvironment, postJson } from "./fake-environment";
 import worker from "./index";
 
 const TODAY = "2027-01-02";
-const MIGRATION = new URL(
-  "../../migrations/0001_create_reports.sql",
-  import.meta.url,
-);
 const report = {
   countryCode: "GB",
   message: "Le prix a changé.",
   turnstileToken: "token",
 };
 
-let database: DatabaseSync;
-const limit = vi.fn();
-
-/** The real table, with the same interface as D1. */
-function environment() {
-  const prepare = (query: string) => {
-    let values: string[] = [];
-    const statement = {
-      bind: (...bound: string[]) => {
-        values = bound;
-        return statement;
-      },
-      run: async () => {
-        const { changes } = database.prepare(query).run(...values);
-        return { meta: { changes: Number(changes) } };
-      },
-    };
-    return statement;
-  };
-  return {
-    DB: { prepare },
-    REPORT_LIMITER: { limit },
-    TURNSTILE_SECRET_KEY: "secret",
-  };
-}
+let fake: ReturnType<typeof fakeEnvironment>;
 
 const answerOfTurnstile = (verdict: object) =>
   vi.stubGlobal(
@@ -46,29 +17,17 @@ const answerOfTurnstile = (verdict: object) =>
     vi.fn(async () => Response.json(verdict)),
   );
 
-function send(body: unknown, headers: Record<string, string> = {}) {
-  const text = typeof body === "string" ? body : JSON.stringify(body);
-  const request = new Request("https://toukivisa.example/api/reports", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Content-Length": String(new TextEncoder().encode(text).length),
-      "CF-Connecting-IP": "192.0.2.1",
-      ...headers,
-    },
-    body: text,
-  });
-  return worker.fetch(request, environment());
-}
+const send = (body: unknown, headers?: Record<string, string>) =>
+  worker.fetch(postJson("/api/reports", body, headers), fake.env);
 
 const savedReports = () =>
-  database
+  fake.database
     .prepare("SELECT country_code, message, received_on FROM reports")
     .all()
     .map((row) => ({ ...row }));
 
 function save(receivedOn: string) {
-  database
+  fake.database
     .prepare(
       "INSERT INTO reports (country_code, message, received_on) VALUES ('GB', 'Ancien', ?)",
     )
@@ -76,9 +35,7 @@ function save(receivedOn: string) {
 }
 
 beforeEach(() => {
-  database = new DatabaseSync(":memory:");
-  database.exec(readFileSync(MIGRATION, "utf8"));
-  limit.mockReset().mockResolvedValue({ success: true });
+  fake = fakeEnvironment();
   vi.useFakeTimers({ now: new Date(`${TODAY}T12:00:00Z`), toFake: ["Date"] });
   answerOfTurnstile({ success: true, action: "report" });
 });
@@ -157,12 +114,14 @@ describe("a report", () => {
 
 describe("the protection against robots", () => {
   it("limits each sender, before asking Turnstile", async () => {
-    limit.mockResolvedValue({ success: false });
+    fake.env.REPORT_LIMITER.limit.mockResolvedValue({ success: false });
     const response = await send(report);
 
     expect(response.status).toBe(429);
     expect(response.headers.get("Retry-After")).toBe("60");
-    expect(limit).toHaveBeenCalledExactlyOnceWith({ key: "192.0.2.1" });
+    expect(fake.env.REPORT_LIMITER.limit).toHaveBeenCalledExactlyOnceWith({
+      key: "192.0.2.1",
+    });
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -175,7 +134,9 @@ describe("the protection against robots", () => {
   ])("counts %s with its connection", async (address, key) => {
     await send(report, { "CF-Connecting-IP": address });
 
-    expect(limit).toHaveBeenCalledExactlyOnceWith({ key });
+    expect(fake.env.REPORT_LIMITER.limit).toHaveBeenCalledExactlyOnceWith({
+      key,
+    });
   });
 
   it.each([
@@ -218,7 +179,7 @@ describe("a failure", () => {
 
   it("of the database is logged without the message", async () => {
     const log = vi.spyOn(console, "error").mockReturnValue();
-    database.exec("DROP TABLE reports");
+    fake.database.exec("DROP TABLE reports");
 
     expect((await send(report)).status).toBe(503);
     const written = JSON.stringify(log.mock.calls);
@@ -235,7 +196,7 @@ describe("the other addresses", () => {
   ])("%s %s gives %i", async (method, path, status) => {
     const request = new Request(`https://toukivisa.example${path}`, { method });
 
-    expect((await worker.fetch(request, environment())).status).toBe(status);
+    expect((await worker.fetch(request, fake.env)).status).toBe(status);
   });
 });
 
@@ -244,7 +205,7 @@ describe("every night", () => {
     save("2026-10-05");
     save("2026-10-04");
     save("2026-01-01");
-    await worker.scheduled({}, environment());
+    await worker.scheduled({}, fake.env);
 
     expect(savedReports()).toMatchObject([{ received_on: "2026-10-05" }]);
   });

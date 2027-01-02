@@ -81,7 +81,7 @@ Versions relevées sur le registre npm le 30 décembre 2026. Le fichier de verro
 | Hébergement | Cloudflare Workers et fichiers statiques | Wrangler 4 | Fichiers statiques gratuits et illimités |
 | Données dynamiques | Cloudflare D1 | | Signalements et compteurs seulement |
 | Anti-robots | Cloudflare Turnstile | | Offre gratuite, moins intrusif qu'un CAPTCHA classique |
-| Audience | Cloudflare Web Analytics | | Gratuit, sans cookie ni stockage local selon Cloudflare |
+| Audience | Compteur du site dans D1 | | Visites et clics comparables, aucun script d'un autre site. Les visites depuis Google viendront de Search Console |
 | CI/CD | GitHub Actions | | Au plus près du code |
 
 **Écarts avec le PRD initial :** Preact remplace React pour tenir le budget de 100 Ko. Workers remplace Pages, car le site et l'API se déploient ensemble.
@@ -134,6 +134,7 @@ Le code est en anglais : noms, fichiers, dossiers, scripts, champs et valeurs JS
 | Confiance | `confidence` : `verified`, `to_confirm`, `unverified` |
 | Démarches | `steps` |
 | Signalement | `report` |
+| Visite d'une fiche | `visit` |
 | Clic vers un site officiel | `outbound_click` |
 
 ## 6. Les données
@@ -245,12 +246,14 @@ Le Worker ne répond qu'à `/api/*`. Les pages passent directement par les fichi
 | Route | Rôle | Réponse |
 |---|---|---|
 | `POST /api/reports` | Enregistre un problème | `201`, ou `400`, `403`, `429`, `503` |
-| `POST /api/outbound-clicks` | Compte un clic vers un site officiel, ticket 24 | `204`, toujours |
+| `POST /api/events` | Compte une visite de fiche, ou son premier clic vers un site officiel | `204`, toujours |
 | Tâche quotidienne, 02 h 15 UTC | Supprime les signalements de 90 jours | |
 
-Les tables sont dans [`migrations/`](../migrations/), une migration numérotée par changement. Celle des clics arrive avec le ticket 24. `deploy.yml` applique les migrations avant de déployer.
+Les tables sont dans [`migrations/`](../migrations/), une migration numérotée par changement. `deploy.yml` applique les migrations avant de déployer.
 
 **Un signalement est refusé** s'il est invalide (`400`), au-delà de 5 envois par minute depuis la même connexion (`429`), si Turnstile y voit un robot (`403`), ou au-delà de 200 par jour en tout (`429`). `503` veut dire que Turnstile ou la base ne répond pas : le visiteur n'y est pour rien.
+
+**Une visite** est une fiche ouverte. Un rechargement ou un retour sur la même page n'en ajoute pas, et plusieurs clics officiels comptent pour un : la marque reste dans l'historique de l'onglet. La base garde deux totaux par pays et par jour, sans limite de durée. Au-delà de 30 événements par minute depuis la même connexion, rien n'est compté : une seule connexion ne peut pas épuiser les 100 000 écritures gratuites par jour, que les signalements partagent. Le lead lit les totaux avec `pnpm stats`.
 
 - Le Worker revérifie tout avec Zod, et retire du message les caractères invisibles.
 - Erreurs au format `application/problem+json`, sans détail interne.
@@ -270,11 +273,12 @@ Les tables sont dans [`migrations/`](../migrations/), une migration numérotée 
 | Actions GitHub détournées | Actions fixées par empreinte, droits en lecture par défaut |
 | Lien officiel remplacé par un site malveillant | HTTPS exigé, domaine affiché, contrôle hebdomadaire |
 
-**En-têtes :** `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` minimale. Ils sont dans [`public/_headers`](../public/_headers). Seules les pages `/signaler/` autorisent `challenges.cloudflare.com`, pour Turnstile, et les appels à notre API. Les tests de navigateur tournent sur `wrangler dev`, qui les applique comme Cloudflare.
+**En-têtes :** `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` minimale. Ils sont dans [`public/_headers`](../public/_headers). Toutes les pages peuvent appeler notre API, et rien d'autre. Seules les pages `/signaler/` autorisent aussi `challenges.cloudflare.com`, pour Turnstile. Les tests de navigateur tournent sur `wrangler dev`, qui les applique comme Cloudflare.
 
 **Données personnelles :**
 - Aucune donnée personnelle n'est demandée. Un signalement contient un pays, un message et un jour. Il est supprimé après 90 jours, puis disparaît des sauvegardes de Cloudflare 7 jours plus tard.
 - La base est dans l'Union européenne : D1 ne propose aucun lieu en Afrique.
+- Les visites et les clics sont des totaux anonymes : ni cookie, ni identifiant.
 - L'adresse IP sert à limiter les envois. Elle n'est ni enregistrée ni écrite dans nos journaux. Les journaux de Cloudflare (`observability`) restent coupés, car ils gardent des détails de chaque requête.
 - Les cases cochées restent dans le navigateur, une entrée `localStorage` par pays.
 - La politique de confidentialité cite Cloudflare comme sous-traitant.
@@ -451,7 +455,7 @@ Terminé quand chaque règle vient d'une page officielle lue, et que le lead a c
 |---|---|---|
 | 26 | Mentions légales, confidentialité, avertissement | Textes validés par le lead |
 | 27 | Qualité : Lighthouse, vitesse, iPhone, lecteur d'écran | Objectifs du PRD atteints et contrôlés en CI |
-| 28 | Exploitation : build quotidien, sonde, contrôle hebdomadaire des sources | Chaque alerte a été testée une fois |
+| 28 | Exploitation : build quotidien, sonde, alerte sur les quotas de Cloudflare, contrôle hebdomadaire des sources | Chaque alerte a été testée une fois |
 | 16 | Préversions et test avec 5 personnes | Retours triés en tickets |
 | 15 | Mode hors ligne, facultatif | Une fiche déjà ouverte se relit sans réseau |
 | 29 | Ouverture publique | Domaine branché et inscrit dans `site`, aperçu vérifié dans WhatsApp, puis Access et `noindex` retirés |

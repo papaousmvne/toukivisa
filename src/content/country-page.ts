@@ -46,13 +46,13 @@ type CountryPage = {
   figures: { label: string; value: string | null }[];
   /** Steps and documents to check. Zero when there is no checklist. */
   checklistSize: number;
-  action: { href: string; label: string; external: boolean };
+  action: { href: string; label: string; official: boolean };
 };
 
 const OTHER_COUNTRIES = {
   href: "/",
   label: "Voir les autres pays",
-  external: false,
+  official: false,
 };
 
 /** Decides what a country page shows. Today is a UTC date (YYYY-MM-DD). */
@@ -134,6 +134,6 @@ function officialAction(sheet: Sheet): CountryPage["action"] | null {
     sheet.steps.find(({ url }) => url !== undefined)?.url ??
     sheet.sources.find(({ official }) => official)?.url;
   return href
-    ? { href, label: "Ouvrir le site officiel", external: true }
+    ? { href, label: "Ouvrir le site officiel", official: true }
     : null;
 }

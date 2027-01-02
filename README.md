@@ -24,6 +24,7 @@ La page `/design` montre tous les composants. Elle n'est ni indexée ni liée de
 | `pnpm test:browser`     | Construit le site et le teste dans un navigateur        |
 | `pnpm format`           | Met les fichiers en forme                               |
 | `pnpm reports`          | Affiche les 50 derniers signalements reçus              |
+| `pnpm stats`            | Affiche les visites et les clics des 30 derniers jours  |
 | `pnpm import:wikipedia` | Met à jour les régimes importés de Wikipédia            |
 
 Un travail n'est terminé que si `pnpm verify` passe. La CI lance aussi `pnpm test:browser`, qui demande une fois `pnpm exec playwright install chromium`.
@@ -45,6 +46,14 @@ Une version d'avant l'API de signalement (ticket 23a) n'a pas la tâche qui supp
 
 ```sh
 pnpm exec wrangler d1 execute toukivisa --remote --command "DELETE FROM reports WHERE received_on <= date('now', '-90 days')"
+```
+
+## Statistiques
+
+`pnpm stats` donne, par pays, les visites de la fiche, celles qui ont mené à un site officiel, et leur part en pourcentage. Ce sont des pages vues, pas des personnes. Pour repartir de zéro au lancement :
+
+```sh
+pnpm exec wrangler d1 execute toukivisa --remote --command "DELETE FROM daily_counts"
 ```
 
 ## Données
