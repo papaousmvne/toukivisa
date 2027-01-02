@@ -1,14 +1,13 @@
 # Applied by Cloudflare to every file. See docs/ARCHITECTURE.md, section 9.
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), geolocation=(), microphone=()
   X-Robots-Tag: noindex
 
-# The anti-robot check is a script and a frame of Cloudflare, and the message
-# goes to our API. The first line removes the policy above: a browser applies
+# The anti-robot check is a script and a frame of Cloudflare. The first line removes the policy above: a browser applies
 # every policy it receives, so the strict one would still win.
 /signaler/*
   ! Content-Security-Policy

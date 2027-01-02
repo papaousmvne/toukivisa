@@ -79,7 +79,7 @@ describe("a verified sheet", () => {
       action: {
         href: "https://example.org/apply",
         label: "Ouvrir le site officiel",
-        external: true,
+        official: true,
       },
     });
   });
@@ -159,7 +159,7 @@ describe("an unverified country", () => {
       outdated: null,
       figures: [{ label: "Séjour", value: "90\u00a0jours" }],
       checklistSize: 0,
-      action: { href: "/", label: "Voir les autres pays", external: false },
+      action: { href: "/", label: "Voir les autres pays", official: false },
     });
   });
 });

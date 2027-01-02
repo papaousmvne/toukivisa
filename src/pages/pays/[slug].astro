@@ -46,7 +46,11 @@ const notices = [
     image: `/partage/${country.slug}.png`,
   }}
 >
-  <div data-verified-on={outdated?.verifiedOn}>
+  <div
+    data-list="sheet"
+    data-country-code={country.code}
+    data-verified-on={outdated?.verifiedOn}
+  >
     <LevelBanner
       name={name}
       summary={summary}
@@ -145,7 +149,7 @@ const notices = [
               <ActionLink
                 href={action.href}
                 variant="primary"
-                external={action.external}
+                official={action.official}
               >
                 {action.label}
               </ActionLink>
@@ -169,5 +173,6 @@ const notices = [
   {outdated && <OutdatedSheetScript />}
   <script>
     import "../../islands/back-to-list";
+    import "../../islands/visit";
   </script>
 </Layout>

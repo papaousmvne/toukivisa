@@ -260,14 +260,14 @@ test("only this page opens the security policy", async ({ request }) => {
   const strict = await policyOf(SHEET);
 
   expect(strict["script-src"]).toBe("'self'");
-  expect(strict).not.toHaveProperty("connect-src");
+  expect(strict["connect-src"]).toBe("'self'");
+  expect(strict).not.toHaveProperty("frame-src");
   expect(await policyOf("/")).toEqual(strict);
   expect(await policyOf("/page-inconnue")).toEqual(strict);
   expect(await policyOf(FORM)).toEqual({
     ...strict,
     "script-src": "'self' https://challenges.cloudflare.com",
     "frame-src": "https://challenges.cloudflare.com",
-    "connect-src": "'self'",
   });
 });
 

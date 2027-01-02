@@ -40,8 +40,8 @@ Ces profils sont des hypothèses, à valider avec 5 utilisateurs avant le lancem
 | Répondre vite | Temps pour trouver la règle d'un pays, en test | Moins de 10 s pour 4 personnes sur 5 |
 | Être fiable | Fiches complètes avec source officielle et date | 100 % |
 | Rester à jour | Fiches complètes vérifiées depuis moins de 90 jours | Au moins 90 % |
-| Être trouvé | Visites mensuelles depuis Google | 1 000 fin avril 2027, 10 000 fin septembre 2027 |
-| Être utile | Clics vers un site officiel | Au moins 15 % des visites de fiche |
+| Être trouvé | Visites mensuelles depuis Google, lues dans Google Search Console | 1 000 fin avril 2027, 10 000 fin septembre 2027 |
+| Être utile | Visites de fiche avec un clic vers un site officiel | Au moins 15 % des visites de fiche |
 
 **Seuil d'arrêt :** moins de 1 000 visites par mois fin avril, on change d'angle ou on arrête.
 
@@ -271,7 +271,7 @@ Lire la source, mettre à jour la fiche, valider en revue, publier. Une alerte h
 | Carte | SVG avec `d3-geo` | Pas de clé d'API, léger, stylable |
 | Tests | Vitest, Playwright, axe | Règles, parcours, accessibilité |
 | Hébergement | Cloudflare Workers et fichiers statiques | Fichiers statiques gratuits, site et API déployés ensemble |
-| Statistiques | Outil sans cookie | Pas de bandeau de consentement si la configuration le permet |
+| Statistiques | Compteur du site, sans cookie ni identifiant | Aucun script d'un autre site, pas de bandeau de consentement |
 
 **Next.js** reste possible plus tard : ARCHITECTURE.md liste les règles qui gardent cette migration abordable.
 

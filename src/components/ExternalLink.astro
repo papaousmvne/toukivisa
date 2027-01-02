@@ -1,9 +1,15 @@
 ---
 import Icon from "./Icon.astro";
 
-type Props = { href: string; class: string };
+type Props = {
+  href: string;
+  class: string;
+  /** An official site: its clicks are counted, see islands/visit.ts. */
+  official?: boolean;
+};
 
-const { href, class: className } = Astro.props;
+const { href, class: className, official } = Astro.props;
+// Astro would write data-official="false", which still has the attribute.
 ---
 
 {/* A link that leaves the site: new tab, arrow, and spoken warning. Inside a
@@ -12,6 +18,7 @@ text, see TextLink. */}
   href={href}
   target="_blank"
   rel="noopener"
+  data-official={official || undefined}
   class:list={["inline-flex items-center", className]}
 >
   <slot />

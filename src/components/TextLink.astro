@@ -1,16 +1,27 @@
 ---
 import Icon from "./Icon.astro";
 
-type Props = { href: string; text: string };
+type Props = {
+  href: string;
+  text: string;
+  /** An official site: its clicks are counted, see islands/visit.ts. */
+  official?: boolean;
+};
 
-const { href, text } = Astro.props;
+const { href, text, official } = Astro.props;
 // The arrow follows the last word, unless both are wider than the line.
 const lastWordAt = text.lastIndexOf(" ") + 1;
 ---
 
 {/* ExternalLink, but flowing with the text around it. The padding makes it
 44 px high to touch, without moving the text. */}
-<a href={href} target="_blank" rel="noopener" class="relative py-3 text-link">
+<a
+  href={href}
+  target="_blank"
+  rel="noopener"
+  data-official={official || undefined}
+  class="relative py-3 text-link"
+>
   {text.slice(0, lastWordAt)}
   <span class="inline-flex flex-wrap items-center text-link">
     <span>{text.slice(lastWordAt)}</span>

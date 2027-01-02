@@ -5,16 +5,16 @@ import ExternalLink from "./ExternalLink.astro";
 type Props = {
   href: string;
   variant: keyof typeof BUTTON_CLASSES;
-  /** The link leaves the site. */
-  external?: boolean;
+  /** The link leaves for an official site. */
+  official?: boolean;
 };
 
-const { href, variant, external = false } = Astro.props;
+const { href, variant, official = false } = Astro.props;
 const className = BUTTON_CLASSES[variant];
 ---
 
-{external ? (
-  <ExternalLink href={href} class={className}>
+{official ? (
+  <ExternalLink href={href} official class={className}>
     <slot />
   </ExternalLink>
 ) : (
